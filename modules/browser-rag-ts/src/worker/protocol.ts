@@ -235,14 +235,14 @@ function vectorMap(value: unknown, queryVector: readonly number[] | undefined): 
   const object = exactObject(value, Object.keys(plainObject(value, "vectors")), [], "vectors");
   const entries = Object.entries(object);
   if (entries.length > 1_024) throw new WorkerProtocolError("vectors may contain at most 1024 entries", "invalid_payload");
-  const output: Record<string, readonly number[]> = {};
+  const output: Array<[string, readonly number[]]> = [];
   for (const [id, candidate] of entries) {
     boundedString(id, "vector ID", 128);
     const parsed = vector(candidate, `vector ${id}`);
     if (queryVector && parsed.length !== queryVector.length) throw new WorkerProtocolError("vector dimensions must match query_vector", "invalid_payload");
-    output[id] = parsed;
+    output.push([id, parsed]);
   }
-  return output;
+  return Object.fromEntries(output);
 }
 
 function searchOptions(value: unknown): SearchOptionsPayload {

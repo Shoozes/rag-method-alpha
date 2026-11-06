@@ -2,6 +2,16 @@ const SOFTWARE = /swiftshader|llvmpipe|softpipe|lavapipe|software|microsoft basi
 const HARDWARE = /nvidia|geforce|quadro|radeon|\bamd\b|\bati\b|intel|apple|adreno|qualcomm|\bmali\b/iu;
 const text = value => typeof value === 'string' ? value.slice(0, 512) : '';
 
+async function bounded(promise, timeoutMs) {
+  let timer;
+  try {
+    return await Promise.race([
+      promise,
+      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('GPU diagnostics timed out')), timeoutMs); }),
+    ]);
+  } finally { clearTimeout(timer); }
+}
+
 export function classifyGraphics(canvas, browserGpu, softwareRequested = false) {
   const strings = [canvas?.unmasked_renderer, canvas?.unmasked_vendor, browserGpu?.renderer];
   if (strings.some(value => typeof value === 'string' && SOFTWARE.test(value))) return 'software';
@@ -19,14 +29,11 @@ export function requireNativeGraphics(graphics) {
 
 export async function readBrowserGpu(browser, timeoutMs = 5000) {
   let session;
-  let timer;
   let result;
+  const opening = Promise.resolve().then(() => browser.newBrowserCDPSession());
   try {
-    session = await browser.newBrowserCDPSession();
-    const { gpu } = await Promise.race([
-      session.send('SystemInfo.getInfo'),
-      new Promise((_, reject) => { timer = setTimeout(() => reject(new Error('GPU diagnostics timed out')), timeoutMs); }),
-    ]);
+    session = await bounded(opening, timeoutMs);
+    const { gpu } = await bounded(session.send('SystemInfo.getInfo'), timeoutMs);
     result = {
       renderer: text(gpu?.auxAttributes?.glRenderer),
       webgl: text(gpu?.featureStatus?.webgl),
@@ -38,10 +45,13 @@ export async function readBrowserGpu(browser, timeoutMs = 5000) {
   } catch (error) {
     result = { unavailable: text(error instanceof Error ? error.message : String(error)) };
   } finally {
-    clearTimeout(timer);
     if (session) {
-      try { await session.detach(); }
+      try { await bounded(session.detach(), timeoutMs); }
       catch (error) { result = { unavailable: `GPU diagnostics did not detach: ${text(error?.message)}` }; }
+    } else {
+      // A session can arrive after creation timed out. Release it without
+      // delaying the failed probe or allowing a late rejection to escape.
+      void opening.then(late => bounded(late.detach(), timeoutMs)).catch(() => undefined);
     }
   }
   return result;

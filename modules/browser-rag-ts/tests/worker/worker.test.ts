@@ -64,6 +64,25 @@ test("worker protocol rejects malformed envelopes and untyped search values", ()
   assert.throws(() => validateRequest({ version: 1, request_id: "duplicate-documents", operation: "load-documents", payload: { documents: [{ path: "notes/local.md", format: "markdown", content: "one" }, { path: "notes\\local.md", format: "text", content: "two" }] } }), WorkerProtocolError);
 });
 
+test("Worker vector maps preserve prototype-like IDs through validation and transport", () => {
+  const vectors = Object.fromEntries(["__proto__", "constructor", "toString", "ordinary"].map(id => [id, [1, 0, 0]]));
+  const parsed = request({ request_id: "vector-keys", operation: "search", payload: {
+    query: "marker", options: { query_vector: [1, 0, 0], vectors, query_embedding_profile_id: "test" },
+  } });
+  assert.equal(parsed.operation, "search");
+  if (parsed.operation !== "search") throw new Error("expected search request");
+  const retained = parsed.payload.options?.vectors;
+  assert.deepEqual(retained, vectors);
+  assert.equal(Object.getPrototypeOf(retained), Object.prototype);
+  for (const id of Object.keys(vectors)) assert.equal(Object.hasOwn(retained!, id), true, id);
+  assert.deepEqual(validateRequest(parsed), parsed);
+  assert.deepEqual(validateRequest(structuredClone(parsed)), parsed);
+  assert.deepEqual(validateRequest(JSON.parse(JSON.stringify(parsed))), parsed);
+  assert.throws(() => request({ request_id: "invalid-vector-key", operation: "search", payload: {
+    query: "marker", options: { query_vector: [1, 0, 0], vectors: Object.fromEntries([["__proto__", ["invalid"]]]), query_embedding_profile_id: "test" },
+  } }), WorkerProtocolError);
+});
+
 test("worker exports complete actual-only indexing and retrieval reports", async () => {
   const initialized = await handleRequest(request({ request_id: "actual-init", operation: "initialize" }));
   assert.deepEqual(okResult(initialized) && (okResult(initialized) as { status: string }).status, "initialized");

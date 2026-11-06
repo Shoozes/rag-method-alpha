@@ -63,3 +63,48 @@ test('unavailable or timed out diagnostics stay unverified and detach', async ()
     assert.equal(detached, true);
   }
 });
+
+test('session creation failures and stalls return unavailable evidence', { timeout: 1000 }, async () => {
+  for (const create of [() => { throw new Error('session unavailable'); }, () => new Promise(() => {})]) {
+    const result = await readBrowserGpu({ newBrowserCDPSession: create }, 5);
+    assert.match(result.unavailable, /session unavailable|timed out/u);
+    assert.equal(classifyGraphics(canvas, result), 'unverified');
+  }
+});
+
+test('failed or stalled detachment cannot hang or qualify native evidence', { timeout: 1000 }, async () => {
+  for (const detach of [() => { throw new Error('session disconnected'); }, () => new Promise(() => {})]) {
+    const result = await readBrowserGpu({ newBrowserCDPSession: async () => ({
+      send: async () => ({ gpu: { auxAttributes: { glRenderer: browserGpu.renderer }, featureStatus: { webgl: 'enabled' } } }),
+      detach,
+    }) }, 5);
+    assert.match(result.unavailable, /did not detach: (?:session disconnected|GPU diagnostics timed out)/u);
+    assert.equal(classifyGraphics(canvas, result), 'unverified');
+  }
+});
+
+test('a session arriving after the deadline is detached without requesting diagnostics', { timeout: 1000 }, async () => {
+  let open;
+  let detached = 0;
+  let requested = 0;
+  const result = await readBrowserGpu({ newBrowserCDPSession: () => new Promise(resolve => { open = resolve; }) }, 5);
+  assert.match(result.unavailable, /timed out/u);
+  open({ send: async () => { requested++; }, detach: async () => { detached++; } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.equal(detached, 1);
+  assert.equal(requested, 0);
+  assert.equal(classifyGraphics(canvas, result), 'unverified');
+});
+
+test('late diagnostic success cannot replace a timed-out result', { timeout: 1000 }, async () => {
+  let finish;
+  let detached = 0;
+  const result = await readBrowserGpu({ newBrowserCDPSession: async () => ({
+    send: () => new Promise(resolve => { finish = resolve; }), detach: async () => { detached++; },
+  }) }, 5);
+  finish({ gpu: { auxAttributes: { glRenderer: browserGpu.renderer }, featureStatus: { webgl: 'enabled' } } });
+  await new Promise(resolve => setImmediate(resolve));
+  assert.match(result.unavailable, /timed out/u);
+  assert.equal(detached, 1);
+  assert.equal(classifyGraphics(canvas, result), 'unverified');
+});

@@ -1,8 +1,30 @@
 # TODO
 
-Updated 2026-10-24. The previous repair/proof batch was published as `a33bbcec7f179bca75334806680331b4a28f49b8`. The next bounded batch addresses native GPU rendering evidence.
+Updated 2026-11-06. The native GPU batch was published as `44712b39900a58604108fb512c7ac69e50193708`, following the retrieval repair in `a33bbcec7f179bca75334806680331b4a28f49b8`. This review, recheck, and cleanup repaired the two verified boundary defects below.
 
-## Priority batch: native GPU rendering evidence — completed
+## Priority batch: GPU diagnostic lifetime and Worker vector keys — completed
+
+**Ownership and stopping condition:** this repository owns both fixes. Preserve the native/software classification, public commands, frozen contracts, dependency pins, and verifier output paths. Finish when both defects have behavioral regressions, the browser unit lane and renewed native journey pass, the software-forced native attempt still fails with complete cleanup, and the local context route is valid. No performance optimization, graph-library change, public-media replacement, or release acceptance is selected.
+
+- [x] **P2: bound the complete GPU diagnostic lifecycle.** Before repair, an in-memory probe with a five-millisecond timeout remained pending after forty milliseconds when either CDP session creation or detachment stalled. Only the protocol request had a deadline. **Done when:** waits for creation, request, and detachment are each bounded; unavailable evidence never qualifies native rendering; a late-created session is detached without requesting diagnostics; late replies cannot promote failure. **Result:** all nine GPU tests pass, including four new lifecycle regressions.
+- [x] **P2: preserve all admitted Worker vector IDs.** Before repair, validating a JSON vector map containing `__proto__` dropped that own key, changed the output object's prototype to an array, and made a second validation reject it. **Done when:** `__proto__`, `constructor`, `toString`, and ordinary IDs survive validation, structured cloning, and JSON transport as own properties of a plain object, while malformed vectors remain rejected. **Result:** the new Worker regression and all neighboring tests pass; map construction now defines data properties through `Object.fromEntries`.
+- [x] Run `node run.mjs test-browser-unit`. **Result:** exit 0; 85 application/core/Worker tests and 36 artifact/presentation tests, with contract synchronization, 44-file core boundaries, vendor integrity, Unicode checks, and typecheck passing.
+- [x] Renew native capture proof and the software-forced rejection; inspect the four native images and verify receipt identities, image hashes, and resource cleanup. **Result:** `node run.mjs test-native-gpu` exits 0 with 55 checks and four hardware WebGL2 captures. With `LOCAL_BROWSER_SOFTWARE_WEBGL=1`, `node scripts/atlas_presentation.mjs --require-native-gpu` exits 1 as required, records SwiftShader, and keeps zero captures in its separate failed receipt. Both lanes record browser/server closure and real port release. Final source-bound receipts are renewed after this work-record update.
+- [x] Update and validate the affected local Summary Bank route; verify every installed Gknome path remains ignored and untracked, then inspect the diff. **Result:** native context Audit passes all four groups, zero unmatched paths, and the 128 KiB budget; all 29 local Gknome paths remain ignored with zero tracked. The final diff is limited to the two fixes, their tests, and relevant documentation.
+
+Current proof stays under the existing verifier-owned native and rejected-software paths. Baseline receipts and the four native images were retained before renewal under `D:\Compact_Evidence\rag-method-alpha\runs\review-cleanup-20261106\artifacts\baseline-native-gpu\` and `baseline-native-gpu-rejected-software\`. The same run's `summary.json` records the verified cleanup candidate; `publication.json` records closeout and the confirmed Git identity. Its cleanup captures and rejection receipt were preserved before closeout under `artifacts/verified-cleanup-native-gpu/` and `artifacts/verified-cleanup-native-gpu-rejected-software/`. Existing dependency/build outputs remain with their producers. No owned service is deliberately retained.
+
+### Current review and recheck
+
+The read-only phases started from clean `44712b3`; the prior review record is the 2026-10-23 review below, supplemented by the published 2026-10-24 native GPU batch. Native context `List` supplied the route map without writing packs. Reads covered the routed product/method guidance, native GPU classifier and capture journey, retrieval priorities, Worker request/client/runtime boundaries and tests, replay/context/import helpers, launcher cleanup, Lab HTTP/import/storage boundaries, and React search/report consumers. This is a repository-wide boundary review with deeper coverage of the changed owners, not a line-by-line dependency or release audit.
+
+**Verified closed at the review baseline:** prior scope-priority inheritance and malformed-map findings remain repaired; replay cancellation, stale-source/modified-payload rejection, failed-journey cleanup, and active-listener ownership retain their implementation and regression coverage. The three retained presentation receipts matched baseline source fingerprint `6ffbc06f35685e1c4d87fadd56b59238f8be73d6913c4f42bef2baa3535db592`, artifact identity `5a16f04950cb91a171cfadf1ac8b39959a1386183546696aa0cd8c1f797cfcbd`, and all eight image hashes. Native admission revalidated all four hardware captures; the ordinary software run had 50 passing checks and the intentional software-native rejection remained failed with complete cleanup. These baseline receipts do not qualify changed source.
+
+**New, selected above:** the GPU creation/detachment deadline gaps and prototype-like vector-key loss. No additional reproducible defect was established in the sampled Lab or launcher boundaries. The existing POSIX proof is historical; this pass does not rerun WSL or claim new backend, performance, WebGPU, physical-device, public-media, or release qualification.
+
+The selected pass-down above is complete, with no remaining repair in this batch. Broader roadmap items remain separate. Historical results below describe their dated batches; the cleanup receipts above qualify the current source.
+
+## Completed batch: native GPU rendering evidence (2026-10-24)
 
 The previous batch has no remaining unchecked tasks. Native GPU rendering was its first remaining local proof gap. This pass qualifies the recorded host's WebGL2 path using the existing Atlas journey; performance targets, physical-device coverage, public-media replacement, and release acceptance remain separate decisions.
 
@@ -11,7 +33,7 @@ The previous batch has no remaining unchecked tasks. Native GPU rendering was it
 - [x] Verify a forced-software native attempt fails while recording successful owned cleanup. **Done when:** the native command exits nonzero, its separate receipt stays failed and identifies software rendering, and it cannot replace the native passing receipt. **Result:** exit 1, receipt `status: fail`, observed SwiftShader, zero captures; browser/server closure and port rebinding all pass.
 - [x] Run the affected GPU regressions and neighboring browser unit/static checks. **Result:** all five new GPU regressions, the 84 application/core/Worker tests, existing artifact/presentation tests, contract synchronization, core/vendor/Unicode boundaries, and typecheck pass. The new portable task and local adapter dry runs reach the existing build/capture owners.
 
-| Current batch command | Result |
+| Native GPU batch command | Result |
 | --- | --- |
 | `node --test modules/browser-rag-ts/tests/artifact/browser-gpu.test.mjs` | Exit 0; five regressions cover native admission, software/masked/conflicting evidence, bounded diagnostics, timeout, and protocol-session cleanup. |
 | `node run.mjs test-browser-unit` | Exit 0; application/core/Worker and artifact/presentation checks pass, including the new GPU regressions. |
