@@ -1,8 +1,11 @@
 import assert from "node:assert/strict";
 import { createHash } from "node:crypto";
 import { readFile } from "node:fs/promises";
+import { spawnSync } from "node:child_process";
+import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { evaluateRetrievalReach, validateRetrievalReachFixtures } from "../../scripts/retrieval-reach-evaluator.mjs";
+import { projectReadback, readRecordedCase } from "../../scripts/retrieval-readback.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -258,3 +261,178 @@ test("runtime cases are query-bound and missing cases are not silently discarded
   input.cases.pop();
   assert.throws(() => evaluateRetrievalReach(input), /runtime case set does not match the frozen queries/u);
 });
+
+const comparisonBytes = await readFile(new URL("../../../../docs/dev/retrieval-reach-pilot.json", import.meta.url));
+const comparison = JSON.parse(comparisonBytes.toString("utf8"));
+const readbackRef = "141745b397e56a8b6ce4dcc895aafa9140b64c21";
+const pinnedRoot = "https://github.com/Shoozes/rag-method-alpha/blob/" + readbackRef + "/";
+const evidencePointers = {
+  D1: pinnedRoot + "corpora/threejs-docs/vault/api/TextureLoader.md#L41-L43",
+  I1: pinnedRoot + "corpora/threejs-docs/vault/api/Loader.md#L23-L27",
+  I2: pinnedRoot + "docs/dev/retrieval-reach-pilot.json#L4643-L4705",
+};
+
+function recordedInput(id, requestedScope = ["browser:local"]) {
+  const captured = readRecordedCase(comparison, id);
+  return { ...captured, requestedScope, requestedQuery: captured.row.query,
+    checkedScope: captured.row.options.include_scopes, checked: true, evidencePointer: evidencePointers[id] };
+}
+
+// This is a synthetic completed empty observation, not an Alpha runtime capture.
+function checkedEmptyControl() {
+  return { requestedScope: ["browser:local"], checkedScope: ["browser:local"], checked: true,
+    requestedQuery: "quasar banjo unsupported teleportation",
+    observation: { eligible_ids: [], candidate_ids: [], context_selected_ids: [], errors: [], context_tokens: 0 },
+    context: { query_id: "synthetic-control", query: "quasar banjo unsupported teleportation", estimated_tokens: 0, chunks: [] } };
+}
+
+test("lab readback binds the retained comparison and projects all three corrected k8 cases", () => {
+  assert.equal(hash(comparisonBytes), "56fc98bb4bb0650120b79581a42f1cbc1c163516dfd27f9e08f6464ead8d2e14");
+  for (const [id, status] of [["D1", "eligible_only"], ["I1", "candidate_only"], ["I2", "selected"]]) {
+    const view = projectReadback(recordedInput(id));
+    assert.equal(view.status, status);
+    assert.deepEqual(Object.keys(view), ["requested_scope", "status", "next_action", "evidence_pointer"]);
+    assert.equal(view.evidence_pointer, evidencePointers[id]);
+    assert.equal("confidence" in view, false);
+  }
+});
+
+test("lab readback keeps the weakest required passage even with other selected chunks", () => {
+  const input = recordedInput("I1");
+  assert.equal(input.context.chunks.length, 8);
+  assert.equal(input.context.estimated_tokens, 521);
+  assert.equal(input.evaluation.passages[0].matched, true);
+  assert.equal(projectReadback(input).status, "candidate_only");
+});
+
+test("synthetic checked-empty control is no_match; the same unchecked control is not_checked", () => {
+  const input = checkedEmptyControl();
+  assert.deepEqual(projectReadback(input), { requested_scope: ["browser:local"], status: "no_match",
+    next_action: "clarify_or_stop", evidence_pointer: null });
+  input.checked = false;
+  assert.equal(projectReadback(input).status, "not_checked");
+});
+
+test("an unobserved scope returns not_checked and strips the recorded evidence pointer", () => {
+  const view = projectReadback(recordedInput("I2", ["browser:not-loaded"]));
+  assert.deepEqual(view, { requested_scope: ["browser:not-loaded"], status: "not_checked",
+    next_action: "check_scope", evidence_pointer: null });
+});
+
+test("a same-scope completed check cannot reuse a different query or omit its receipt", () => {
+  assert.throws(() => projectReadback({ ...recordedInput("I2"), requestedQuery: "unobserved question" }), /query/u);
+  assert.throws(() => projectReadback({ ...recordedInput("I2"), context: undefined }), /receipt/u);
+});
+
+test("known eligible proof is not no_match even when a synthetic candidate pool is empty", () => {
+  const input = recordedInput("D1");
+  input.observation = { eligible_ids: input.evaluation.passages[0].eligible_record_ids,
+    candidate_ids: [], context_selected_ids: [], errors: [], context_tokens: 0 };
+  input.context = { ...input.context, chunks: [], estimated_tokens: 0 };
+  assert.equal(projectReadback(input).status, "eligible_only");
+});
+
+test("readback rejects altered retained bytes and altered frozen options", () => {
+  const changed = structuredClone(comparison);
+  const entry = readRecordedCase(changed, "I2");
+  entry.context.chunks[0].text += " altered";
+  assert.throws(() => readRecordedCase(changed, "I2"), /hash mismatch/u);
+  const wrongBudget = structuredClone(comparison);
+  wrongBudget.runs.find((run) => run.id === "after-k8").experiment.max_context_tokens = 999;
+  assert.throws(() => readRecordedCase(wrongBudget, "I2"), /experiment mismatch/u);
+});
+
+test("readback rejects a selected-ID/text mismatch and a dropped caveat", () => {
+  const missing = structuredClone(recordedInput("I2"));
+  missing.context.chunks.pop();
+  assert.throws(() => projectReadback(missing), /selected\/context IDs/u);
+  const dropped = structuredClone(recordedInput("I2"));
+  const target = dropped.context.chunks.find((chunk) => chunk.path === "api/Object3D.md");
+  target.text = target.text.replace(caveat, "");
+  assert.throws(() => projectReadback(dropped), /selected passage text mismatch/u);
+});
+
+test("empty arrays cannot hide evaluator or observation errors", () => {
+  const input = checkedEmptyControl();
+  input.evaluation = { receipt_errors: ["invalid receipt"] };
+  assert.throws(() => projectReadback(input), /evaluation receipt/u);
+  delete input.evaluation;
+  input.observation.errors.push("capture failed");
+  assert.throws(() => projectReadback(input), /observation errors/u);
+});
+
+test("readback permits at most one immutable pointer and no unknown passage stage", () => {
+  const input = recordedInput("I2");
+  assert.throws(() => projectReadback({ ...input, evidencePointer: [evidencePointers.I2] }), /one pinned/u);
+  assert.throws(() => projectReadback({ ...input, evidencePointer: evidencePointers.I2.replace(readbackRef, "main") }), /one pinned/u);
+  const unknown = structuredClone(input);
+  unknown.evaluation.passages[0].status = "selected_context_mismatch";
+  assert.throws(() => projectReadback(unknown), /unsupported passage stage/u);
+});
+
+const i2Expected = expected.cases.find((entry) => entry.id === "I2");
+const answerLinks = i2Expected.required_passages.map((passage) =>
+  pinnedRoot + "corpora/threejs-docs/vault/" + passage.path + "#L" + passage.start_line + "-L" + passage.end_line);
+const scriptedAnswer = {
+  text: "BufferGeometry.lookAt rotates geometry and is typically a one-time operation. For typical real-time mesh rotation, the docs recommend Object3D.lookAt; that method does not support objects with non-uniformly scaled parents.",
+  citations: answerLinks,
+};
+
+// Evaluator-only scripted reference answer; no answer model runs in this lane.
+function scriptedSupport(context, answer) {
+  if (i2Expected.required_passages.some((passage) =>
+    !context.chunks.some((chunk) => chunk.path === passage.path && chunk.text.includes(passage.text)))) return "missing_required_evidence";
+  if (answer.text !== scriptedAnswer.text) return "unsupported_answer";
+  if (JSON.stringify(answer.citations) !== JSON.stringify(answerLinks)) return "wrong_source_link";
+  return "supported";
+}
+
+test("retained packet projection preserves I2 scripted answer support but adds readback bytes", () => {
+  const input = recordedInput("I2");
+  const readback = projectReadback(input);
+  const lines = comparisonBytes.toString("utf8").split("\n");
+  const fullDump = lines.slice(4642, 4705).join("\n");
+  const fetched = JSON.parse("{" + fullDump + "}")[input.row.context_ref];
+  assert.deepEqual(fetched, input.context);
+  assert.equal(scriptedSupport(fetched, scriptedAnswer), "supported");
+  assert.equal(scriptedSupport(input.context, scriptedAnswer), "supported");
+  const readbackBytes = Buffer.byteLength(JSON.stringify(readback) + "\n", "utf8");
+  const dumpBytes = Buffer.byteLength(fullDump, "utf8");
+  assert.equal(dumpBytes, 5450);
+  assert.ok(readbackBytes > 0);
+  assert.equal(input.context.chunks.reduce((sum, chunk) => sum + Buffer.byteLength(chunk.text, "utf8"), 0), 2530);
+  console.log(JSON.stringify({ lab_readback_cost: { lane: "retained-context-serialization-and-scripted-support",
+    full_dump: { delivered_payloads: 1, utf8_bytes: dumpBytes },
+    readback_then_same_packet: { delivered_payloads: 2, readback_utf8_bytes: readbackBytes,
+      followup_utf8_bytes: dumpBytes, total_utf8_bytes: readbackBytes + dumpBytes },
+    answer_model: "not_run", measured_model_tokens: null } }));
+});
+
+test("scripted support rejects dropped proof, unsupported answer and a wrong exact source link", () => {
+  const context = structuredClone(recordedInput("I2").context);
+  context.chunks.find((chunk) => chunk.path === "api/Object3D.md").text =
+    context.chunks.find((chunk) => chunk.path === "api/Object3D.md").text.replace(caveat, "");
+  assert.equal(scriptedSupport(context, scriptedAnswer), "missing_required_evidence");
+  const intact = recordedInput("I2").context;
+  assert.equal(scriptedSupport(intact, { ...scriptedAnswer, text: "Parent scale is unrestricted." }), "unsupported_answer");
+  assert.equal(scriptedSupport(intact, { ...scriptedAnswer, citations: [answerLinks[0]] }), "wrong_source_link");
+});
+
+test("readback CLI emits the compact view and refuses invalid requests", () => {
+  const script = fileURLToPath(new URL("../../scripts/retrieval-readback.mjs", import.meta.url));
+  const invoke = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  const selected = invoke("--case", "I2");
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.deepEqual(JSON.parse(selected.stdout), projectReadback(recordedInput("I2")));
+  assert.equal(Buffer.byteLength(selected.stdout, "utf8"), 256);
+  const unobserved = invoke("--case", "I2", "--scope", "browser:not-loaded");
+  assert.equal(unobserved.status, 0, unobserved.stderr);
+  assert.equal(JSON.parse(unobserved.stdout).status, "not_checked");
+  assert.equal(JSON.parse(unobserved.stdout).evidence_pointer, null);
+  for (const args of [["--case"], ["--case", "unknown"], ["--expand"], ["--scope", "browser:local", "--scope", "browser:local"]]) {
+    const invalid = invoke(...args);
+    assert.notEqual(invalid.status, 0);
+    assert.equal(invalid.stdout, "");
+  }
+});
+

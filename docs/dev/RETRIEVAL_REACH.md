@@ -86,3 +86,76 @@ A separate failure probe temporarily supplied an invalid evaluator schema in the
 The selected-context reach gate remains red for D1 and I1. The trace locates D1's loss at candidate admission and I1's loss between candidates and context; it does not expose every selection rejection reason. A browser Worker run, answer generation/use of the caveat, and repeated latency measurements have not been performed in this lane.
 
 The single next retrieval experiment should instrument I1's candidate-to-context decision at fixed k8 and budget, recording the rejection reason for Loader.manager before changing selection policy. Preserve D1 as the no-gain context guard and retain the I2 resolver regression. No phrase dictionary, model, SymbioRAG or GenAce change follows from these results.
+
+## Scoped readback prototype (lab only)
+
+`scripts/retrieval-readback.mjs` projects the existing corrected-k8 expanded
+comparison; it does not run retrieval or alter the frozen method contract.
+Its input is the comparison retained at
+`141745b397e56a8b6ce4dcc895aafa9140b64c21`, SHA-256
+`56fc98bb4bb0650120b79581a42f1cbc1c163516dfd27f9e08f6464ead8d2e14`.
+The CLI rehashes that file and its referenced observation, context and grade
+tables before returning exactly `requested_scope`, `status`, `next_action`
+and zero or one immutable `evidence_pointer`.
+
+Run from the repository root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-readback.mjs --case D1
+node modules/browser-rag-ts/scripts/retrieval-readback.mjs --case I1
+node modules/browser-rag-ts/scripts/retrieval-readback.mjs --case I2
+node modules/browser-rag-ts/scripts/retrieval-readback.mjs --case I2 --scope browser:not-loaded
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+| Case | Readback | Evidence boundary |
+| --- | --- | --- |
+| D1 | `eligible_only` | The required unsupported-progress passage misses candidates. |
+| I1 | `candidate_only` | The constructor is selected; the manager-default passage is not. |
+| I2 | `selected` | Both required passages are present in captured context. |
+| Missing-query unit control | `no_match` | Synthetic completed empty observation; no actual Alpha control run. |
+| I2 in `browser:not-loaded` | `not_checked` | No matching scope observation; no pointer is emitted. |
+
+The weakest necessary passage determines a frozen case's status. Unrelated
+selected chunks cannot upgrade D1/I1. Known eligible evidence remains
+`eligible_only` even with an empty candidate pool. `no_match` requires a
+completed, query-bound empty observation without a known required passage
+grade. Malformed receipts throw; they do not certify absence. An unobserved
+scope is not an Alpha access-control test. `selected` certifies captured
+delivery only, never answer correctness.
+
+This is an evaluator-side retrospective projection. The compact comparison
+does not retain the full eligible-ID array; its original eligibility grades
+are reused, not independently regenerated. Expected passages and the scripted
+reference answer stay in the evaluator tests, outside the readback.
+
+The I2 pointer targets the existing captured-context block at
+[lines 4643–4705](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/docs/dev/retrieval-reach-pilot.json#L4643-L4705).
+One fetch returns both source passages. A pointer to Object3D alone would
+omit the required BufferGeometry recommendation.
+
+| I2 delivery | Visible requests | Delivered UTF-8 bytes |
+| --- | --- | ---: |
+| Full retained context block | One connector range read | 5,450 |
+| Readback, then that same block | One local readback plus one connector range read | 256 + 5,450 = 5,706 |
+
+The 256 bytes include the CLI newline and pointer. Separate connector reads
+confirmed identical full/follow-up text. The unit test measures serialization
+and a scripted answer-support oracle; it does not itself fetch evidence or
+run an answer model. Both views support the same reference answer and two
+exact source links; dropping the caveat, changing the answer or dropping a
+citation fails the appropriate check. The readback adds 256 delivered bytes
+when the complete packet is fetched; there is no demonstrated byte saving.
+
+A cold readback also reads the 323,656-byte comparison file once. That input
+I/O is additional to the 5,706 delivered bytes (329,362 observable bytes
+combined), not free context. Fixture/source verification is separate setup,
+not answerer input. Connector-internal reads, network framing and model tokens
+are unknown. Body bytes remain 2,530; the original formatted Alpha packet is
+4,331 bytes, a different serialization from this JSON range.
+
+Fresh Node v24.22.3 checks passed all 30 evaluator/readback tests: the existing
+17 plus 13 sidecar/support/CLI checks. Fresh Worker execution and the real
+missing-query control were not run because the module's TypeScript toolchain
+was not prepared. The original reach gate remains incomplete for D1/I1.
+
