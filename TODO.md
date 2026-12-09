@@ -1,5 +1,18 @@
 # TODO
 
+## Retrieval reach pilot (2026-12-08)
+
+**Task:** preserve the three frozen passage requirements and compare actual Worker/core context with expansion disabled/enabled. **Why:** the existing any-relevant-file smoke check cannot prove the required caveat or default is available to an answer. **Where:** `modules/browser-rag-ts/scripts/retrieval-reach.mjs`, its evaluator/fixtures, and the application reference resolver. See [commands, evidence and limits](docs/dev/RETRIEVAL_REACH.md).
+
+- [x] Compare current main with pilot `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`: identical at inspection; preserve the pilot in a separate worktree.
+- [x] Add evaluator-only, source-bound passage requirements; save actual search/get-context receipts before grading and keep connector results separate.
+- [x] Reproduce the `#lookAt` wrong-heading target; add a focused regression and the minimal method-signature alias repair.
+- [x] Compare k2 and k8 separately at fixed corpus, queries, scope, ranking and context budget. Expanded k8 coverage improves from 0/3 to 1/3; D1/I1 remain failed.
+- [ ] **Next experiment:** trace why I1's Loader.manager candidate is not selected at k8 before changing selection policy. **Done when:** a recorded rejection reason distinguishes selection rules from budget, with D1 and I2 unchanged as guards.
+- [ ] Complete the remaining D1/I1 passage requirements before calling the reach gate passed. This batch does not establish browser execution or answer correctness.
+
+The dated results below describe earlier batches and do not qualify the retrieval-reach change.
+
 Updated 2026-11-06. The native GPU batch was published as `44712b39900a58604108fb512c7ac69e50193708`, following the retrieval repair in `a33bbcec7f179bca75334806680331b4a28f49b8`. This review, recheck, and cleanup repaired the two verified boundary defects below.
 
 ## Priority batch: GPU diagnostic lifetime and Worker vector keys — completed

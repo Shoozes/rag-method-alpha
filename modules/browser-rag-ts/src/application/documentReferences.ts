@@ -9,6 +9,11 @@ function fragmentKey(value: string): string {
     .replace(/[^\p{L}\p{N}]+/gu, "-").replace(/^-|-$/gu, "");
 }
 
+function methodFragmentKey(value: string): string {
+  const method = /^\.([\p{L}\p{N}_$]+)\s*\(/u.exec(value);
+  return method ? fragmentKey(method[1]!) : "";
+}
+
 function decodeLinkPart(value: string): string | null {
   try { return decodeURIComponent(value); }
   catch { return null; }
@@ -53,6 +58,7 @@ export function resolveDocumentReferences(records: readonly RagRecord[]): readon
       const fragment = fragmentKey(decodedFragment);
       const target = (fragment
         ? candidates.find((candidate) => fragmentKey(String(candidate.metadata.heading ?? "")) === fragment)
+          ?? candidates.find((candidate) => methodFragmentKey(String(candidate.metadata.heading ?? "")) === fragment)
         : undefined) ?? candidates[0];
       if (target && target.id !== record.id && !references.includes(target.id)) references.push(target.id);
     }

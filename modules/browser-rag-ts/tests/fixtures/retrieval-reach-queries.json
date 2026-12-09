@@ -1,0 +1,23 @@
+{
+  "schema": "rag-method-retrieval-reach-queries-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "cases": [
+    {
+      "id": "D1",
+      "query": "TextureLoader onProgress"
+    },
+    {
+      "id": "I1",
+      "query": "TextureLoader manager"
+    },
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt"
+    }
+  ]
+}

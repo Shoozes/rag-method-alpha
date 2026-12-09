@@ -1,0 +1,87 @@
+{
+  "schema": "rag-method-retrieval-reach-expected-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "sources": [
+    {
+      "path": "api/BufferGeometry.md",
+      "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+    },
+    {
+      "path": "api/Loader.md",
+      "content_sha256": "b257289eb4db3446ca51d194e54e51e6c1070576a4cc7b6953e336f706dd0590"
+    },
+    {
+      "path": "api/Object3D.md",
+      "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+    },
+    {
+      "path": "api/TextureLoader.md",
+      "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c"
+    }
+  ],
+  "cases": [
+    {
+      "id": "D1",
+      "query": "TextureLoader onProgress",
+      "required_passages": [
+        {
+          "id": "textureloader-onprogress-unsupported",
+          "path": "api/TextureLoader.md",
+          "start_line": 41,
+          "end_line": 43,
+          "text": "**onProgress**\n\nUnsupported in this loader.",
+          "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb"
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "query": "TextureLoader manager",
+      "required_passages": [
+        {
+          "id": "textureloader-manager-constructor",
+          "path": "api/TextureLoader.md",
+          "start_line": 19,
+          "end_line": 25,
+          "text": "### new TextureLoader( manager : LoadingManager )\n\nConstructs a new texture loader.\n\n**manager**\n\nThe loading manager.",
+          "text_sha256": "dadee9ad73490e846e9ced8b9189006cf1c5cbb94ee144313ba9997e23da4a20"
+        },
+        {
+          "id": "loader-manager-default",
+          "path": "api/Loader.md",
+          "start_line": 23,
+          "end_line": 27,
+          "text": "### .manager : LoadingManager\n\nThe loading manager.\n\nDefault is `DefaultLoadingManager`.",
+          "text_sha256": "88478bfd025931fc8c1961920686ed20a30529393635122ebe05226126000313"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "required_passages": [
+        {
+          "id": "buffergeometry-lookat-recommendation",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 255,
+          "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+          "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc"
+        },
+        {
+          "id": "object3d-lookat-parent-scale-limitation",
+          "path": "api/Object3D.md",
+          "start_line": 414,
+          "end_line": 418,
+          "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+          "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2"
+        }
+      ]
+    }
+  ]
+}
