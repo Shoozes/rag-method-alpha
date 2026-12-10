@@ -7,6 +7,7 @@ import test from "node:test";
 import { evaluateRetrievalReach, validateRetrievalReachFixtures } from "../../scripts/retrieval-reach-evaluator.mjs";
 import { projectReadback, readRecordedCase } from "../../scripts/retrieval-readback.mjs";
 import { createI2EvidencePacket, verifyI2EvidencePacket } from "../../scripts/retrieval-evidence.mjs";
+import { explainSelection } from "../../scripts/retrieval-selection-trace.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -599,4 +600,114 @@ test("narrow CLI follows the existing readback once and refuses invalid selector
   }
 });
 
+// These synthetic prefix-oracle tests exercise diagnostics only, not Alpha retrieval.
+function diagnosticCandidate(id, source, cost = 1, score = 225000) {
+  return { record: { id, source_id: source, path: id + ".md", text: id, diagnostic_cost: cost },
+    score_micro: score };
+}
 
+function diagnosticFixture(pool, winners, { budget = 10, maxPerSource = 2 } = {}) {
+  const known = new Map(pool.map((item) => [item.record.id, new Set([item.record.id])]));
+  const core = {
+    tokens: (text) => [text],
+    estimatedContextTokens: (item) => item.record.diagnostic_cost,
+    aspectCoverageScore: () => 0,
+    compareUnicodeScalars: (left, right) => left < right ? -1 : left > right ? 1 : 0,
+    // Fixed expected prefixes, deliberately independent of the diagnostic comparator.
+    selectResults: (_pool, _query, _known, topK) => ({ selected: winners.slice(0, topK) }),
+  };
+  return { args: [pool, new Set(["query"]), known, winners.length, budget,
+    { max_per_source: maxPerSource }, { aspect_coverage_weight: 100000 }],
+  selection: { selected: winners }, core };
+}
+
+test("synthetic diagnostic preserves source-limit and new-source gate precedence over fit", () => {
+  const target = diagnosticCandidate("target", "a", 15);
+  const first = diagnosticCandidate("first", "a", 2, 350000);
+  const second = diagnosticCandidate("second", "b", 2);
+  for (const [maxPerSource, expectedSkip] of [[1, "max_per_source"], [2, "prefer_new_source"]]) {
+    const fixture = diagnosticFixture([target, first, second], [first, second], { maxPerSource });
+    const rounds = explainSelection(fixture.args, fixture.selection, "target", fixture.core);
+    assert.equal(rounds[0].target.skip_reason, "estimated_context_budget");
+    assert.equal(rounds[1].target.skip_reason, expectedSkip);
+    assert.equal(rounds[1].has_new_source_that_fits, true);
+    assert.equal(rounds[1].target.source_count_before, 1);
+    assert.equal(rounds[1].target.fits, false);
+    assert.equal(rounds[1].target.rank_key, null);
+  }
+});
+
+test("synthetic diagnostic rejects estimated fit before evaluating the target rank", () => {
+  const target = diagnosticCandidate("target", "b", 11, 1000000);
+  const winner = diagnosticCandidate("winner", "a");
+  const fixture = diagnosticFixture([target, winner], [winner]);
+  fixture.core.aspectCoverageScore = (_query, terms) => {
+    assert.equal(terms.has("target"), false, "an oversized target must not reach scoring");
+    return 0;
+  };
+  const [round] = explainSelection(fixture.args, fixture.selection, "target", fixture.core);
+  assert.equal(round.target.estimated_total_if_selected, 11);
+  assert.equal(round.target.skip_reason, "estimated_context_budget");
+  assert.equal(round.target.rank_key, null);
+  assert.equal(round.target_rank_among_admissible, null);
+  assert.equal(round.decisive_field, "estimated_context_budget");
+});
+
+test("synthetic diagnostic uses source ID to resolve a score tie regardless of pool order", () => {
+  const target = diagnosticCandidate("target", "b");
+  const winner = diagnosticCandidate("winner", "a");
+  const fixture = diagnosticFixture([target, winner], [winner]);
+  const [round] = explainSelection(fixture.args, fixture.selection, "target", fixture.core);
+  assert.deepEqual(round.winner.rank_key, [-225000, -225000, "a", "winner"]);
+  assert.deepEqual(round.target.rank_key, [-225000, -225000, "b", "target"]);
+  assert.equal(round.decisive_field, "source_id");
+  assert.equal(round.target_rank_among_admissible, 2);
+});
+
+test("synthetic diagnostic uses record ID only after tied source and scores", () => {
+  const target = diagnosticCandidate("b-target", "same-source");
+  const winner = diagnosticCandidate("a-winner", "same-source");
+  const fixture = diagnosticFixture([target, winner], [winner]);
+  const [round] = explainSelection(fixture.args, fixture.selection, "b-target", fixture.core);
+  assert.equal(round.decisive_field, "record_id");
+  assert.equal(round.target_rank_among_admissible, 2);
+  assert.equal(round.target.skip_reason, null);
+});
+
+test("synthetic diagnostic rejects a mismatched prefix oracle", () => {
+  const target = diagnosticCandidate("target", "b");
+  const winner = diagnosticCandidate("winner", "a");
+  const fixture = diagnosticFixture([target, winner], [winner]);
+  fixture.core.selectResults = () => ({ selected: [target] });
+  assert.throws(() => explainSelection(fixture.args, fixture.selection, "target", fixture.core),
+    /real selector prefix mismatch/u);
+});
+
+test("synthetic diagnostic rejects an asserted winner with a worse admitted key", () => {
+  const target = diagnosticCandidate("target", "c", 1, 100000);
+  const declared = diagnosticCandidate("declared", "b");
+  const better = diagnosticCandidate("better", "a", 1, 350000);
+  const fixture = diagnosticFixture([target, declared, better], [declared]);
+  assert.throws(() => explainSelection(fixture.args, fixture.selection, "target", fixture.core),
+    /derived rank keys disagree with the real winner/u);
+});
+
+test("synthetic diagnostic recomputes aspect coverage from prefixes without reusing final scores", () => {
+  const target = diagnosticCandidate("target", "c", 1, 200000);
+  const first = diagnosticCandidate("first", "a", 1, 250000);
+  const second = diagnosticCandidate("second", "b");
+  const deliveredFirst = { ...first, score_micro: 350000 };
+  const fixture = diagnosticFixture([target, first, second], [deliveredFirst, second]);
+  fixture.args[1] = new Set(["x", "y"]);
+  fixture.args[2] = new Map([["target", new Set(["y"])], ["first", new Set(["x", "y"])],
+    ["second", new Set(["y"])]]);
+  fixture.core.aspectCoverageScore = (query, terms, covered) =>
+    [...terms].filter((term) => query.has(term) && !covered.has(term)).length * 500000;
+  const rounds = explainSelection(fixture.args, fixture.selection, "target", fixture.core);
+  assert.equal(rounds[0].winner.base_score_micro, 250000);
+  assert.equal(rounds[0].winner.rank_score_micro, 350000);
+  assert.equal(rounds[0].target.aspect_coverage_micro, 500000);
+  assert.deepEqual(rounds[1].covered_query_terms, ["x", "y"]);
+  assert.equal(rounds[1].target.aspect_coverage_micro, 0);
+  assert.equal(rounds[1].target.rank_score_micro, 200000);
+});

@@ -83,9 +83,9 @@ A separate failure probe temporarily supplied an invalid evaluator schema in the
 
 ## Remaining verification and next experiment
 
-The selected-context reach gate remains red for D1 and I1. The trace locates D1's loss at candidate admission and I1's loss between candidates and context; it does not expose every selection rejection reason. A browser Worker run, answer generation/use of the caveat, and repeated latency measurements have not been performed in this lane.
+The selected-context reach gate remains red for D1 and I1. The original Worker receipt locates D1's loss at candidate admission and I1's loss between candidates and context, without per-round selection decisions. The [I1 selector replay below](#i1-selector-replay-lab-only) now distinguishes the source gates, budget, scores and tie-breaks against the real selected order. Browser Worker execution, answer generation/use of the caveat, and repeated latency measurements remain unverified in this lane.
 
-The single next retrieval experiment should instrument I1's candidate-to-context decision at fixed k8 and budget, recording the rejection reason for Loader.manager before changing selection policy. Preserve D1 as the no-gain context guard and retain the I2 resolver regression. No phrase dictionary, model, SymbioRAG or GenAce change follows from these results.
+The next bounded experiment is the supplemental candidate-evidence fetch described below. Preserve D1 as the no-gain context guard and retain the I2 resolver regression. No phrase dictionary, model, SymbioRAG or GenAce change follows from these results.
 
 ## Scoped readback prototype (lab only)
 
@@ -243,5 +243,103 @@ shortcut with known locators, not evidence of Alpha retrieval. D1 stays
 a fallback or projection does not promote a case. No fresh Worker retrieval,
 answer-model run, token measurement, latency benchmark, ranking change or
 frozen fixture/schema change was performed.
+
+## I1 selector replay (lab only)
+
+`modules/browser-rag-ts/scripts/retrieval-selection-trace.mjs` replays the real
+core at source ref `c152fa366671fcde87381edd13895a11137ad940`, using the same
+frozen pack and corrected `after-k8` comparison bound above. It reconstructs
+all 10,967 records with the existing indexer and corrected application resolver.
+The actual request remains `TextureLoader manager`, `keyword_only`,
+`browser:local`, expansion enabled, k8, and a 1,800-token estimate budget.
+
+With the module's locked TypeScript 5.9.3 already prepared, run from the repo root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-selection-trace.mjs
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The command accepts no query, ranking, k or budget overrides. It verifies the
+retained comparison, implementation manifest, source bytes and corpus; typechecks
+and compiles 47 unchanged source files to disposable CommonJS; and captures the
+real engine's call to the unmodified selector. All three cases must match the
+retained eligible count/hash, candidate order, selected order, score components,
+flags, selected text and estimated context tokens. The independent passage
+grader must reproduce each complete prior evaluation without receipt errors.
+No persistent index or generated build output is retained.
+
+This is **core/selector replay, not a fresh Worker run**. Round diagnostics are
+derived from captured selector inputs and verified real selection prefixes
+(k1 through k8, never above eight). They are not per-round events emitted by the
+original Worker receipt. Source gates and estimated fit are checked before rank
+keys. The diagnostic minimum must agree with the real winner in every round.
+
+### Exact I1 order and loss
+
+The reproduced eight selected IDs, in order:
+
+```text
+3679c5d515ad12fb6ad2d90f072f032a9bbcaa27546edb637a8c1e23554cc0da
+f9e3439b482513b831cd7b155493f32954a7e611fbe1477be24e5cf92887d9e5
+03f33315c0420965553637e8c03bd4fac1e33508c40e6b1ac4b81f746939cc63
+77c595579c8f4e337763a7cc9e55e2321a134573edcdc7e819c6b0e061a42028
+04429f556ec0e2cc1881b7e5d4b603cde0e98a4068503df3e60cb242be6bc5f2
+bfa2be602bb90eafc1e0a427862ee541d728d70d20526af7dc11e9ca92bffb80
+024486e3c427c1e3b77f361a71851a928644055c2ec7a4b15f2e0e6c798ce924
+18c62340b700e3e5341038e632a8c9e0f43940bc23aff8e9689bf74ed50babe7
+```
+
+The required [Loader.manager passage](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Loader.md#L23-L27),
+record `e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f`,
+is 37th in the candidate array. Its selection-round rank is different.
+The target has source count 0, maximum per source 2, and a 54-token estimate
+in **every** round. It passes the source-limit and new-source gates and fits in
+every round; no target skip gate fires.
+
+| Round | Winning constructor | Used estimate before round | Target rank / admissible records | Target / winner rank score | Decisive field |
+| --- | --- | ---: | ---: | ---: | --- |
+| 1 | TextureLoader | 0 | 46 / 48 | 250,000 / 350,000 | Rank score |
+| 2 | BufferGeometryLoader | 63 | 45 / 47 | 225,000 / 225,000 | Source ID |
+| 3 | FileLoader | 130 | 44 / 46 | 225,000 / 225,000 | Source ID |
+| 4 | EXRLoader | 191 | 43 / 45 | 225,000 / 225,000 | Source ID |
+| 5 | ImageBitmapLoader | 251 | 42 / 44 | 225,000 / 225,000 | Source ID |
+| 6 | CompressedTextureLoader | 317 | 41 / 43 | 225,000 / 225,000 | Source ID |
+| 7 | AnimationLoader | 390 | 40 / 42 | 225,000 / 225,000 | Source ID |
+| 8 | LWOLoader | 454 | 39 / 41 | 225,000 / 225,000 | Source ID |
+
+The [real selector](https://github.com/Shoozes/rag-method-alpha/blob/c152fa366671fcde87381edd13895a11137ad940/modules/browser-rag-ts/src/core/retrieval/selection.ts)
+compares `[-rankScore, -baseScore, source_id, record_id]`. Initially the target
+matches only `manager`, giving base 225,000 and an aspect bonus of 25,000.
+The TextureLoader constructor matches both query terms, with base 300,000 and
+a 50,000 bonus. After it wins, both query terms are covered. The target and
+the remaining winning constructors then have base and rank scores of 225,000,
+so their source IDs decide. All seven winners' source IDs sort before the
+target source `f333dc9c1077dd49ccdcda304a114d1eb3fa529b780f756911e60d8522b9110d`.
+Record-ID comparison is not reached against those winners. The target has no
+cross-reference boost.
+
+Selection stops on k8 at 521 estimated tokens. Unused budget is an observed
+result, not the explanation for the loss. Candidate-pool order uses a
+different comparator and is not the selection priority.
+
+D1, I1 and I2 reproduce their full retained observations and passage grades:
+8/8 selected-order parity each; estimated tokens 1,623 / 521 / 898; evidence
+complete false / false / true. The lab script does not make the reach gate
+green. No fresh Worker, browser, answer model, tokenizer or latency benchmark
+was run. The focused diagnostic unit controls use synthetic inputs and remain
+separate from this real selector replay.
+
+Fresh checks passed on Node v24.22.3 / TypeScript 5.9.3: the 47-source
+typecheck and real selector replay, plus all 45 focused tests (38 existing
+tests and seven synthetic diagnostic controls). This run's complete JSON
+stdout has SHA-256
+`eb7e45c5c4b0994b187d98b454ead206a408e833c66c876ca1bb7cc070ce1b4e`.
+
+The smallest follow-up is one query-bound fetch of the already-candidate
+Loader.manager passage, evaluated together with the selected TextureLoader
+constructor and both exact citations. Keep the original I1 status
+`candidate_only` and score the supplemental delivery separately. This does not
+require a ranking, slot, budget or frozen-contract change.
 
 
