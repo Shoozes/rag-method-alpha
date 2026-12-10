@@ -1660,3 +1660,167 @@ boundary without tuning this scorer. Actual browser transport, answer quality,
 frequency-aware BM25, repeated timing, full repository checks, persistent indexing
 and consumer rollout remain untested. No production default, shared repository,
 contract, pin, release or merge changed.
+
+## Second lexical trial: frozen held-outs (lab only)
+
+Continue from `40676f54acdc90d6b8f27471b3eb5bc81d50f025` on the same draft
+PR #1 branch. The live head and prior owner confirmation were rechecked. The
+disposable checkout had expired, so pinned GitHub files were restored and
+verified against their Git blob identities. TypeScript 5.9.3 was restored with
+its existing lockfile integrity, without a dependency change. The original 184
+focused checks passed after restoration; no earlier native campaign was rerun.
+
+**Fresh cases: overlap 4/6, binary BM25 4/6; zero gains and zero evidence-pass
+regressions. The predeclared qualification gate fails.** The six new questions
+are scored separately from the retained direct-hit and wrong-scope controls.
+Both controls pass. This stops promotion from this trial; no parameters were
+tuned after results.
+
+### Inputs frozen before any new native query
+
+The corpus, tokenizer, text fields, BM25 helper, formula, normalization, scope,
+access checks, 48-candidate cap, selector, k8 and 1,800-token estimate budget are
+identical to the first lexical trial. Expansion, vectors, exact-symbol lookup
+and one-hop override remain disabled in both arms. The unchanged helper hashes to
+`df18ec4e7f6a290dff8d530bf7a116b69f9c66522a71d0332e958780d88b0602`.
+This remains binary-presence BM25 on distinct terms, not frequency-aware BM25.
+
+- [Query/rule fixture](../../modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-heldout.json):
+  6,920 bytes; SHA-256
+  `bf892483c12e5aa90860d2cd091c9b688592242438c8da29699a7fddfa1a0d55`.
+- [Evaluator-only key](../../modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-heldout-expected.json):
+  6,646 bytes; SHA-256
+  `e024de2c9905394b2fce561444dd9f823bcfa30b5e733faf905994ac4ed8181a`.
+- Frozen corpus revision: `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`, the same
+  921 documents / 10,967 records and 3,190,389-byte pack.
+
+The questions were chosen from source semantics without score or retrieval
+probes. Their owners and required symbols are absent from the earlier query/key
+fixtures; this does not claim those records never appeared incidentally in old
+candidate pools. The sealed decision rule requires at least one new complete
+gain, zero new evidence-pass regressions, both-arm P1 observation/text parity and
+complete evidence, and empty S0. Rank improvements and smaller incomplete
+contexts receive no success credit.
+
+### Exact evidence results
+
+Each in-scope arm has 48 candidates. Positions are **pool position / selected
+position**, not selector-round rank; a dash means not selected. Bytes show
+overlap → BM25.
+
+| Case and frozen question | Required source | Pool / selected, overlap → BM25 | Evidence | Body bytes | Framed delivery bytes |
+| --- | --- | --- | --- | ---: | ---: |
+| H3 Can I set a PerspectiveCamera's near clipping plane to zero? | [PerspectiveCamera:90–96](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/PerspectiveCamera.md#L90-L96) | 27 / — → 4 / — | Fail → fail | 6,455 → 1,900 | 8,801 → 8,177 |
+| H4 Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent? | [OrthographicCamera:84–90](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/OrthographicCamera.md#L84-L90) | 3 / 3 → 1 / 1 | Pass → pass | 6,138 → 2,827 | 11,731 → 9,151 |
+| H5 Why can a Raycaster miss a mesh face when the ray approaches it from behind? | [Raycaster:88](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Raycaster.md#L88-L88) | 1 / 2 → 24 / 1 | Pass → pass | 6,370 → 3,924 | 9,551 → 10,291 |
+| H6 What does setting a Texture's needsUpdate flag to true do, and what is its default? | [Texture:209–213](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Texture.md#L209-L213) | 6 / 4 → 2 / 5 | Pass → pass | 6,219 → 1,935 | 10,814 → 7,975 |
+| H7 After changing instance transforms with setMatrixAt, what else must I mark for update? | [InstancedMesh:137–139](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/InstancedMesh.md#L137-L139) | 45 / — → 3 / — | Fail → fail | 6,153 → 2,329 | 10,869 → 8,520 |
+| H8 For an integer BufferAttribute, what changes when normalized is true instead of false? | [BufferAttribute:69–71](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferAttribute.md#L69-L71) | 1 / 2 → 2 / 1 | Pass → pass | 6,408 → 2,412 | 10,236 → 8,593 |
+
+H4 preserves both contradictory statements: the stated range is greater than
+zero, while its explicit note allows zero. The evaluator does not silently
+reconcile them. H5 retains the back-face limitation and `THREE.DoubleSide`
+remedy; its exact delivered containing chunk/citation is Raycaster:82–108. H6
+preserves next-render update, GPU upload/configuration and the false default.
+H8 preserves the integer-only condition and both mapping directions. These are
+source-completeness results; no answer model was tested.
+
+P1 (`BufferGeometry lookAt`, direct geometry facet) passes in both arms, and
+**both complete observations and selected chunks match the first lexical
+capture exactly**. Its body/export bytes remain 1,827 / 7,956 → 821 / 6,806. The
+original full two-passage I2 gate remains separate. S0 has zero eligible records,
+candidates and selected chunks in both arms; BM25 statistics N=0; each empty
+framed export is 75 bytes.
+
+### Where retrieval still stops
+
+H3 and H7 are candidate-only in both arms. H7's exact record
+`266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb`
+reaches BM25 pool position 3, but is absent from all eight selected chunks. H3's
+target `004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755`
+reaches pool position 4 with the same delivery failure. The first observed loss
+is candidate → selected context. This capture has no per-round selector trace;
+unused estimated budget does not prove why either lost.
+
+Candidate IDs removed/added by BM25 are H3 41/41, H4 30/30, H5 41/41, H6 33/33,
+H7 35/35 and H8 42/42. Selected removals/additions are respectively 3/8, 5/6,
+2/6, 3/5, 3/5 and 3/6. Exact ID lists and orders are retained in the receipt.
+
+### Bytes and measured cost
+
+For the six new cases, selected bodies total **37,743 → 15,327 bytes** and framed
+exports **62,002 → 52,707 bytes**. Restricting the comparison to the same four
+complete cases gives **25,135 → 11,098 body bytes** and **42,332 → 36,010 framed
+bytes**, a measured 6,322-byte reduction while preserving those requirements.
+This is an aggregate, not a universal reduction: H5's body shrinks but its
+export grows **740 bytes**, as selected slots rise from four to eight and
+citation framing rises from 2,219 to 4,401 bytes. The full packet/frame costs
+are retained; failed contexts earn no savings claim.
+
+One shared corpus import/index took **4,545.770 ms**, separate from **1,924.420
+ms** for typecheck/emission and **5.748 ms** for Worker initialization. For the
+six new in-scope queries:
+
+| Measured operation | Overlap | BM25 |
+| --- | ---: | ---: |
+| Worker search elapsed | 930.595–1,036.666 ms | 1,392.572–1,669.087 ms |
+| Additional scoped statistics setup, included above | 0 | 560.052–674.679 ms |
+| Search elapsed minus measured setup | 930.595–1,036.666 ms | 832.519–994.408 ms |
+| Bound get-context | 1.242–1.477 ms | 1.228–1.390 ms |
+
+The same 213,624-byte serialized statistics table is rebuilt per in-scope BM25
+query; no cache or persisted index is added. These are single instrumented
+counterbalanced observations, including Worker scheduling, not a speed claim or
+CPU-time benchmark. Named cold inputs total **4,424,161 bytes**, excluding code,
+compiler/vendor, integrity-check and grading reads. The native journal adds
+**209,748 bytes of producer writes**, separately from delivered context and
+outside search/get-context timing. No measured model tokens are reported.
+
+### Capture and verification
+
+One completed invocation made **16 fresh Worker-under-Node searches and 16 bound
+get-context calls**, without failed or retried native requests. The journal has
+71 events, with attempted/responded/succeeded counts all 16 for each operation.
+Requests are saved before execution and responses before validation/citation
+work. Journal bytes/hash and events are incorporated into the verified raw
+capture before the redundant partial file is removed. Load detail and eligible
+ID lists are explicitly summarized; full search/load response digests cannot be
+recomputed from those summaries alone. Candidate IDs, selected IDs, selected
+text and exact source bindings are retained. The key is parsed for grading only
+after raw capture is saved.
+
+The existing runner accepts only the two sealed trial names; the old default
+remains available. Its original source is retained as an inert, hash-bound
+[historical fixture](../../modules/browser-rag-ts/tests/fixtures/retained/retrieval-lexical-bm25-run-40676f54.mjs.txt)
+so the older receipt stays independently verifiable. The scorer and original
+query/key/raw files remain byte-identical. All 44 compiled production sources
+were verified unchanged before/after execution.
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-lexical-bm25-run.mjs --output docs/dev/retrieval-lexical-bm25-heldout --trial heldout-v2
+node --test --test-reporter=dot modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25-heldout.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+Existing outputs and partial journals are overwrite-protected; deliberate
+reproduction requires a new prefix. Preflight and focused retained-output checks
+use no additional native queries.
+
+**200/200 focused checks pass**: the original 184 plus nine new preflight and
+seven retained-capture/derived-grader checks. They verify all 16 frozen request
+pairs, 95 exact source/citation bindings, journal counts and integrity, both-arm
+P1 parity and empty S0. Candidate-only evidence, either dropped OrthographicCamera
+statement and an incorrect owner citation fail their derived controls. An
+independent read-only audit confirms these bindings, outcomes and cost arithmetic.
+
+- [Raw capture](retrieval-lexical-bm25-heldout.raw.json): 929,205 bytes; SHA-256
+  `316e84e1a5f2d5cf10cf81a8add5d98a6ede483b3d37e01d8e95fa5f6a2ba594`.
+- [Graded receipt](retrieval-lexical-bm25-heldout.json): 128,525 bytes; SHA-256
+  `26ccb7869472296cec7bbf9310115c710a5f54265230704b1bd0e9cbc55211d9`.
+
+**Decision:** the frozen gate failed because there was no new complete gain.
+Keep BM25 as a recorded lab result. The useful next diagnostic is a selector
+trace for H7 at these unchanged settings, checking source/fit gates before
+scores and tie-breaks. This pass does not execute that trace or infer its cause.
+Actual browser transport, answer quality, repeated timing, frequency-aware BM25,
+full repository checks and rollout remain untested. No production default,
+frozen contract, consumer pin, other repository, release or merge changed.

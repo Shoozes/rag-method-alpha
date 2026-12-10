@@ -410,7 +410,10 @@ test('receipt: retained capture, source identities and counterbalanced requests 
   assert.equal(capture.compiled_source_files, 44);
   assert.equal(capture.typecheck, 'passed');
   for (const file of [...capture.lab_files, ...capture.prior_experiment_files]) {
-    assert.equal(sha256(await readFile(resolve(MODULE, file.path))), file.sha256, file.path);
+    const historicalRunner = file.path === 'scripts/retrieval-lexical-bm25-run.mjs';
+    if (historicalRunner) assert.equal(file.sha256, '54142938b22e17ae0aa0278445648a7644343947b61b77d62aa39e5d533693b7');
+    const path = historicalRunner ? 'tests/fixtures/retained/retrieval-lexical-bm25-run-40676f54.mjs.txt' : file.path;
+    assert.equal(sha256(await readFile(resolve(MODULE, path))), file.sha256, file.path);
   }
   for (const run of capture.runs) {
     const input = fixture.cases.find(value => value.id === run.id);

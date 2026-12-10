@@ -1,0 +1,139 @@
+{
+  "schema": "rag-method-retrieval-reach-expected-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "sources": [
+    {
+      "path": "api/PerspectiveCamera.md",
+      "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d"
+    },
+    {
+      "path": "api/OrthographicCamera.md",
+      "content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d"
+    },
+    {
+      "path": "api/Raycaster.md",
+      "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5"
+    },
+    {
+      "path": "api/Texture.md",
+      "content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b"
+    },
+    {
+      "path": "api/InstancedMesh.md",
+      "content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e"
+    },
+    {
+      "path": "api/BufferAttribute.md",
+      "content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16"
+    },
+    {
+      "path": "api/BufferGeometry.md",
+      "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+    }
+  ],
+  "cases": [
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "required_passages": [
+        {
+          "id": "H3-exact-evidence",
+          "path": "api/PerspectiveCamera.md",
+          "start_line": 90,
+          "end_line": 96,
+          "text": "### .near : number\n\nThe camera's near plane. The valid range is greater than `0` and less than the current value of [PerspectiveCamera#far](PerspectiveCamera.md#far).\n\nNote that, unlike for the [OrthographicCamera](OrthographicCamera.md), `0` is _not_ a valid value for a perspective camera's near plane.\n\nDefault is `0.1`.",
+          "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a"
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+      "required_passages": [
+        {
+          "id": "H4-exact-evidence",
+          "path": "api/OrthographicCamera.md",
+          "start_line": 84,
+          "end_line": 90,
+          "text": "### .near : number\n\nThe camera's near plane. The valid range is greater than `0` and less than the current value of [OrthographicCamera#far](OrthographicCamera.md#far).\n\nNote that, unlike for the [PerspectiveCamera](PerspectiveCamera.md), `0` is a valid value for an orthographic camera's near plane.\n\nDefault is `0.1`.",
+          "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262"
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "required_passages": [
+        {
+          "id": "H5-exact-evidence",
+          "path": "api/Raycaster.md",
+          "start_line": 88,
+          "end_line": 88,
+          "text": "Note that for meshes, faces must be pointed towards the origin of the ray in order to be detected; intersections of the ray passing through the back of a face will not be detected. To raycast against both faces of an object, you'll want to set [Material#side](Material.md#side) to `THREE.DoubleSide`.",
+          "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f"
+        }
+      ]
+    },
+    {
+      "id": "H6",
+      "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+      "required_passages": [
+        {
+          "id": "H6-exact-evidence",
+          "path": "api/Texture.md",
+          "start_line": 209,
+          "end_line": 213,
+          "text": "### .needsUpdate : boolean\n\nSetting this property to `true` indicates the engine the texture must be updated in the next render. This triggers a texture upload to the GPU and ensures correct texture parameter configuration.\n\nDefault is `false`.",
+          "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23"
+        }
+      ]
+    },
+    {
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "required_passages": [
+        {
+          "id": "H7-exact-evidence",
+          "path": "api/InstancedMesh.md",
+          "start_line": 137,
+          "end_line": 139,
+          "text": "### .setMatrixAt( index : number, matrix : Matrix4 ) : InstancedMesh\n\nSets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of [InstancedMesh#instanceMatrix](InstancedMesh.md#instanceMatrix) to `true` after updating all the matrices.",
+          "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773"
+        }
+      ]
+    },
+    {
+      "id": "H8",
+      "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+      "required_passages": [
+        {
+          "id": "H8-exact-evidence",
+          "path": "api/BufferAttribute.md",
+          "start_line": 69,
+          "end_line": 71,
+          "text": "### .normalized : boolean\n\nApplies to integer data only. Indicates how the underlying data in the buffer maps to the values in the GLSL code. For instance, if `array` is an instance of `UInt16Array`, and `normalized` is `true`, the values `0 - +65535` in the array data will be mapped to `0.0f - +1.0f` in the GLSL attribute. If `normalized` is `false`, the values will be converted to floats unmodified, i.e. `65535` becomes `65535.0f`.",
+          "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "query": "BufferGeometry lookAt",
+      "required_passages": [
+        {
+          "id": "P1-exact-evidence",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 261,
+          "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.\n\n**vector**\n\nThe target point.\n\n**Returns:** A reference to this instance.",
+          "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0"
+        }
+      ]
+    }
+  ]
+}
