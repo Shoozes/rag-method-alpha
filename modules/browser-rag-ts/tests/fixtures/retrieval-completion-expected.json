@@ -1,0 +1,249 @@
+{
+  "schema": "rag-method-retrieval-reach-expected-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "sources": [
+    {
+      "path": "api/BloomPass.md",
+      "content_sha256": "a2af7943c4d32c94f83efda8a03d2cc7fea70250b3ffb561397a10a773cda6cf"
+    },
+    {
+      "path": "api/BufferGeometry.md",
+      "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+    },
+    {
+      "path": "api/CCDIKHelper.md",
+      "content_sha256": "7054345581ad5d3c3661456f2d029fa1ecb7d29446235787da8f7025b4ef8dea"
+    },
+    {
+      "path": "api/Object3D.md",
+      "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+    },
+    {
+      "path": "api/Pass.md",
+      "content_sha256": "9683dbc769e481241fe4caa878c8616ce898979370425c8e08e6a46f512cf692"
+    },
+    {
+      "path": "api/PerspectiveCamera.md",
+      "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d"
+    },
+    {
+      "path": "api/Raycaster.md",
+      "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5"
+    },
+    {
+      "path": "api/RenderTarget.md",
+      "content_sha256": "b4c2313e7ae19e179ec27acb138fc4e0881bca259ce0e83fd66a082920ad1f52"
+    },
+    {
+      "path": "api/Vector3.md",
+      "content_sha256": "24d0f946cd117853b9d0546121c18279c46b30c4535ed67d607c7fb54f906a60"
+    },
+    {
+      "path": "api/ViewHelper.md",
+      "content_sha256": "605526bfa2ea0221dd66e431772380b4e4b50589468acaa71d95cbc5520f1403"
+    },
+    {
+      "path": "api/WebXRDepthSensing.md",
+      "content_sha256": "40c44ec1d02fee33dc7fddbece107e8612ab07220ecbb0597c579db9f0e832bf"
+    },
+    {
+      "path": "api/WebXRManager.md",
+      "content_sha256": "31c838e2ac6c8fce89282b992da33788c48156ee44e506dcb3b35a6a5734d11d"
+    }
+  ],
+  "cases": [
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "required_passages": [
+        {
+          "id": "buffergeometry-lookat-recommendation",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 255,
+          "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+          "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc"
+        },
+        {
+          "id": "object3d-lookat-parent-scale-limitation",
+          "path": "api/Object3D.md",
+          "start_line": 414,
+          "end_line": 418,
+          "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+          "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2"
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "required_passages": [
+        {
+          "id": "H5-exact-evidence",
+          "path": "api/Raycaster.md",
+          "start_line": 88,
+          "end_line": 88,
+          "text": "Note that for meshes, faces must be pointed towards the origin of the ray in order to be detected; intersections of the ray passing through the back of a face will not be detected. To raycast against both faces of an object, you'll want to set [Material#side](Material.md#side) to `THREE.DoubleSide`.",
+          "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "query": "When a RenderTarget is no longer used, what releases its GPU resources?",
+      "required_passages": [
+        {
+          "id": "rendertarget-dispose-resources-and-timing",
+          "path": "api/RenderTarget.md",
+          "start_line": 181,
+          "end_line": 183,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.",
+          "text_sha256": "469d5137df0be6285940c60775251de7b10bbfc6419b92f9f562c5a4e8ee450e"
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "required_passages": [
+        {
+          "id": "H3-exact-evidence",
+          "path": "api/PerspectiveCamera.md",
+          "start_line": 90,
+          "end_line": 96,
+          "text": "### .near : number\n\nThe camera's near plane. The valid range is greater than `0` and less than the current value of [PerspectiveCamera#far](PerspectiveCamera.md#far).\n\nNote that, unlike for the [OrthographicCamera](OrthographicCamera.md), `0` is _not_ a valid value for a perspective camera's near plane.\n\nDefault is `0.1`.",
+          "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "required_passages": [
+        {
+          "id": "ccdikhelper-dispose-and-explicit-base-link",
+          "path": "api/CCDIKHelper.md",
+          "start_line": 67,
+          "end_line": 71,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\n**Overrides:** [Object3D#dispose](Object3D.md#dispose)",
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872"
+        },
+        {
+          "id": "object3d-dispose-separate-shared-assets",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\nGeometries, materials and textures are potentially shared with other 3D objects and must be disposed of separately.",
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "required_passages": [
+        {
+          "id": "N1-manager-depth-mesh-referral",
+          "path": "api/WebXRManager.md",
+          "start_line": 85,
+          "end_line": 91,
+          "text": "### .getDepthSensingMesh() : Mesh\n\nReturns the depth sensing mesh.\n\nSee [WebXRDepthSensing#getMesh](WebXRDepthSensing.md#getMesh).\n\n**Returns:** The depth sensing mesh.",
+          "text_sha256": "845e224d1403548b65cafefc287d794e84017c236da020aeb8f356852965d7fb"
+        },
+        {
+          "id": "N1-depth-plane-visualization",
+          "path": "api/WebXRDepthSensing.md",
+          "start_line": 37,
+          "end_line": 45,
+          "text": "### .getMesh( cameraXR : ArrayCamera ) : Mesh\n\nReturns a plane mesh that visualizes the depth texture.\n\n**cameraXR**\n\nThe XR camera.\n\n**Returns:** The plane mesh.",
+          "text_sha256": "a1a304a4b99c07a98b95de37dc9847c19cbfca4c1465ea4e8fd3eafa92d4454a"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "query": "What does BloomPass.render do, and what obligation does its overridden base method place on derived passes?",
+      "required_passages": [
+        {
+          "id": "N2-bloom-render-owner-and-referral",
+          "path": "api/BloomPass.md",
+          "start_line": 82,
+          "end_line": 106,
+          "text": "### .render( renderer : WebGLRenderer, writeBuffer : WebGLRenderTarget, readBuffer : WebGLRenderTarget, deltaTime : number, maskActive : boolean )\n\nPerforms the Bloom pass.\n\n**renderer**\n\nThe renderer.\n\n**writeBuffer**\n\nThe write buffer. This buffer is intended as the rendering destination for the pass.\n\n**readBuffer**\n\nThe read buffer. The pass can access the result from the previous pass from this buffer.\n\n**deltaTime**\n\nThe delta time in seconds.\n\n**maskActive**\n\nWhether masking is active or not.\n\n**Overrides:** [Pass#render](Pass.md#render)",
+          "text_sha256": "29def8a56dafa14bdec5af799dbfca150f4fd1b143b9ddad1b70106510cddb1b"
+        },
+        {
+          "id": "N2-derived-render-obligation",
+          "path": "api/Pass.md",
+          "start_line": 59,
+          "end_line": 61,
+          "text": "### .render( renderer : WebGLRenderer, writeBuffer : WebGLRenderTarget, readBuffer : WebGLRenderTarget, deltaTime : number, maskActive : boolean ) (abstract)\n\nThis method holds the render logic of a pass. It must be implemented in all derived classes.",
+          "text_sha256": "fcf9225d2a8c7689747e2e30bcef29f6c780271e208098d70c2a1fbd5fa6d79a"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "query": "What does Vector3.normalize do to direction and length, and does it return the same vector?",
+      "required_passages": [
+        {
+          "id": "N3-normalize-direction-length-and-return",
+          "path": "api/Vector3.md",
+          "start_line": 498,
+          "end_line": 502,
+          "text": "### .normalize() : Vector3\n\nConverts this vector to a unit vector - that is, sets it equal to a vector with the same direction as this one, but with a vector length of `1`.\n\n**Returns:** A reference to this vector.",
+          "text_sha256": "fb103256bc68a182f0124ae2cb7dc237acc9cdff1ffaa3621d7779261bca79c4"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "query": "What does ViewHelper.dispose do, including the limitations of the method it overrides?",
+      "required_passages": [
+        {
+          "id": "N4-viewhelper-dispose-and-referral",
+          "path": "api/ViewHelper.md",
+          "start_line": 59,
+          "end_line": 63,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\n**Overrides:** [Object3D#dispose](Object3D.md#dispose)",
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872"
+        },
+        {
+          "id": "N4-object3d-shared-resource-caveat",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\nGeometries, materials and textures are potentially shared with other 3D objects and must be disposed of separately.",
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc"
+        }
+      ]
+    },
+    {
+      "id": "N5",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "required_passages": [
+        {
+          "id": "N5-manager-depth-mesh-referral",
+          "path": "api/WebXRManager.md",
+          "start_line": 85,
+          "end_line": 91,
+          "text": "### .getDepthSensingMesh() : Mesh\n\nReturns the depth sensing mesh.\n\nSee [WebXRDepthSensing#getMesh](WebXRDepthSensing.md#getMesh).\n\n**Returns:** The depth sensing mesh.",
+          "text_sha256": "845e224d1403548b65cafefc287d794e84017c236da020aeb8f356852965d7fb"
+        },
+        {
+          "id": "N5-depth-plane-visualization",
+          "path": "api/WebXRDepthSensing.md",
+          "start_line": 37,
+          "end_line": 45,
+          "text": "### .getMesh( cameraXR : ArrayCamera ) : Mesh\n\nReturns a plane mesh that visualizes the depth texture.\n\n**cameraXR**\n\nThe XR camera.\n\n**Returns:** The plane mesh.",
+          "text_sha256": "a1a304a4b99c07a98b95de37dc9847c19cbfca4c1465ea4e8fd3eafa92d4454a"
+        }
+      ]
+    }
+  ]
+}

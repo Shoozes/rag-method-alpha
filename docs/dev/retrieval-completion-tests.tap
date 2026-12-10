@@ -1,0 +1,1905 @@
+TAP version 13
+# Subtest: cold and warm cached scores and statistics exactly match existing lexical sessions
+ok 1 - cold and warm cached scores and statistics exactly match existing lexical sessions
+  ---
+  duration_ms: 29.607496
+  type: 'test'
+  ...
+# Subtest: actual admitted sets isolate scope and authority contributions to DF
+ok 2 - actual admitted sets isolate scope and authority contributions to DF
+  ---
+  duration_ms: 1.264335
+  type: 'test'
+  ...
+# Subtest: warm BM25 view performs no setup or query normalization/tokenization
+ok 3 - warm BM25 view performs no setup or query normalization/tokenization
+  ---
+  duration_ms: 0.590154
+  type: 'test'
+  ...
+# Subtest: overlap fills terms during query and never builds DF
+ok 4 - overlap fills terms during query and never builds DF
+  ---
+  duration_ms: 0.503145
+  type: 'test'
+  ...
+# Subtest: two-view LRU evicts only DF and rebuilding preserves exact proof
+ok 5 - two-view LRU evicts only DF and rebuilding preserves exact proof
+  ---
+  duration_ms: 0.942552
+  type: 'test'
+  ...
+# Subtest: a cached excluded record cannot be normalized, scored or cited in another admitted view
+ok 6 - a cached excluded record cannot be normalized, scored or cited in another admitted view
+  ---
+  duration_ms: 3.506777
+  type: 'test'
+  ...
+# Subtest: missing, stale and forged generation handles fail closed
+ok 7 - missing, stale and forged generation handles fail closed
+  ---
+  duration_ms: 0.548593
+  type: 'test'
+  ...
+# Subtest: mutation of source text, source ID or generation array is rejected before reuse
+ok 8 - mutation of source text, source ID or generation array is rejected before reuse
+  ---
+  duration_ms: 2.898604
+  type: 'test'
+  ...
+# Subtest: a same-ID record with different text cannot enter a prepared generation
+ok 9 - a same-ID record with different text cannot enter a prepared generation
+  ---
+  duration_ms: 0.619549
+  type: 'test'
+  ...
+# Subtest: mutation after prepare is rejected on access and before receipt
+ok 10 - mutation after prepare is rejected on access and before receipt
+  ---
+  duration_ms: 0.842953
+  type: 'test'
+  ...
+# Subtest: tokenizer or canonicalizer replacement requires a new generation cache
+ok 11 - tokenizer or canonicalizer replacement requires a new generation cache
+  ---
+  duration_ms: 1.276183
+  type: 'test'
+  ...
+# Subtest: close invalidates active sessions and future use
+ok 12 - close invalidates active sessions and future use
+  ---
+  duration_ms: 0.633469
+  type: 'test'
+  ...
+# Subtest: a mutated returned term set is rejected before cached scoring or reuse
+ok 13 - a mutated returned term set is rejected before cached scoring or reuse
+  ---
+  duration_ms: 1.654059
+  type: 'test'
+  ...
+# Subtest: duplicate identities, wrong normalized text and duplicate scoring are rejected
+ok 14 - duplicate identities, wrong normalized text and duplicate scoring are rejected
+  ---
+  duration_ms: 1.068481
+  type: 'test'
+  ...
+# Subtest: serialized payload bytes are explicit and distinct from source bytes or heap size
+ok 15 - serialized payload bytes are explicit and distinct from source bytes or heap size
+  ---
+  duration_ms: 0.600049
+  type: 'test'
+  ...
+# Subtest: emitted instrumentation is bounded and preserves fallback to ordinary sessions
+ok 16 - emitted instrumentation is bounded and preserves fallback to ordinary sessions
+  ---
+  duration_ms: 0.624896
+  type: 'test'
+  ...
+# Subtest: combination input/key are frozen before native execution and contain no per-case source hints
+ok 17 - combination input/key are frozen before native execution and contain no per-case source hints
+  ---
+  duration_ms: 33.216154
+  type: 'test'
+  ...
+# Subtest: five frozen arms change one mechanism at a time and retain fixed scope/cap/budget
+ok 18 - five frozen arms change one mechanism at a time and retain fixed scope/cap/budget
+  ---
+  duration_ms: 2.174329
+  type: 'test'
+  ...
+# Subtest: all 22 required source spans pass the existing independent fixture validator
+ok 19 - all 22 required source spans pass the existing independent fixture validator
+  ---
+  duration_ms: 10.156052
+  type: 'test'
+  ...
+# Subtest: prior query/key fixtures and all thirteen diagnostic keys remain unchanged
+ok 20 - prior query/key fixtures and all thirteen diagnostic keys remain unchanged
+  ---
+  duration_ms: 21.081427
+  type: 'test'
+  ...
+# Subtest: fresh linked caveat is a real pinned cross-document link with two required passages
+ok 21 - fresh linked caveat is a real pinned cross-document link with two required passages
+  ---
+  duration_ms: 1.412547
+  type: 'test'
+  ...
+# Subtest: small64 subset regenerates from disclosed source/link rule and deterministic path-hash fill
+ok 22 - small64 subset regenerates from disclosed source/link rule and deterministic path-hash fill
+  ---
+  duration_ms: 81.530018
+  type: 'test'
+  ...
+# Subtest: capture plan fixes 110 full and18 small searches including independent small ordering
+ok 23 - capture plan fixes 110 full and18 small searches including independent small ordering
+  ---
+  duration_ms: 2.322782
+  type: 'test'
+  ...
+# Subtest: qualification requires at least one fresh complete gain and never counts known-case gains
+ok 24 - qualification requires at least one fresh complete gain and never counts known-case gains
+  ---
+  duration_ms: 1.584405
+  type: 'test'
+  ...
+# Subtest: qualification rejects fresh regression, either baseline diagnostic loss, incomplete I2 and controls
+ok 25 - qualification rejects fresh regression, either baseline diagnostic loss, incomplete I2 and controls
+  ---
+  duration_ms: 8.463364
+  type: 'test'
+  ...
+# Subtest: hydration accepts one captured search/context pair and preserves original text objects
+ok 26 - hydration accepts one captured search/context pair and preserves original text objects
+  ---
+  duration_ms: 0.784756
+  type: 'test'
+  ...
+# Subtest: hydration rejects wrong query, response pairing, selected IDs and non-response events
+ok 27 - hydration rejects wrong query, response pairing, selected IDs and non-response events
+  ---
+  duration_ms: 5.540414
+  type: 'test'
+  ...
+# Subtest: another lab hook or an unknown arm is rejected before any Worker construction
+ok 28 - another lab hook or an unknown arm is rejected before any Worker construction
+  ---
+  duration_ms: 1.276123
+  type: 'test'
+  ...
+# Subtest: all three existing-output guards reject before runtime preparation or native calls
+ok 29 - all three existing-output guards reject before runtime preparation or native calls
+  ---
+  duration_ms: 23.948704
+  type: 'test'
+  ...
+# Subtest: CLI rejects query, arm and budget overrides before runtime preparation
+ok 30 - CLI rejects query, arm and budget overrides before runtime preparation
+  ---
+  duration_ms: 1580.758959
+  type: 'test'
+  ...
+# Subtest: independent control verifier rejects leaked citation, errors, evidence, wrong statistics and ambiguity reason
+ok 31 - independent control verifier rejects leaked citation, errors, evidence, wrong statistics and ambiguity reason
+  ---
+  duration_ms: 3.016852
+  type: 'test'
+  ...
+# Subtest: independent delivery accounting includes exact unnormalized UTF8 bodies and citation framing
+ok 32 - independent delivery accounting includes exact unnormalized UTF8 bodies and citation framing
+  ---
+  duration_ms: 0.302313
+  type: 'test'
+  ...
+# Subtest: retained native capture independently verifies all128 pairs,859 chunks and the failed gate without retrieval
+ok 33 - retained native capture independently verifies all128 pairs,859 chunks and the failed gate without retrieval
+  ---
+  duration_ms: 346.505484
+  type: 'test'
+  ...
+# Subtest: retained A/B observations and selected text preserve previous captures while H5 loss starts with expansion
+ok 34 - retained A/B observations and selected text preserve previous captures while H5 loss starts with expansion
+  ---
+  duration_ms: 8.507371
+  type: 'test'
+  ...
+# Subtest: independent audit rejects a re-sealed wrong-budget request and false qualification verdict
+ok 35 - independent audit rejects a re-sealed wrong-budget request and false qualification verdict
+  ---
+  duration_ms: 511.55459
+  type: 'test'
+  ...
+# Subtest: independent audit rejects a valid-source excerpt that drops a required default despite a recomputed citation
+ok 36 - independent audit rejects a valid-source excerpt that drops a required default despite a recomputed citation
+  ---
+  duration_ms: 279.767036
+  type: 'test'
+  ...
+# Subtest: independent audit rejects candidate-only proof after one required selected passage is withheld
+ok 37 - independent audit rejects candidate-only proof after one required selected passage is withheld
+  ---
+  duration_ms: 357.382812
+  type: 'test'
+  ...
+# Subtest: scale plan is frozen before runs and bounds the exact 80-request core schedule
+ok 38 - scale plan is frozen before runs and bounds the exact 80-request core schedule
+  ---
+  duration_ms: 3.651052
+  type: 'test'
+  ...
+# Subtest: real subset/full identities and hard core limit are retained without inventing a larger Worker
+ok 39 - real subset/full identities and hard core limit are retained without inventing a larger Worker
+  ---
+  duration_ms: 0.512058
+  type: 'test'
+  ...
+# Subtest: deterministic replicas cycle actual templates, preserve originals and clear references
+ok 40 - deterministic replicas cycle actual templates, preserve originals and clear references
+  ---
+  duration_ms: 1.649923
+  type: 'test'
+  ...
+# Subtest: denied/admitted replicas have the same synthetic identity and bytes, with scope as their only difference
+ok 41 - denied/admitted replicas have the same synthetic identity and bytes, with scope as their only difference
+  ---
+  duration_ms: 0.702132
+  type: 'test'
+  ...
+# Subtest: invalid synthetic variants, counts and collisions are rejected before a query
+ok 42 - invalid synthetic variants, counts and collisions are rejected before a query
+  ---
+  duration_ms: 2.387719
+  type: 'test'
+  ...
+# Subtest: streamed identity binds exact UTF8 records and actual order
+ok 43 - streamed identity binds exact UTF8 records and actual order
+  ---
+  duration_ms: 0.470686
+  type: 'test'
+  ...
+# Subtest: original citations use frozen source bytes; synthetic locators never impersonate those GitHub spans
+ok 44 - original citations use frozen source bytes; synthetic locators never impersonate those GitHub spans
+  ---
+  duration_ms: 85.111145
+  type: 'test'
+  ...
+# Subtest: scale route capture accepts the actual already-compact combination session snapshot
+ok 45 - scale route capture accepts the actual already-compact combination session snapshot
+  ---
+  duration_ms: 2.593217
+  type: 'test'
+  ...
+# Subtest: equivalence excludes measured timing/cache bookkeeping and query-ID framing bytes only
+ok 46 - equivalence excludes measured timing/cache bookkeeping and query-ID framing bytes only
+  ---
+  duration_ms: 2.549892
+  type: 'test'
+  ...
+# Subtest: independent scale grader checks fixed capture parity without awarding evidence quality
+ok 47 - independent scale grader checks fixed capture parity without awarding evidence quality
+  ---
+  duration_ms: 15.49971
+  type: 'test'
+  ...
+# Subtest: wrong-scope delivery, changed cache result and retokenization each fail their distinct check
+ok 48 - wrong-scope delivery, changed cache result and retokenization each fail their distinct check
+  ---
+  duration_ms: 24.941678
+  type: 'test'
+  ...
+# Subtest: denied-addition parity is separate from cached-versus-uncached parity
+ok 49 - denied-addition parity is separate from cached-versus-uncached parity
+  ---
+  duration_ms: 9.079158
+  type: 'test'
+  ...
+# Subtest: changed captured request, broken journal or invalidation failure cannot become a passing report
+ok 50 - changed captured request, broken journal or invalidation failure cannot become a passing report
+  ---
+  duration_ms: 25.076545
+  type: 'test'
+  ...
+# Subtest: existing raw, report or partial journal refuses execution before preparing a runtime
+ok 51 - existing raw, report or partial journal refuses execution before preparing a runtime
+  ---
+  duration_ms: 136.20839
+  type: 'test'
+  ...
+# Subtest: retained scale capture binds frozen inputs, exact source implementation and its report
+ok 52 - retained scale capture binds frozen inputs, exact source implementation and its report
+  ---
+  duration_ms: 18.006489
+  type: 'test'
+  ...
+# Subtest: retained scale journal and every cached, scope, denied-addition and invalidation verdict reproduce without retrieval
+ok 53 - retained scale journal and every cached, scope, denied-addition and invalidation verdict reproduce without retrieval
+  ---
+  duration_ms: 23.361674
+  type: 'test'
+  ...
+# Subtest: retained selected text, actual serialized bytes and synthetic fixture locators remain source-bound
+ok 54 - retained selected text, actual serialized bytes and synthetic fixture locators remain source-bound
+  ---
+  duration_ms: 130.862032
+  type: 'test'
+  ...
+# Subtest: all forty real-corpus core phases match the original Worker E observations, selected text and exact citations
+ok 55 - all forty real-corpus core phases match the original Worker E observations, selected text and exact citations
+  ---
+  duration_ms: 10.754429
+  type: 'test'
+  ...
+# Subtest: selector lab replaces exactly one guard and rejects absent, repeated or already patched seams
+ok 56 - selector lab replaces exactly one guard and rejects absent, repeated or already patched seams
+  ---
+  duration_ms: 1566.242627
+  type: 'test'
+  ...
+# Subtest: absent or false lab hook preserves the complete original selector result
+ok 57 - absent or false lab hook preserves the complete original selector result
+  ---
+  duration_ms: 3.927286
+  type: 'test'
+  ...
+# Subtest: opt-in admits the necessary second passage from one source before a weaker new source
+ok 58 - opt-in admits the necessary second passage from one source before a weaker new source
+  ---
+  duration_ms: 0.483435
+  type: 'test'
+  ...
+# Subtest: opt-in keeps the existing two-per-source limit
+ok 59 - opt-in keeps the existing two-per-source limit
+  ---
+  duration_ms: 0.314591
+  type: 'test'
+  ...
+# Subtest: opt-in cannot bypass estimated fit or the requested slot count
+ok 60 - opt-in cannot bypass estimated fit or the requested slot count
+  ---
+  duration_ms: 1.286809
+  type: 'test'
+  ...
+# Subtest: opt-in preserves score, aspect and deterministic tie behavior when the veto is irrelevant
+ok 61 - opt-in preserves score, aspect and deterministic tie behavior when the veto is irrelevant
+  ---
+  duration_ms: 0.563565
+  type: 'test'
+  ...
+# Subtest: baseline H3/H7 diagnostic reproduces captured selected order, text and scores without retrieval
+ok 62 - baseline H3/H7 diagnostic reproduces captured selected order, text and scores without retrieval
+  ---
+  duration_ms: 6041.019535
+  type: 'test'
+  ...
+# Subtest: selector trace binds the unchanged raw input and exact stop reasons in all four arms
+ok 63 - selector trace binds the unchanged raw input and exact stop reasons in all four arms
+  ---
+  duration_ms: 6.323021
+  type: 'test'
+  ...
+# Subtest: combination instrumentation requires three exact seams and rejects repeated instrumentation
+ok 64 - combination instrumentation requires three exact seams and rejects repeated instrumentation
+  ---
+  duration_ms: 1939.52153
+  type: 'test'
+  ...
+# Subtest: absent combination hook preserves real engine output on synthetic inputs
+ok 65 - absent combination hook preserves real engine output on synthetic inputs
+  ---
+  duration_ms: 5.222357
+  type: 'test'
+  ...
+# Subtest: qualified seed outside the broad 48 carries its eligible zero-keyword linked caveat
+ok 66 - qualified seed outside the broad 48 carries its eligible zero-keyword linked caveat
+  ---
+  duration_ms: 4.839023
+  type: 'test'
+  ...
+# Subtest: real admission removes private targets before exact composition and no private metadata is exported
+ok 67 - real admission removes private targets before exact composition and no private metadata is exported
+  ---
+  duration_ms: 1.15389
+  type: 'test'
+  ...
+# Subtest: ambiguous or unmatched explicit symbols return an empty pool without lexical fallback
+ok 68 - ambiguous or unmatched explicit symbols return an empty pool without lexical fallback
+  ---
+  duration_ms: 0.573369
+  type: 'test'
+  ...
+# Subtest: unqualified E matches D exactly and uses the original precise ordered eligible set
+ok 69 - unqualified E matches D exactly and uses the original precise ordered eligible set
+  ---
+  duration_ms: 0.689613
+  type: 'test'
+  ...
+# Subtest: qualified links obey four-target and forty-eight-attempt bounds without a second hop
+ok 70 - qualified links obey four-target and forty-eight-attempt bounds without a second hop
+  ---
+  duration_ms: 0.971646
+  type: 'test'
+  ...
+# Subtest: combination snapshot binds every pre-cap admission but retains only bounded candidate scores
+ok 71 - combination snapshot binds every pre-cap admission but retains only bounded candidate scores
+  ---
+  duration_ms: 11.085295
+  type: 'test'
+  ...
+# Subtest: disabled expansion retains only the exact seed and handles an empty admitted scope
+ok 72 - disabled expansion retains only the exact seed and handles an empty admitted scope
+  ---
+  duration_ms: 0.707811
+  type: 'test'
+  ...
+# Subtest: composition guards reject missing, changed or repeated admission and expansion boundaries
+ok 73 - composition guards reject missing, changed or repeated admission and expansion boundaries
+  ---
+  duration_ms: 2.331384
+  type: 'test'
+  ...
+# Subtest: real synthetic engine route delivers the exact seed and linked target after actual scope checks
+ok 74 - real synthetic engine route delivers the exact seed and linked target after actual scope checks
+  ---
+  duration_ms: 1.276353
+  type: 'test'
+  ...
+# Subtest: completion audit proves exact evidence gain, preserved bases, one read and unchanged scope/ambiguity controls
+ok 75 - completion audit proves exact evidence gain, preserved bases, one read and unchanged scope/ambiguity controls
+  ---
+  duration_ms: 46.285273
+  type: 'test'
+  ...
+# Subtest: candidate-only and eligible-only passages never count as delivered evidence
+ok 76 - candidate-only and eligible-only passages never count as delivered evidence
+  ---
+  duration_ms: 21.896068
+  type: 'test'
+  ...
+# Subtest: audit rejects a dropped base passage even when remaining text/citations and byte totals are valid
+ok 77 - audit rejects a dropped base passage even when remaining text/citations and byte totals are valid
+  ---
+  duration_ms: 12.294066
+  type: 'test'
+  ...
+# Subtest: audit rejects a plausible but incorrectly cited source span
+ok 78 - audit rejects a plausible but incorrectly cited source span
+  ---
+  duration_ms: 3.441168
+  type: 'test'
+  ...
+# Subtest: audit rejects a valid source passage appended from an excluded scope
+ok 79 - audit rejects a valid source passage appended from an excluded scope
+  ---
+  duration_ms: 8.477968
+  type: 'test'
+  ...
+# Subtest: oversized target is a counted unsuccessful read; delivering it cannot pass the audit
+ok 80 - oversized target is a counted unsuccessful read; delivering it cannot pass the audit
+  ---
+  duration_ms: 19.072776
+  type: 'test'
+  ...
+# Subtest: audit rejects an extra read that is not bound to the sole explicit eligible target
+ok 81 - audit rejects an extra read that is not bound to the sole explicit eligible target
+  ---
+  duration_ms: 14.293002
+  type: 'test'
+  ...
+# Subtest: audit rejects raw/fixture query drift and mismatched frozen byte identities
+ok 82 - audit rejects raw/fixture query drift and mismatched frozen byte identities
+  ---
+  duration_ms: 8.333681
+  type: 'test'
+  ...
+# Subtest: retained Arm C base is bound to original query, observation, text, citations and delivery
+ok 83 - retained Arm C base is bound to original query, observation, text, citations and delivery
+  ---
+  duration_ms: 9.613639
+  type: 'test'
+  ...
+# Subtest: audit rejects completion before the durable base seal, even with a consistent journal hash
+ok 84 - audit rejects completion before the durable base seal, even with a consistent journal hash
+  ---
+  duration_ms: 38.939713
+  type: 'test'
+  ...
+# Subtest: completion freeze binds source spans and the exact bounded query plan before retrieval
+ok 85 - completion freeze binds source spans and the exact bounded query plan before retrieval
+  ---
+  duration_ms: 17.406059
+  type: 'test'
+  ...
+# Subtest: fresh source proposal is preserved independently and every proposed citation matches pinned source bytes
+ok 86 - fresh source proposal is preserved independently and every proposed citation matches pinned source bytes
+  ---
+  duration_ms: 12.59596
+  type: 'test'
+  ...
+# Subtest: base Arm C scorer and selector settings remain pinned; delivery budgets are separate
+ok 87 - base Arm C scorer and selector settings remain pinned; delivery budgets are separate
+  ---
+  duration_ms: 2.821809
+  type: 'test'
+  ...
+# Subtest: scope control changes only the frozen target admission and never its source bytes
+ok 88 - scope control changes only the frozen target admission and never its source bytes
+  ---
+  duration_ms: 74.439571
+  type: 'test'
+  ...
+# Subtest: runner refuses a sealed historical output before preparing a runtime or altering receipts
+ok 89 - runner refuses a sealed historical output before preparing a runtime or altering receipts
+  ---
+  duration_ms: 20.298273
+  type: 'test'
+  ...
+# Subtest: CLI rejects unplanned query, scoring, budget and trigger overrides before execution
+ok 90 - CLI rejects unplanned query, scoring, budget and trigger overrides before execution
+  ---
+  duration_ms: 1985.707558
+  type: 'test'
+  ...
+# Subtest: sealed source identity still matches the pre-execution freeze
+ok 91 - sealed source identity still matches the pre-execution freeze
+  ---
+  duration_ms: 32.955354
+  type: 'test'
+  ...
+# Subtest: retained completion capture independently regrades without searches or Worker requests
+ok 92 - retained completion capture independently regrades without searches or Worker requests
+  ---
+  duration_ms: 12114.259702
+  type: 'test'
+  ...
+# {"passed":true,"new_searches":0,"worker_requests":0,"qualification":{"fresh_gains":["N1"],"lost_complete_cases":[],"required_incomplete":[],"base_complete_preservation_failures":[],"main_control_failures":[],"derived_controls_passed":true,"scope_leaks":0,"budget_overruns":[],"every_base_pick_preserved":true,"passed":true},"raw_sha256":"cf90bd0b963bf64b16ef5e8779e3012a92e605ba2d3d5937396f640494f6afe6","audited_rows":10,"audited_source_controls":4}
+# Subtest: completion rule freezes the original body estimate, independent framed cap and single-pass boundary
+ok 93 - completion rule freezes the original body estimate, independent framed cap and single-pass boundary
+  ---
+  duration_ms: 2.842141
+  type: 'test'
+  ...
+# Subtest: only selected methods associated with owner and member tokens can emit a trigger
+ok 94 - only selected methods associated with owner and member tokens can emit a trigger
+  ---
+  duration_ms: 2.979847
+  type: 'test'
+  ...
+# Subtest: Use, See and Overrides must introduce the explicit link in the frozen sentence or line forms
+ok 95 - Use, See and Overrides must introduce the explicit link in the frozen sentence or line forms
+  ---
+  duration_ms: 0.753419
+  type: 'test'
+  ...
+# Subtest: code fences, inline code and images do not become normative links
+ok 96 - code fences, inline code and images do not become normative links
+  ---
+  duration_ms: 2.131114
+  type: 'test'
+  ...
+# Subtest: repeated identical references deduplicate without selecting among distinct referrals
+ok 97 - repeated identical references deduplicate without selecting among distinct referrals
+  ---
+  duration_ms: 4.639974
+  type: 'test'
+  ...
+# Subtest: one scoped unique heading appends a whole passage after every immutable base pick
+ok 98 - one scoped unique heading appends a whole passage after every immutable base pick
+  ---
+  duration_ms: 1.120469
+  type: 'test'
+  ...
+# Subtest: target links are never followed, and feeding the result back cannot start a second hop
+ok 99 - target links are never followed, and feeding the result back cannot start a second hop
+  ---
+  duration_ms: 1.02738
+  type: 'test'
+  ...
+# Subtest: no trigger and already-selected targets preserve exactly the base delivery without passage reads
+ok 100 - no trigger and already-selected targets preserve exactly the base delivery without passage reads
+  ---
+  duration_ms: 1.133148
+  type: 'test'
+  ...
+# Subtest: an empty base is unchanged and cannot initiate a lookup
+ok 101 - an empty base is unchanged and cannot initiate a lookup
+  ---
+  duration_ms: 0.532538
+  type: 'test'
+  ...
+# Subtest: method/event heading ambiguity returns the base with zero reads
+ok 102 - method/event heading ambiguity returns the base with zero reads
+  ---
+  duration_ms: 0.790055
+  type: 'test'
+  ...
+# Subtest: the heading view alone governs availability and excluded target metadata is never returned
+ok 103 - the heading view alone governs availability and excluded target metadata is never returned
+  ---
+  duration_ms: 0.659188
+  type: 'test'
+  ...
+# Subtest: same-source and exhausted source-slot targets are rejected before reading their bodies
+ok 104 - same-source and exhausted source-slot targets are rejected before reading their bodies
+  ---
+  duration_ms: 0.848001
+  type: 'test'
+  ...
+# Subtest: estimated-context equality is allowed and one additional unit is rejected after one counted read
+ok 105 - estimated-context equality is allowed and one additional unit is rejected after one counted read
+  ---
+  duration_ms: 0.79429
+  type: 'test'
+  ...
+# Subtest: exact full framed-byte equality fits; one byte less rejects without clipping or eviction
+ok 106 - exact full framed-byte equality fits; one byte less rejects without clipping or eviction
+  ---
+  duration_ms: 1.02077
+  type: 'test'
+  ...
+# Subtest: citation-frame bytes participate in the delivery gate instead of only passage bodies
+ok 107 - citation-frame bytes participate in the delivery gate instead of only passage bodies
+  ---
+  duration_ms: 0.526159
+  type: 'test'
+  ...
+# Subtest: base over either budget remains byte-identical and is explicitly invalid without a lookup
+ok 108 - base over either budget remains byte-identical and is explicitly invalid without a lookup
+  ---
+  duration_ms: 2.679476
+  type: 'test'
+  ...
+# Subtest: base top-k and source-cap violations cannot be repaired by completion
+ok 109 - base top-k and source-cap violations cannot be repaired by completion
+  ---
+  duration_ms: 0.927991
+  type: 'test'
+  ...
+# Subtest: body-bearing, duplicate, or inconsistent admitted descriptors are rejected before passage access
+ok 110 - body-bearing, duplicate, or inconsistent admitted descriptors are rejected before passage access
+  ---
+  duration_ms: 3.606085
+  type: 'test'
+  ...
+# Subtest: base citation mismatch and duplicate picks reject explicitly without modifying inputs
+ok 111 - base citation mismatch and duplicate picks reject explicitly without modifying inputs
+  ---
+  duration_ms: 1.594771
+  type: 'test'
+  ...
+# Subtest: passage responses cannot change admitted identity, citation binding or estimate validity
+ok 112 - passage responses cannot change admitted identity, citation binding or estimate validity
+  ---
+  duration_ms: 3.411594
+  type: 'test'
+  ...
+# Subtest: serializers receive immutable copies and returned passages are detached from the callback storage
+ok 113 - serializers receive immutable copies and returned passages are detached from the callback storage
+  ---
+  duration_ms: 0.636314
+  type: 'test'
+  ...
+# Subtest: passage-reader errors propagate without retries or alteration of the completed base
+ok 114 - passage-reader errors propagate without retries or alteration of the completed base
+  ---
+  duration_ms: 0.546369
+  type: 'test'
+  ...
+# Subtest: limits cannot expand the frozen envelope or introduce undeclared retrieval switches
+ok 115 - limits cannot expand the frozen envelope or introduce undeclared retrieval switches
+  ---
+  duration_ms: 1.116253
+  type: 'test'
+  ...
+# Subtest: heldout freeze: both sealed fixtures and unchanged predecessor scorer bind this trial
+ok 116 - heldout freeze: both sealed fixtures and unchanged predecessor scorer bind this trial
+  ---
+  duration_ms: 94.538966
+  type: 'test'
+  ...
+# Subtest: heldout freeze: six fresh questions stay separate from the two retained controls
+ok 117 - heldout freeze: six fresh questions stay separate from the two retained controls
+  ---
+  duration_ms: 0.852257
+  type: 'test'
+  ...
+# Subtest: heldout freeze: exact corpus spans match independently inspected connector source bytes
+ok 118 - heldout freeze: exact corpus spans match independently inspected connector source bytes
+  ---
+  duration_ms: 2.582331
+  type: 'test'
+  ...
+# Subtest: heldout freeze: the camera contradiction and every decision-changing qualification remain in the key
+ok 119 - heldout freeze: the camera contradiction and every decision-changing qualification remain in the key
+  ---
+  duration_ms: 3.325704
+  type: 'test'
+  ...
+# Subtest: heldout freeze: admission, disabled components, counterbalancing and qualification threshold cannot drift
+ok 120 - heldout freeze: admission, disabled components, counterbalancing and qualification threshold cannot drift
+  ---
+  duration_ms: 0.580229
+  type: 'test'
+  ...
+# Subtest: heldout control: the retained P1 reference binds complete selected evidence in both prior arms
+ok 121 - heldout control: the retained P1 reference binds complete selected evidence in both prior arms
+  ---
+  duration_ms: 7.188209
+  type: 'test'
+  ...
+# Subtest: heldout entry: the closed trial selector preserves the old default and rejects arbitrary or inherited names
+ok 122 - heldout entry: the closed trial selector preserves the old default and rejects arbitrary or inherited names
+  ---
+  duration_ms: 9.192608
+  type: 'test'
+  ...
+# Subtest: heldout entry: existing output is protected before native work, for either sealed trial
+ok 123 - heldout entry: existing output is protected before native work, for either sealed trial
+  ---
+  duration_ms: 20.352094
+  type: 'test'
+  ...
+# Subtest: heldout journal: synthetic failed requests retain exact attempted/responded/succeeded counts before grading
+ok 124 - heldout journal: synthetic failed requests retain exact attempted/responded/succeeded counts before grading
+  ---
+  duration_ms: 29.801035
+  type: 'test'
+  ...
+# Subtest: heldout receipt: the captured implementation, fixed requests and identical admission bind both arms
+ok 125 - heldout receipt: the captured implementation, fixed requests and identical admission bind both arms
+  ---
+  duration_ms: 104.349309
+  type: 'test'
+  ...
+# Subtest: heldout receipt: the native journal retains all 71 ordered events and exact request-response pairing
+ok 126 - heldout receipt: the native journal retains all 71 ordered events and exact request-response pairing
+  ---
+  duration_ms: 3.854317
+  type: 'test'
+  ...
+# Subtest: heldout receipt: all 95 selected chunks bind exact source bytes, citations and complete framing
+ok 127 - heldout receipt: all 95 selected chunks bind exact source bytes, citations and complete framing
+  ---
+  duration_ms: 70.725854
+  type: 'test'
+  ...
+# Subtest: heldout receipt: exact caveat support passes four fresh cases and never credits candidate-only rank gains
+ok 128 - heldout receipt: exact caveat support passes four fresh cases and never credits candidate-only rank gains
+  ---
+  duration_ms: 0.738166
+  type: 'test'
+  ...
+# Subtest: heldout receipt: the six-case gate fails with zero new wins while both retained controls pass
+ok 129 - heldout receipt: the six-case gate fails with zero new wins while both retained controls pass
+  ---
+  duration_ms: 0.438918
+  type: 'test'
+  ...
+# Subtest: heldout receipt: provenance cost, setup time and cold producer reads remain separate from smaller bodies
+ok 130 - heldout receipt: provenance cost, setup time and cold producer reads remain separate from smaller bodies
+  ---
+  duration_ms: 11.797432
+  type: 'test'
+  ...
+# Subtest: heldout grader: H4 derivatives reject candidate-only, either dropped contradictory statement and wrong citation
+ok 131 - heldout grader: H4 derivatives reject candidate-only, either dropped contradictory statement and wrong citation
+  ---
+  duration_ms: 12.692002
+  type: 'test'
+  ...
+# Subtest: freeze: exact rule, source key and immutable parameters bind this trial
+ok 132 - freeze: exact rule, source key and immutable parameters bind this trial
+  ---
+  duration_ms: 14.048376
+  type: 'test'
+  ...
+# Subtest: freeze: each exact required passage matches frozen source lines and hashes
+ok 133 - freeze: each exact required passage matches frozen source lines and hashes
+  ---
+  duration_ms: 38.053635
+  type: 'test'
+  ...
+# Subtest: stats: every admitted record counts once, including empty records; lengths use unique terms
+ok 134 - stats: every admitted record counts once, including empty records; lengths use unique terms
+  ---
+  duration_ms: 1.864064
+  type: 'test'
+  ...
+# Subtest: formula: binary term frequency and fixed positive IDF agree with independent arithmetic
+ok 135 - formula: binary term frequency and fixed positive IDF agree with independent arithmetic
+  ---
+  duration_ms: 0.446308
+  type: 'test'
+  ...
+# Subtest: formula: rarer terms score higher and extra distinct length receives the frozen penalty
+ok 136 - formula: rarer terms score higher and extra distinct length receives the frozen penalty
+  ---
+  duration_ms: 0.401141
+  type: 'test'
+  ...
+# Subtest: formula: repeated query or document terms cannot introduce a frequency advantage
+ok 137 - formula: repeated query or document terms cannot introduce a frequency advantage
+  ---
+  duration_ms: 0.364687
+  type: 'test'
+  ...
+# Subtest: formula: empty and unmatched inputs return finite zero; missing admitted terms fail closed
+ok 138 - formula: empty and unmatched inputs return finite zero; missing admitted terms fail closed
+  ---
+  duration_ms: 0.36014
+  type: 'test'
+  ...
+# Subtest: stats: serialization is deterministic and byte/hash accounting measures UTF-8 separately
+ok 139 - stats: serialization is deterministic and byte/hash accounting measures UTF-8 separately
+  ---
+  duration_ms: 0.328823
+  type: 'test'
+  ...
+# Subtest: tokenizer: actual Alpha normalization and distinct terms remain the source of BM25 input
+ok 140 - tokenizer: actual Alpha normalization and distinct terms remain the source of BM25 input
+  ---
+  duration_ms: 789.523798
+  type: 'test'
+  ...
+# Subtest: admission: real scope and authority gates keep excluded text out of DF and scores
+ok 141 - admission: real scope and authority gates keep excluded text out of DF and scores
+  ---
+  duration_ms: 0.884265
+  type: 'test'
+  ...
+# Subtest: session: overlap delegates pure original term-set references and records no BM25 setup
+ok 142 - session: overlap delegates pure original term-set references and records no BM25 setup
+  ---
+  duration_ms: 0.750485
+  type: 'test'
+  ...
+# Subtest: session: BM25 uses admitted text statistics, preserves candidate order and never calls baseline
+ok 143 - session: BM25 uses admitted text statistics, preserves candidate order and never calls baseline
+  ---
+  duration_ms: 0.555873
+  type: 'test'
+  ...
+# Subtest: session: no eligible records produces zero-size statistics and no candidate rows
+ok 144 - session: no eligible records produces zero-size statistics and no candidate rows
+  ---
+  duration_ms: 0.217636
+  type: 'test'
+  ...
+# Subtest: session: lifecycle and admission guards reject wrong text, query, repeat, and incomplete capture
+ok 145 - session: lifecycle and admission guards reject wrong text, query, repeat, and incomplete capture
+  ---
+  duration_ms: 7.138559
+  type: 'test'
+  ...
+# Subtest: seam: only admitted preparation and lexical assignment differ in emitted real engine
+ok 146 - seam: only admitted preparation and lexical assignment differ in emitted real engine
+  ---
+  duration_ms: 58.317376
+  type: 'test'
+  ...
+# Subtest: seam: original engine, scoring, selection, gates and weights remain bound to retained source
+ok 147 - seam: original engine, scoring, selection, gates and weights remain bound to retained source
+  ---
+  duration_ms: 12.937341
+  type: 'test'
+  ...
+# Subtest: comparison: candidate and delivered displacement stay distinct and order changes are visible
+ok 148 - comparison: candidate and delivered displacement stay distinct and order changes are visible
+  ---
+  duration_ms: 7.430211
+  type: 'test'
+  ...
+# Subtest: citation: Unicode midline chunk binds exact UTF-8 range and explicitly covering lines
+ok 149 - citation: Unicode midline chunk binds exact UTF-8 range and explicitly covering lines
+  ---
+  duration_ms: 1.291025
+  type: 'test'
+  ...
+# Subtest: citation: full-line chunks retain exact line binding and pinned path escaping
+ok 150 - citation: full-line chunks retain exact line binding and pinned path escaping
+  ---
+  duration_ms: 0.485598
+  type: 'test'
+  ...
+# Subtest: citation: missing, duplicate source occurrences, wrong path/hash and unpinned revisions reject
+ok 151 - citation: missing, duplicate source occurrences, wrong path/hash and unpinned revisions reject
+  ---
+  duration_ms: 1.490484
+  type: 'test'
+  ...
+# Subtest: citation grade: wrong byte range, line range, source/hash or citation cannot pass
+ok 152 - citation grade: wrong byte range, line range, source/hash or citation cannot pass
+  ---
+  duration_ms: 9.334972
+  type: 'test'
+  ...
+# Subtest: citation grade: duplicate chunks, missing/duplicate citations and changed order reject
+ok 153 - citation grade: duplicate chunks, missing/duplicate citations and changed order reject
+  ---
+  duration_ms: 1.209753
+  type: 'test'
+  ...
+# Subtest: receipt: retained capture, source identities and counterbalanced requests bind the completed invocation
+ok 154 - receipt: retained capture, source identities and counterbalanced requests bind the completed invocation
+  ---
+  duration_ms: 129.275809
+  type: 'test'
+  ...
+# Subtest: receipt: identical admission, fixed caps and disabled score components survive both arms
+ok 155 - receipt: identical admission, fixed caps and disabled score components survive both arms
+  ---
+  duration_ms: 0.889473
+  type: 'test'
+  ...
+# Subtest: receipt: delivered chunks, exact source byte citations, framing and every byte total agree
+ok 156 - receipt: delivered chunks, exact source byte citations, framing and every byte total agree
+  ---
+  duration_ms: 16.080922
+  type: 'test'
+  ...
+# Subtest: receipt: exact source support distinguishes candidate-only improvement from the one completeness gain
+ok 157 - receipt: exact source support distinguishes candidate-only improvement from the one completeness gain
+  ---
+  duration_ms: 1.370214
+  type: 'test'
+  ...
+# Subtest: receipt: wrong scope stays empty and the original direct facet preserves complete baseline parity
+ok 158 - receipt: wrong scope stays empty and the original direct facet preserves complete baseline parity
+  ---
+  duration_ms: 1.872026
+  type: 'test'
+  ...
+# Subtest: receipt: setup serialization and wall time remain separate from delivery and model measurements
+ok 159 - receipt: setup serialization and wall time remain separate from delivery and model measurements
+  ---
+  duration_ms: 2.030223
+  type: 'test'
+  ...
+# Subtest: grader: derivatives of the retained H1 proof reject candidate-only, dropped caveat and wrong citation
+ok 160 - grader: derivatives of the retained H1 proof reject candidate-only, dropped caveat and wrong citation
+  ---
+  duration_ms: 6.596056
+  type: 'test'
+  ...
+# Subtest: rule: frozen preflight fixture binds separate arms, normalization and caps
+ok 161 - rule: frozen preflight fixture binds separate arms, normalization and caps
+  ---
+  duration_ms: 11.12553
+  type: 'test'
+  ...
+# Subtest: rule: Wiki requires the complete NFKC/lowercase heading and preserves its punctuation
+ok 162 - rule: Wiki requires the complete NFKC/lowercase heading and preserves its punctuation
+  ---
+  duration_ms: 1.518066
+  type: 'test'
+  ...
+# Subtest: rule: Markdown accepts full heading slugs and only its complete method alias
+ok 163 - rule: Markdown accepts full heading slugs and only its complete method alias
+  ---
+  duration_ms: 1.802162
+  type: 'test'
+  ...
+# Subtest: rule: missing headings and absent fragments never fall back to another chunk
+ok 164 - rule: missing headings and absent fragments never fall back to another chunk
+  ---
+  duration_ms: 0.933429
+  type: 'test'
+  ...
+# Subtest: rule: duplicate headings and basename document collisions are ambiguous before selection
+ok 165 - rule: duplicate headings and basename document collisions are ambiguous before selection
+  ---
+  duration_ms: 0.386659
+  type: 'test'
+  ...
+# Subtest: rule: malformed encoding, remote links and root escape cannot resolve local headings
+ok 166 - rule: malformed encoding, remote links and root escape cannot resolve local headings
+  ---
+  duration_ms: 0.18645
+  type: 'test'
+  ...
+# Subtest: rule: actual deny-first scope and authority gates precede target matching and ambiguity
+ok 167 - rule: actual deny-first scope and authority gates precede target matching and ambiguity
+  ---
+  duration_ms: 435.22305
+  type: 'test'
+  ...
+# Subtest: rule: precise lookup never consults the unfiltered target map or legacy resolver
+ok 168 - rule: precise lookup never consults the unfiltered target map or legacy resolver
+  ---
+  duration_ms: 2.171976
+  type: 'test'
+  ...
+# Subtest: rule: code and image links are skipped while visible links retain textual order and offsets
+ok 169 - rule: code and image links are skipped while visible links retain textual order and offsets
+  ---
+  duration_ms: 0.623034
+  type: 'test'
+  ...
+# Subtest: rule: same-source links are ignored and repeated targets preserve the first anchor
+ok 170 - rule: same-source links are ignored and repeated targets preserve the first anchor
+  ---
+  duration_ms: 0.580229
+  type: 'test'
+  ...
+# Subtest: rule: only the first 48 initial positive anchors can contribute links
+ok 171 - rule: only the first 48 initial positive anchors can contribute links
+  ---
+  duration_ms: 0.674521
+  type: 'test'
+  ...
+# Subtest: rule: failed and duplicate resolutions count toward the 48 attempted-link cap
+ok 172 - rule: failed and duplicate resolutions count toward the 48 attempted-link cap
+  ---
+  duration_ms: 9.384946
+  type: 'test'
+  ...
+# Subtest: rule: at most four unique targets receive signals, including exact-cap trace state
+ok 173 - rule: at most four unique targets receive signals, including exact-cap trace state
+  ---
+  duration_ms: 0.74084
+  type: 'test'
+  ...
+# Subtest: rule: A-to-B-to-C never promotes newly reached zero-signal B into an anchor
+ok 174 - rule: A-to-B-to-C never promotes newly reached zero-signal B into an anchor
+  ---
+  duration_ms: 0.525818
+  type: 'test'
+  ...
+# Subtest: rule: no-link current and precise functions preserve inputs and emit no signal
+ok 175 - rule: no-link current and precise functions preserve inputs and emit no signal
+  ---
+  duration_ms: 0.825537
+  type: 'test'
+  ...
+# Subtest: evidence: citations bind exact complete source lines, hashes and repository or fixture origin
+ok 176 - evidence: citations bind exact complete source lines, hashes and repository or fixture origin
+  ---
+  duration_ms: 2.532456
+  type: 'test'
+  ...
+# Subtest: evidence: only the delivered required passage earns credit; candidate or edge presence does not
+ok 177 - evidence: only the delivered required passage earns credit; candidate or edge presence does not
+  ---
+  duration_ms: 2.34208
+  type: 'test'
+  ...
+# Subtest: evidence: wrong source identity and tampered citation fields fail closed
+ok 178 - evidence: wrong source identity and tampered citation fields fail closed
+  ---
+  duration_ms: 5.197911
+  type: 'test'
+  ...
+# Subtest: evidence: query, selection, membership, IDs, estimates and retrieval errors bind the receipt
+ok 179 - evidence: query, selection, membership, IDs, estimates and retrieval errors bind the receipt
+  ---
+  duration_ms: 2.118144
+  type: 'test'
+  ...
+# Subtest: receipt: one frozen capture contains exactly three Worker and 24 core requests without retries
+ok 180 - receipt: one frozen capture contains exactly three Worker and 24 core requests without retries
+  ---
+  duration_ms: 90.946921
+  type: 'test'
+  ...
+# Subtest: receipt: expansion-off and current I2 preserve the full retained observation and selected text
+ok 181 - receipt: expansion-off and current I2 preserve the full retained observation and selected text
+  ---
+  duration_ms: 7.492149
+  type: 'test'
+  ...
+# Subtest: receipt: all three positive cases fail without expansion and deliver exact sources and caveats in both expanded arms
+ok 182 - receipt: all three positive cases fail without expansion and deliver exact sources and caveats in both expanded arms
+  ---
+  duration_ms: 1.686958
+  type: 'test'
+  ...
+# Subtest: receipt: every selected citation is derived from exact frozen source bytes
+ok 183 - receipt: every selected citation is derived from exact frozen source bytes
+  ---
+  duration_ms: 14.760313
+  type: 'test'
+  ...
+# Subtest: receipt: current expansion accepts four invalid heading controls while precise resolution rejects target context
+ok 184 - receipt: current expansion accepts four invalid heading controls while precise resolution rejects target context
+  ---
+  duration_ms: 0.688161
+  type: 'test'
+  ...
+# Subtest: receipt: wrong-scope control keeps an actual eligible anchor and denies its existing target
+ok 185 - receipt: wrong-scope control keeps an actual eligible anchor and denies its existing target
+  ---
+  duration_ms: 0.515052
+  type: 'test'
+  ...
+# Subtest: receipt: twelve eligible backlinks without query terms do not admit or select the popular distractor
+ok 186 - receipt: twelve eligible backlinks without query terms do not admit or select the popular distractor
+  ---
+  duration_ms: 1.705086
+  type: 'test'
+  ...
+# Subtest: receipt: no-link control preserves complete observations, selected text, citations and framed output
+ok 187 - receipt: no-link control preserves complete observations, selected text, citations and framed output
+  ---
+  duration_ms: 0.2668
+  type: 'test'
+  ...
+# Subtest: receipt: displacement and UTF-8 accounting derive from captured candidates and delivered strings
+ok 188 - receipt: displacement and UTF-8 accounting derive from captured candidates and delivered strings
+  ---
+  duration_ms: 1.441911
+  type: 'test'
+  ...
+# Subtest: receipt: compiled production dependencies, frozen inputs and old exact-symbol experiment stay pinned
+ok 189 - receipt: compiled production dependencies, frozen inputs and old exact-symbol experiment stay pinned
+  ---
+  duration_ms: 737.469929
+  type: 'test'
+  ...
+# Subtest: receipt: CLI rejects overrides and an existing output before any new capture
+ok 190 - receipt: CLI rejects overrides and an existing output before any new capture
+  ---
+  duration_ms: 287.706366
+  type: 'test'
+  ...
+# Subtest: rule: whole qualified identifiers, repetition and token boundaries
+ok 191 - rule: whole qualified identifiers, repetition and token boundaries
+  ---
+  duration_ms: 16.663996
+  type: 'test'
+  ...
+# Subtest: rule: owner is the whole basename and member is the anchored heading identifier
+ok 192 - rule: owner is the whole basename and member is the anchored heading identifier
+  ---
+  duration_ms: 1.76821
+  type: 'test'
+  ...
+# Subtest: rule: unique lookup routes the actual candidate without changing scores
+ok 193 - rule: unique lookup routes the actual candidate without changing scores
+  ---
+  duration_ms: 1.091957
+  type: 'test'
+  ...
+# Subtest: rule: duplicate eligible matches and multiple query symbols report ambiguity
+ok 194 - rule: duplicate eligible matches and multiple query symbols report ambiguity
+  ---
+  duration_ms: 1.224095
+  type: 'test'
+  ...
+# Subtest: rule: actual scope and authority gates precede uniqueness, including deny-first scopes
+ok 195 - rule: actual scope and authority gates precede uniqueness, including deny-first scopes
+  ---
+  duration_ms: 508.573302
+  type: 'test'
+  ...
+# Subtest: rule: exact zero-keyword-signal candidate is not lost at the ordinary signal gate
+ok 196 - rule: exact zero-keyword-signal candidate is not lost at the ordinary signal gate
+  ---
+  duration_ms: 0.548702
+  type: 'test'
+  ...
+# Subtest: rule: disabled and unqualified requests delegate unchanged, including order
+ok 197 - rule: disabled and unqualified requests delegate unchanged, including order
+  ---
+  duration_ms: 0.344997
+  type: 'test'
+  ...
+# Subtest: rule: checked empty input returns no match; missing nonempty eligibility hook fails
+ok 198 - rule: checked empty input returns no match; missing nonempty eligibility hook fails
+  ---
+  duration_ms: 0.581832
+  type: 'test'
+  ...
+# Subtest: rule: command rejects query, scope and budget overrides before a run
+ok 199 - rule: command rejects query, scope and budget overrides before a run
+  ---
+  duration_ms: 127.514094
+  type: 'test'
+  ...
+# Subtest: receipt: all paired requests and selected text were captured before grading
+ok 200 - receipt: all paired requests and selected text were captured before grading
+  ---
+  duration_ms: 11.944101
+  type: 'test'
+  ...
+# Subtest: receipt: baseline exactly preserves the retained property observation and selected text
+ok 201 - receipt: baseline exactly preserves the retained property observation and selected text
+  ---
+  duration_ms: 13.450725
+  type: 'test'
+  ...
+# Subtest: receipt: all three unique exact properties are selected with owner-specific source spans
+ok 202 - receipt: all three unique exact properties are selected with owner-specific source spans
+  ---
+  duration_ms: 0.579388
+  type: 'test'
+  ...
+# Subtest: receipt: wrong scope admits nothing and the unqualified control retains the complete observation
+ok 203 - receipt: wrong scope admits nothing and the unqualified control retains the complete observation
+  ---
+  duration_ms: 0.381391
+  type: 'test'
+  ...
+# Subtest: receipt: displacement and UTF-8 delivery costs are computed from captured outputs
+ok 204 - receipt: displacement and UTF-8 delivery costs are computed from captured outputs
+  ---
+  duration_ms: 0.663956
+  type: 'test'
+  ...
+# Subtest: receipt: lab implementation hashes and temporary wrappers bind the experiment
+ok 205 - receipt: lab implementation hashes and temporary wrappers bind the experiment
+  ---
+  duration_ms: 142.573279
+  type: 'test'
+  ...
+# {"lab_readback_cost":{"lane":"retained-context-serialization-and-scripted-support","full_dump":{"delivered_payloads":1,"utf8_bytes":5450},"readback_then_same_packet":{"delivered_payloads":2,"readback_utf8_bytes":256,"followup_utf8_bytes":5450,"total_utf8_bytes":5706},"answer_model":"not_run","measured_model_tokens":null}}
+# {"lab_narrow_cost":{"lane":"retained-evidence-delivery-serialization","A":{"delivered_payloads":1,"utf8_bytes":5450},"B":{"delivered_payloads":2,"readback_utf8_bytes":256,"packet_utf8_bytes":1244,"excerpt_body_utf8_bytes":437,"packet_framing_utf8_bytes":807,"total_utf8_bytes":1500,"cold_data_file_reads":4,"cold_data_file_bytes":680619},"C":{"delivered_payloads":2,"excerpt_body_utf8_bytes":437,"framed_utf8_bytes":789,"framing_utf8_bytes":352,"connector_internal_reads":"unknown"},"model_tokens":null,"answer_model":"not_run","fresh_worker":"not_run"}}
+# {"lab_i1_recovery":{"lane":"retained-selected-context-plus-targeted-follow-up-delivery-replay","original":{"visible_reads":1,"delivered_utf8_bytes":3516,"body_utf8_bytes":1004,"framing_utf8_bytes":2512,"support":"missing_required_evidence","passed":0,"failed":1},"supplemental":{"visible_reads":2,"extra_fetches":1,"extra_utf8_bytes":716,"extra_body_utf8_bytes":88,"extra_framing_utf8_bytes":628,"total_utf8_bytes":4232,"support":"supported","passed":1,"failed":0,"retrieval_status":"candidate_only","recovery":"recovered_by_follow_up"},"cold_inputs_from_cli_contract":{"original_reads":1,"original_bytes":323656,"extra_recovery_reads":2,"extra_recovery_bytes":327317,"combined_reads":3,"combined_bytes":650973},"measured_tokens":null,"answer_model":"not_run","fresh_worker":"not_run"}}
+# Subtest: fixtures freeze the three queries, pilot revision, full pack bytes, and source bytes
+ok 206 - fixtures freeze the three queries, pilot revision, full pack bytes, and source bytes
+  ---
+  duration_ms: 35.101551
+  type: 'test'
+  ...
+# Subtest: complete independently assembled selected contexts satisfy all three cases
+ok 207 - complete independently assembled selected contexts satisfy all three cases
+  ---
+  duration_ms: 46.573905
+  type: 'test'
+  ...
+# Subtest: removing only the Object3D.lookAt caveat leaves a valid receipt but fails I2
+ok 208 - removing only the Object3D.lookAt caveat leaves a valid receipt but fails I2
+  ---
+  duration_ms: 4.033155
+  type: 'test'
+  ...
+# Subtest: identical words attributed to the wrong source cannot satisfy the caveat
+ok 209 - identical words attributed to the wrong source cannot satisfy the caveat
+  ---
+  duration_ms: 5.033474
+  type: 'test'
+  ...
+# Subtest: a partial relevant file and separately supplied full source earn no passage credit
+ok 210 - a partial relevant file and separately supplied full source earn no passage credit
+  ---
+  duration_ms: 6.020945
+  type: 'test'
+  ...
+# Subtest: the TextureLoader constructor alone does not establish the inherited manager default
+ok 211 - the TextureLoader constructor alone does not establish the inherited manager default
+  ---
+  duration_ms: 8.59321
+  type: 'test'
+  ...
+# Subtest: Object3D.attach limitations and an unanchored caveat cannot substitute for lookAt evidence
+ok 212 - Object3D.attach limitations and an unanchored caveat cannot substitute for lookAt evidence
+  ---
+  duration_ms: 21.89047
+  type: 'test'
+  ...
+# Subtest: a forged passage hash is rejected before scoring
+ok 213 - a forged passage hash is rejected before scoring
+  ---
+  duration_ms: 6.297168
+  type: 'test'
+  ...
+# Subtest: a forged or stale frozen source hash is rejected before scoring
+ok 214 - a forged or stale frozen source hash is rejected before scoring
+  ---
+  duration_ms: 3.775219
+  type: 'test'
+  ...
+# Subtest: changed source bytes fail even when all required passage text is unchanged
+ok 215 - changed source bytes fail even when all required passage text is unchanged
+  ---
+  duration_ms: 4.175469
+  type: 'test'
+  ...
+# Subtest: rehashing a forged passage does not bypass its exact source-line binding
+ok 216 - rehashing a forged passage does not bypass its exact source-line binding
+  ---
+  duration_ms: 23.257057
+  type: 'test'
+  ...
+# Subtest: frozen pack, manifest identity, revision, and document count must agree
+ok 217 - frozen pack, manifest identity, revision, and document count must agree
+  ---
+  duration_ms: 32.89606
+  type: 'test'
+  ...
+# Subtest: selected context IDs must match the ordered runtime selection
+ok 218 - selected context IDs must match the ordered runtime selection
+  ---
+  duration_ms: 21.123541
+  type: 'test'
+  ...
+# Subtest: candidate membership and core-record provenance are required for selected evidence
+ok 219 - candidate membership and core-record provenance are required for selected evidence
+  ---
+  duration_ms: 15.910277
+  type: 'test'
+  ...
+# Subtest: diagnostic records and optional observation fields cannot make unselected evidence pass
+ok 220 - diagnostic records and optional observation fields cannot make unselected evidence pass
+  ---
+  duration_ms: 6.506812
+  type: 'test'
+  ...
+# Subtest: minimal core diagnostics and the documented receipt fields are sufficient
+ok 221 - minimal core diagnostics and the documented receipt fields are sufficient
+  ---
+  duration_ms: 24.211989
+  type: 'test'
+  ...
+# Subtest: runtime cases are query-bound and missing cases are not silently discarded
+ok 222 - runtime cases are query-bound and missing cases are not silently discarded
+  ---
+  duration_ms: 49.118129
+  type: 'test'
+  ...
+# Subtest: lab readback binds the retained comparison and projects all three corrected k8 cases
+ok 223 - lab readback binds the retained comparison and projects all three corrected k8 cases
+  ---
+  duration_ms: 3.685475
+  type: 'test'
+  ...
+# Subtest: lab readback keeps the weakest required passage even with other selected chunks
+ok 224 - lab readback keeps the weakest required passage even with other selected chunks
+  ---
+  duration_ms: 0.745628
+  type: 'test'
+  ...
+# Subtest: synthetic checked-empty control is no_match; the same unchecked control is not_checked
+ok 225 - synthetic checked-empty control is no_match; the same unchecked control is not_checked
+  ---
+  duration_ms: 0.325388
+  type: 'test'
+  ...
+# Subtest: an unobserved scope returns not_checked and strips the recorded evidence pointer
+ok 226 - an unobserved scope returns not_checked and strips the recorded evidence pointer
+  ---
+  duration_ms: 0.656264
+  type: 'test'
+  ...
+# Subtest: a same-scope completed check cannot reuse a different query or omit its receipt
+ok 227 - a same-scope completed check cannot reuse a different query or omit its receipt
+  ---
+  duration_ms: 1.053068
+  type: 'test'
+  ...
+# Subtest: known eligible proof is not no_match even when a synthetic candidate pool is empty
+ok 228 - known eligible proof is not no_match even when a synthetic candidate pool is empty
+  ---
+  duration_ms: 3.890311
+  type: 'test'
+  ...
+# Subtest: readback rejects altered retained bytes and altered frozen options
+ok 229 - readback rejects altered retained bytes and altered frozen options
+  ---
+  duration_ms: 7.780661
+  type: 'test'
+  ...
+# Subtest: readback rejects a selected-ID/text mismatch and a dropped caveat
+ok 230 - readback rejects a selected-ID/text mismatch and a dropped caveat
+  ---
+  duration_ms: 2.051034
+  type: 'test'
+  ...
+# Subtest: empty arrays cannot hide evaluator or observation errors
+ok 231 - empty arrays cannot hide evaluator or observation errors
+  ---
+  duration_ms: 0.441932
+  type: 'test'
+  ...
+# Subtest: readback permits at most one immutable pointer and no unknown passage stage
+ok 232 - readback permits at most one immutable pointer and no unknown passage stage
+  ---
+  duration_ms: 1.261451
+  type: 'test'
+  ...
+# Subtest: retained packet projection preserves I2 scripted answer support but adds readback bytes
+ok 233 - retained packet projection preserves I2 scripted answer support but adds readback bytes
+  ---
+  duration_ms: 5.265723
+  type: 'test'
+  ...
+# Subtest: scripted support rejects dropped proof, unsupported answer and a wrong exact source link
+ok 234 - scripted support rejects dropped proof, unsupported answer and a wrong exact source link
+  ---
+  duration_ms: 1.218937
+  type: 'test'
+  ...
+# Subtest: readback CLI emits the compact view and refuses invalid requests
+ok 235 - readback CLI emits the compact view and refuses invalid requests
+  ---
+  duration_ms: 683.017389
+  type: 'test'
+  ...
+# Subtest: narrow I2 packet contains only two source-bound excerpts of selected chunks
+ok 236 - narrow I2 packet contains only two source-bound excerpts of selected chunks
+  ---
+  duration_ms: 9.466098
+  type: 'test'
+  ...
+# Subtest: narrow fetch rejects valid-looking pointers for the wrong query or source span
+ok 237 - narrow fetch rejects valid-looking pointers for the wrong query or source span
+  ---
+  duration_ms: 5.719933
+  type: 'test'
+  ...
+# Subtest: packet verification rejects changed bindings, text, citations and extra excerpts
+ok 238 - packet verification rejects changed bindings, text, citations and extra excerpts
+  ---
+  duration_ms: 29.608207
+  type: 'test'
+  ...
+# Subtest: narrow extraction rejects stale comparison and source bytes before returning evidence
+ok 239 - narrow extraction rejects stale comparison and source bytes before returning evidence
+  ---
+  duration_ms: 2.119877
+  type: 'test'
+  ...
+# Subtest: A full context, B narrow packet and C known direct ranges pass the same support grader
+ok 240 - A full context, B narrow packet and C known direct ranges pass the same support grader
+  ---
+  duration_ms: 3.429059
+  type: 'test'
+  ...
+# Subtest: narrow delivery counts all framing and separates repeated cold producer reads
+ok 241 - narrow delivery counts all framing and separates repeated cold producer reads
+  ---
+  duration_ms: 1.860719
+  type: 'test'
+  ...
+# Subtest: narrow I2 fetch does not mutate or promote D1 and I1 reach
+ok 242 - narrow I2 fetch does not mutate or promote D1 and I1 reach
+  ---
+  duration_ms: 6.177158
+  type: 'test'
+  ...
+# Subtest: narrow CLI follows the existing readback once and refuses invalid selectors
+ok 243 - narrow CLI follows the existing readback once and refuses invalid selectors
+  ---
+  duration_ms: 699.242167
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic preserves source-limit and new-source gate precedence over fit
+ok 244 - synthetic diagnostic preserves source-limit and new-source gate precedence over fit
+  ---
+  duration_ms: 1.323935
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic rejects estimated fit before evaluating the target rank
+ok 245 - synthetic diagnostic rejects estimated fit before evaluating the target rank
+  ---
+  duration_ms: 0.468522
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic uses source ID to resolve a score tie regardless of pool order
+ok 246 - synthetic diagnostic uses source ID to resolve a score tie regardless of pool order
+  ---
+  duration_ms: 0.207491
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic uses record ID only after tied source and scores
+ok 247 - synthetic diagnostic uses record ID only after tied source and scores
+  ---
+  duration_ms: 0.516504
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic rejects a mismatched prefix oracle
+ok 248 - synthetic diagnostic rejects a mismatched prefix oracle
+  ---
+  duration_ms: 5.123459
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic rejects an asserted winner with a worse admitted key
+ok 249 - synthetic diagnostic rejects an asserted winner with a worse admitted key
+  ---
+  duration_ms: 0.355994
+  type: 'test'
+  ...
+# Subtest: synthetic diagnostic recomputes aspect coverage from prefixes without reusing final scores
+ok 250 - synthetic diagnostic recomputes aspect coverage from prefixes without reusing final scores
+  ---
+  duration_ms: 0.356685
+  type: 'test'
+  ...
+# Subtest: I1 recovery binds only the missing candidate passage to the retained query and source span
+ok 251 - I1 recovery binds only the missing candidate passage to the retained query and source span
+  ---
+  duration_ms: 5.204882
+  type: 'test'
+  ...
+# Subtest: I1 recovery rejects wrong query, scope, valid candidate record and pinned record/span pointers
+ok 252 - I1 recovery rejects wrong query, scope, valid candidate record and pinned record/span pointers
+  ---
+  duration_ms: 0.529033
+  type: 'test'
+  ...
+# Subtest: I1 recovery rejects changed comparison and source bytes even when the passage remains present
+ok 253 - I1 recovery rejects changed comparison and source bytes even when the passage remains present
+  ---
+  duration_ms: 2.350253
+  type: 'test'
+  ...
+# Subtest: I1 packet validation rejects changed binding, missing citation, altered evidence and extra fields
+ok 254 - I1 packet validation rejects changed binding, missing citation, altered evidence and extra fields
+  ---
+  duration_ms: 55.522277
+  type: 'test'
+  ...
+# Subtest: I1 original context fails while its unchanged selected chunks plus one verified follow-up pass
+ok 255 - I1 original context fails while its unchanged selected chunks plus one verified follow-up pass
+  ---
+  duration_ms: 6.499742
+  type: 'test'
+  ...
+# Subtest: I1 support requires both delivered citations and validates the recovery before composing a view
+ok 256 - I1 support requires both delivered citations and validates the recovery before composing a view
+  ---
+  duration_ms: 21.768596
+  type: 'test'
+  ...
+# Subtest: I1 support rejects either dropped passage, either missing answer citation and an unsupported answer
+ok 257 - I1 support rejects either dropped passage, either missing answer citation and an unsupported answer
+  ---
+  duration_ms: 10.639476
+  type: 'test'
+  ...
+# Subtest: I1 recovery preserves original observation, selected context, readback status and D1/I2 controls
+ok 258 - I1 recovery preserves original observation, selected context, readback status and D1/I2 controls
+  ---
+  duration_ms: 12.861717
+  type: 'test'
+  ...
+# Subtest: I1 delivery replay counts common framing, the recovery payload and separate cold producer inputs
+ok 259 - I1 delivery replay counts common framing, the recovery payload and separate cold producer inputs
+  ---
+  duration_ms: 3.100707
+  type: 'test'
+  ...
+# Subtest: I1 recovery CLI emits the two delivery frames and rejects incomplete or mismatched requests
+ok 260 - I1 recovery CLI emits the two delivery frames and rejects incomplete or mismatched requests
+  ---
+  duration_ms: 957.645544
+  type: 'test'
+  ...
+# Subtest: blind capture preserves the allowed chooser inputs and one locked request
+ok 261 - blind capture preserves the allowed chooser inputs and one locked request
+  ---
+  duration_ms: 0.977625
+  type: 'test'
+  ...
+# Subtest: blind selected output misses the required default; a candidate ID earns no support
+ok 262 - blind selected output misses the required default; a candidate ID earns no support
+  ---
+  duration_ms: 0.63414
+  type: 'test'
+  ...
+# Subtest: blind stop and wrong-scope controls preserve complete evidence and scope exclusion
+ok 263 - blind stop and wrong-scope controls preserve complete evidence and scope exclusion
+  ---
+  duration_ms: 0.170165
+  type: 'test'
+  ...
+# Subtest: blind capture records normal-response bytes separately from source reads and support
+ok 264 - blind capture records normal-response bytes separately from source reads and support
+  ---
+  duration_ms: 0.368903
+  type: 'test'
+  ...
+# Subtest: candidate menu includes every unselected pooled record, exposes only labels, and sorts Unicode scalars
+ok 265 - candidate menu includes every unselected pooled record, exposes only labels, and sorts Unicode scalars
+  ---
+  duration_ms: 3.059705
+  type: 'test'
+  ...
+# Subtest: candidate menu accepts all 48 rows and rejects 49 without clipping
+ok 266 - candidate menu accepts all 48 rows and rejects 49 without clipping
+  ---
+  duration_ms: 1.955461
+  type: 'test'
+  ...
+# Subtest: candidate menu byte cap counts compact JSON and LF at 8192 and 8193 bytes, including multibyte text
+ok 267 - candidate menu byte cap counts compact JSON and LF at 8192 and 8193 bytes, including multibyte text
+  ---
+  duration_ms: 0.748261
+  type: 'test'
+  ...
+# Subtest: candidate handles reject changed query, scope, pool order, pool membership, and selected IDs before source reads
+ok 268 - candidate handles reject changed query, scope, pool order, pool membership, and selected IDs before source reads
+  ---
+  duration_ms: 1.704935
+  type: 'test'
+  ...
+# Subtest: candidate fetch permits one attempt and blocks concurrent and later reads
+ok 269 - candidate fetch permits one attempt and blocks concurrent and later reads
+  ---
+  duration_ms: 0.551707
+  type: 'test'
+  ...
+# Subtest: candidate source read failure consumes the attempt without delivering a packet
+ok 270 - candidate source read failure consumes the attempt without delivering a packet
+  ---
+  duration_ms: 0.371397
+  type: 'test'
+  ...
+# Subtest: candidate fetch snapshots the chosen handle before an asynchronous source read
+ok 271 - candidate fetch snapshots the chosen handle before an asynchronous source read
+  ---
+  duration_ms: 0.462804
+  type: 'test'
+  ...
+# Subtest: candidate fetch copies frozen source pins and ignores callback hash and revision claims
+ok 272 - candidate fetch copies frozen source pins and ignores callback hash and revision claims
+  ---
+  duration_ms: 0.343795
+  type: 'test'
+  ...
+# Subtest: candidate fetch rejects altered source bytes even when they carry their own matching hash
+ok 273 - candidate fetch rejects altered source bytes even when they carry their own matching hash
+  ---
+  duration_ms: 0.449334
+  type: 'test'
+  ...
+# Subtest: candidate source mapping derives whole raw lines after a non-BMP prefix and encodes the pinned path
+ok 274 - candidate source mapping derives whole raw lines after a non-BMP prefix and encodes the pinned path
+  ---
+  duration_ms: 0.194241
+  type: 'test'
+  ...
+# Subtest: candidate source mapping rejects ambiguous, missing, and partial-line matches
+ok 275 - candidate source mapping rejects ambiguous, missing, and partial-line matches
+  ---
+  duration_ms: 0.325909
+  type: 'test'
+  ...
+# Subtest: candidate packet verification rejects returned mutations and extra fields without rereading sources
+ok 276 - candidate packet verification rejects returned mutations and extra fields without rereading sources
+  ---
+  duration_ms: 1.275632
+  type: 'test'
+  ...
+# Subtest: retained candidate-menu capture binds the fixed rule and pre-grade chooser snapshot
+ok 277 - retained candidate-menu capture binds the fixed rule and pre-grade chooser snapshot
+  ---
+  duration_ms: 1.083885
+  type: 'test'
+  ...
+# Subtest: retained menus cover all original eligible unselected candidates without bodies or target hints
+ok 278 - retained menus cover all original eligible unselected candidates without bodies or target hints
+  ---
+  duration_ms: 0.689414
+  type: 'test'
+  ...
+# Subtest: retained candidate-menu run surfaces the missing record but stops after the wrong chooser pick
+ok 279 - retained candidate-menu run surfaces the missing record but stops after the wrong chooser pick
+  ---
+  duration_ms: 0.614441
+  type: 'test'
+  ...
+# Subtest: retained candidate-menu controls preserve I2 stop and reject wrong scope before source access
+ok 280 - retained candidate-menu controls preserve I2 stop and reject wrong scope before source access
+  ---
+  duration_ms: 0.174913
+  type: 'test'
+  ...
+# Subtest: retained candidate-menu costs count actual framing and no unperformed fetch
+ok 281 - retained candidate-menu costs count actual framing and no unperformed fetch
+  ---
+  duration_ms: 0.319178
+  type: 'test'
+  ...
+# Subtest: mechanical intent is phrase-only, normalizes text and does not resolve conflicting cues by priority
+ok 282 - mechanical intent is phrase-only, normalizes text and does not resolve conflicting cues by priority
+  ---
+  duration_ms: 1.283714
+  type: 'test'
+  ...
+# {"intent_menu_costs":[{"case":"default","arm":"A","menu":4630,"input":7983,"choice":318,"request":90,"packet":998,"body":88,"packet_framing_and_escaping":910,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9389},{"case":"default","arm":"B","menu":4630,"input":8011,"choice":288,"request":90,"packet":998,"body":88,"packet_framing_and_escaping":910,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9387},{"case":"create","arm":"A","menu":4630,"input":7960,"choice":270,"request":90,"packet":1276,"body":283,"packet_framing_and_escaping":993,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9596},{"case":"create","arm":"B","menu":4630,"input":7983,"choice":315,"request":90,"packet":1276,"body":283,"packet_framing_and_escaping":993,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9664},{"case":"bare","arm":"A","menu":4630,"input":7948,"choice":253,"request":0,"packet":0,"body":0,"packet_framing_and_escaping":0,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":8201},{"case":"bare","arm":"B","menu":4630,"input":7969,"choice":206,"request":0,"packet":0,"body":0,"packet_framing_and_escaping":0,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":8175},{"case":"abort","arm":"A","menu":4630,"input":7991,"choice":296,"request":90,"packet":1215,"body":289,"packet_framing_and_escaping":926,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9592},{"case":"abort","arm":"B","menu":4630,"input":8013,"choice":348,"request":90,"packet":1215,"body":289,"packet_framing_and_escaping":926,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9666},{"case":"complete","arm":"A","menu":4719,"input":9651,"choice":209,"request":0,"packet":0,"body":0,"packet_framing_and_escaping":0,"selected_citation_sidecar":3800,"choice_and_fetch_exchange":9860},{"case":"complete","arm":"B","menu":4719,"input":9673,"choice":201,"request":0,"packet":0,"body":0,"packet_framing_and_escaping":0,"selected_citation_sidecar":3800,"choice_and_fetch_exchange":9874},{"case":"missing","arm":"A","menu":4630,"input":7979,"choice":280,"request":90,"packet":1276,"body":283,"packet_framing_and_escaping":993,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9625},{"case":"missing","arm":"B","menu":4630,"input":8007,"choice":275,"request":90,"packet":1276,"body":283,"packet_framing_and_escaping":993,"selected_citation_sidecar":3818,"choice_and_fetch_exchange":9648}],"common_protocol_utf8_bytes":950,"cold_evidence_reads":3,"cold_evidence_bytes":3573276,"all_recorded_cold_reads":55,"all_recorded_cold_bytes":3750423,"model_tokens":"unmeasured","generated_answers":"not_run"}
+# Subtest: intent experiment binds frozen rule, inputs, protocol and evaluator-only oracle before grading
+ok 283 - intent experiment binds frozen rule, inputs, protocol and evaluator-only oracle before grading
+  ---
+  duration_ms: 13.254606
+  type: 'test'
+  ...
+# Subtest: each fresh intent pair shares the exact original menu and context; only B receives a label
+ok 284 - each fresh intent pair shares the exact original menu and context; only B receives a label
+  ---
+  duration_ms: 2.897583
+  type: 'test'
+  ...
+# Subtest: all intent choices were locked before any fetch and the raw pre-fetch snapshot is recoverable
+ok 285 - all intent choices were locked before any fetch and the raw pre-fetch snapshot is recoverable
+  ---
+  duration_ms: 2.145986
+  type: 'test'
+  ...
+# Subtest: recorded intent fetches replay through the unchanged private guard and exact pinned source bytes
+ok 286 - recorded intent fetches replay through the unchanged private guard and exact pinned source bytes
+  ---
+  duration_ms: 55.585422
+  type: 'test'
+  ...
+# Subtest: a displayed intent question cannot replace the retained query or widen the fetch scope
+ok 287 - a displayed intent question cannot replace the retained query or widen the fetch scope
+  ---
+  duration_ms: 15.555484
+  type: 'test'
+  ...
+# Subtest: intent paired default trial has covered proof, the frozen action and source-backed scripted support
+ok 288 - intent paired default trial has covered proof, the frozen action and source-backed scripted support
+  ---
+  duration_ms: 1.731856
+  type: 'test'
+  ...
+# Subtest: intent paired create trial has covered proof, the frozen action and source-backed scripted support
+ok 289 - intent paired create trial has covered proof, the frozen action and source-backed scripted support
+  ---
+  duration_ms: 1.136233
+  type: 'test'
+  ...
+# Subtest: intent paired abort trial has covered proof, the frozen action and source-backed scripted support
+ok 290 - intent paired abort trial has covered proof, the frozen action and source-backed scripted support
+  ---
+  duration_ms: 1.420759
+  type: 'test'
+  ...
+# Subtest: intent paired complete trial has covered proof, the frozen action and source-backed scripted support
+ok 291 - intent paired complete trial has covered proof, the frozen action and source-backed scripted support
+  ---
+  duration_ms: 1.190224
+  type: 'test'
+  ...
+# Subtest: bare intent is a clarification control, not an excuse to apply the old default-manager answer
+ok 292 - bare intent is a clarification control, not an excuse to apply the old default-manager answer
+  ---
+  duration_ms: 0.161082
+  type: 'test'
+  ...
+# Subtest: missing onProgress default is a menu-coverage miss; the fetched constructor cannot earn support
+ok 293 - missing onProgress default is a menu-coverage miss; the fetched constructor cannot earn support
+  ---
+  duration_ms: 0.894511
+  type: 'test'
+  ...
+# Subtest: held-out abort proof preserves both caveats and distinguishes the plausible abortController distractor
+ok 294 - held-out abort proof preserves both caveats and distinguishes the plausible abortController distractor
+  ---
+  duration_ms: 0.408072
+  type: 'test'
+  ...
+# Subtest: scripted intent support rejects missing proof, wrong exact answer citations and unsupported assertions
+ok 295 - scripted intent support rejects missing proof, wrong exact answer citations and unsupported assertions
+  ---
+  duration_ms: 0.859799
+  type: 'test'
+  ...
+# Subtest: intent byte/read ledger counts labels, actual choice output, one-fetch framing and cold setup separately
+ok 296 - intent byte/read ledger counts labels, actual choice output, one-fetch framing and cold setup separately
+  ---
+  duration_ms: 1.446448
+  type: 'test'
+  ...
+# Subtest: scripted intent support rejects altered or missing delivered citation bindings even with intact words
+ok 297 - scripted intent support rejects altered or missing delivered citation bindings even with intact words
+  ---
+  duration_ms: 2.042782
+  type: 'test'
+  ...
+# Subtest: LoadingManager coverage receipt binds the source, real imported record and original eligibility hash
+ok 298 - LoadingManager coverage receipt binds the source, real imported record and original eligibility hash
+  ---
+  duration_ms: 0.766429
+  type: 'test'
+  ...
+# Subtest: LoadingManager property first misses the retained candidate pool, before selection and menu
+ok 299 - LoadingManager property first misses the retained candidate pool, before selection and menu
+  ---
+  duration_ms: 0.392298
+  type: 'test'
+  ...
+# Subtest: indexed but unselected is distinct from an unsearched property question and unchecked scope
+ok 300 - indexed but unselected is distinct from an unsearched property question and unchecked scope
+  ---
+  duration_ms: 0.283705
+  type: 'test'
+  ...
+# Subtest: an indexed eligible property ID cannot bypass the retained candidate-menu fetch guard
+ok 301 - an indexed eligible property ID cannot bypass the retained candidate-menu fetch guard
+  ---
+  duration_ms: 5.954004
+  type: 'test'
+  ...
+# Subtest: LoadingManager default is explicit property evidence; neither constructor mention nor TextureLoader control proves it
+ok 302 - LoadingManager default is explicit property evidence; neither constructor mention nor TextureLoader control proves it
+  ---
+  duration_ms: 0.246349
+  type: 'test'
+  ...
+# Subtest: coverage diagnostic preserves both successful follow-up controls and the frozen original reach results
+ok 303 - coverage diagnostic preserves both successful follow-up controls and the frozen original reach results
+  ---
+  duration_ms: 1.019208
+  type: 'test'
+  ...
+# Subtest: coverage diagnostic refuses query/scope overrides before starting a replay
+ok 304 - coverage diagnostic refuses query/scope overrides before starting a replay
+  ---
+  duration_ms: 71.201708
+  type: 'test'
+  ...
+# Subtest: explicit property receipt binds one fresh Worker request and the original frozen options
+ok 305 - explicit property receipt binds one fresh Worker request and the original frozen options
+  ---
+  duration_ms: 0.711356
+  type: 'test'
+  ...
+# Subtest: fresh property query remains eligible-only; neither candidate nor selected credit is awarded
+ok 306 - fresh property query remains eligible-only; neither candidate nor selected credit is awarded
+  ---
+  duration_ms: 0.529203
+  type: 'test'
+  ...
+# Subtest: fresh get-context preserves exact query, selected order, source text and measured byte framing
+ok 307 - fresh get-context preserves exact query, selected order, source text and measured byte framing
+  ---
+  duration_ms: 0.442984
+  type: 'test'
+  ...
+# Subtest: property grader control requires selected exact passage; a constructor or candidate hit still fails
+ok 308 - property grader control requires selected exact passage; a constructor or candidate hit still fails
+  ---
+  duration_ms: 1.443403
+  type: 'test'
+  ...
+# Subtest: property runner rejects overrides and refuses to overwrite the capture before any query
+ok 309 - property runner rejects overrides and refuses to overwrite the capture before any query
+  ---
+  duration_ms: 194.788983
+  type: 'test'
+  ...
+# Subtest: admission trace is bound to the exact Worker capture and preserves complete candidate/selection parity
+ok 310 - admission trace is bound to the exact Worker capture and preserves complete candidate/selection parity
+  ---
+  duration_ms: 0.578389
+  type: 'test'
+  ...
+# Subtest: actual property lexical matches come from heading/body text; owner metadata adds no keyword signal
+ok 311 - actual property lexical matches come from heading/body text; owner metadata adds no keyword signal
+  ---
+  duration_ms: 0.304798
+  type: 'test'
+  ...
+# Subtest: property score and real uncapped ranks explain loss at the fixed durable candidate cutoff
+ok 312 - property score and real uncapped ranks explain loss at the fixed durable candidate cutoff
+  ---
+  duration_ms: 0.25942
+  type: 'test'
+  ...
+# Subtest: expansion neither looks up nor boosts the property; the positive-signal gate still admits it before clipping
+ok 313 - expansion neither looks up nor boosts the property; the positive-signal gate still admits it before clipping
+  ---
+  duration_ms: 0.13964
+  type: 'test'
+  ...
+# Subtest: admission parity gate rejects altered candidate order, delivered text and full-response identity
+ok 314 - admission parity gate rejects altered candidate order, delivered text and full-response identity
+  ---
+  duration_ms: 1.068676
+  type: 'test'
+  ...
+# Subtest: admission trace refuses a query or budget override before replay
+ok 315 - admission trace refuses a query or budget override before replay
+  ---
+  duration_ms: 73.157061
+  type: 'test'
+  ...
+1..315
+# tests 315
+# suites 0
+# pass 315
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 15000.782446

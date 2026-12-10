@@ -2064,7 +2064,11 @@ source/citation chunks and 130 reconstructible full-response digests. Compacted
 search/load/full-core hashes cannot be reconstructed from the summaries alone;
 they are not claimed as independently rehashed full responses.
 
-**Next quality trial:** preserve base selection, then use a bounded source hop
+**Follow-up now completed:** the [conditional completion checkpoint](RETRIEVAL_COMPLETION.md)
+preserves Arm C selection and passes its bounded gate: I2 and fresh N1 gain the
+missing cited passage, while H5/F5/N3 stay complete and unchanged.
+
+The original planned boundary was to preserve base selection, then use a bounded source hop
 only to supply a missing requirement or caveat. H5 and F5 must remain complete
 while I2 retains both passages. Keep F6's method/event disambiguation and H3's
 per-source cap as separate regression cases rather than guessing at them. Exact
@@ -2098,3 +2102,16 @@ focused suite revalidates all 40 real-corpus core-to-Worker comparisons. The
 historical 128-query quality and 80-query scale campaigns were not rerun.
 The qualification result remains failed, for the same H5 regression; recovery
 does not change the next quality trial or qualify production rollout.
+
+### Conditional completion checkpoint (2026-12-10)
+
+[The frozen follow-up](RETRIEVAL_COMPLETION.md) compares existing Arm C against
+the same finished context plus at most one precisely linked, in-scope passage.
+Five parent captures are reused; only four fresh Worker queries and one core
+scope-control query are executed. I2 and N1 become complete, H5/F5/N3 remain
+byte-identical, and all base picks are preserved. Two reads add 2,091 fully framed
+bytes. There are no lost complete cases, scope leaks or budget overruns; four
+source-anchored rejection controls pass. N2 remains an admission miss, while H3
+and F6 retain their separate diagnostics. The final focused suite passes 315/315.
+This qualifies the bounded lab trial only. Original sources, defaults, scorer
+parameters, previous receipts and historical qualification results are unchanged.

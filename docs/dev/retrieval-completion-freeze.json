@@ -1,0 +1,154 @@
+{
+  "schema": "alpha-conditional-completion-freeze-v1",
+  "inspection_ref": "ac77a2ffc62018a5db425c518ea0f11956cc0ebd",
+  "frozen_at_utc": "2026-12-10T18:32:35.504Z",
+  "fixture_sha256": "0829023bef2c302b481a74cf0067744d4dde16dacd9f4c27f25c386866ccb763",
+  "expected_sha256": "ae2208843b6aa5cb2632604a2ffd89e2da598e59a9bb4a0e31aff553d701ce0d",
+  "rule": {
+    "rule_id": "selected-method-referral-v1",
+    "base_arm": "C",
+    "base_selection": "Finish Arm C and preserve every selected chunk and citation in its original order.",
+    "association": "NFKC lowercase query tokens must contain the selected method owner filename stem and method member.",
+    "query_tokens": "[\\p{L}\\p{N}_$]+",
+    "method_heading": "^\\.([\\p{L}\\p{N}_$]+)\\s*\\(",
+    "normative_forms": [
+      "sentence-leading Use followed immediately by an explicit heading link",
+      "sentence-leading See followed immediately by an explicit heading link",
+      "line-leading **Overrides:** followed immediately by an explicit heading link"
+    ],
+    "trigger_gate": "Exactly one distinct qualifying anchor and explicit target; repeated identical references are deduplicated.",
+    "heading_resolution": "Existing resolvePreciseLink over only admitted heading descriptors; no resolver changes.",
+    "gap": "The single resolved target is not already selected and its source has an available slot.",
+    "completion": "Read at most one target passage and append it whole only if both budgets fit. Otherwise preserve the base delivery.",
+    "target_depth": 1,
+    "limits": {
+      "max_context_tokens": 1800,
+      "max_delivered_utf8": 16384,
+      "max_per_source": 2,
+      "base_top_k": 8,
+      "max_added_passages": 1
+    },
+    "estimated_budget": "Use the unchanged production estimatedContextTokens(record), supplied with the fetched passage.",
+    "framed_budget": "Measure the exact serialized context packet and citation frame in UTF-8 bytes.",
+    "exclusions": [
+      "No eviction",
+      "No second hop",
+      "No scoring or selector changes",
+      "No evaluator requirements or labels",
+      "No ambiguity fallback",
+      "No excluded heading metadata"
+    ]
+  },
+  "rule_sha256": "4ecc40fab6092eea59dabd01656c3283a7a9e78209f06a9f9142f7cf3b93ceab",
+  "source_files": [
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion.mjs",
+      "bytes": 13070,
+      "sha256": "3d13d817df22555ddf64534a65d7a3d7feb6e279cfbc6909357dfa5a54a019c9"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion-run.mjs",
+      "bytes": 30029,
+      "sha256": "6a7b9562fc3dcc875b01ec939e66ee165d1c4f0bf049e05c7f4af9a7c1b63f9f"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion-audit.mjs",
+      "bytes": 36104,
+      "sha256": "fa4f0e6956f3b1e133c6ffde4493222f656778a9fe0596bc88e8e88532fd8a84"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion.test.mjs",
+      "bytes": 20615,
+      "sha256": "af7fcd997b0d010d56665c111a9900258de228c1c04bf22051a16e91f1cfc4cc"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion-audit.test.mjs",
+      "bytes": 18105,
+      "sha256": "3e36a839c8e8e3336bcb77ace9e34ad1272dda60677702f918c7763765122949"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion-run.test.mjs",
+      "bytes": 6870,
+      "sha256": "c2fde4533c34fb20b8f564d676b1560c2679c33924a4491aab86e4157e76b6b1"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-completion.json",
+      "bytes": 9266,
+      "sha256": "0829023bef2c302b481a74cf0067744d4dde16dacd9f4c27f25c386866ccb763"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-completion-expected.json",
+      "bytes": 12218,
+      "sha256": "ae2208843b6aa5cb2632604a2ffd89e2da598e59a9bb4a0e31aff553d701ce0d"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-fresh-proposal.json",
+      "bytes": 14146,
+      "sha256": "3f5109ca1d3ee21cb2c5feaeae336a1292e0a80749f5b30915a679b02d04e454"
+    }
+  ],
+  "retained_raw_sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+  "fresh_proposal_sha256": "3f5109ca1d3ee21cb2c5feaeae336a1292e0a80749f5b30915a679b02d04e454",
+  "fresh_queries_executed_before_freeze": 0,
+  "planned_cases": [
+    {
+      "id": "I2",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "H5",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "F5",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "H3",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "F6",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "N1",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N2",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N3",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N4",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N5",
+      "base_source": "fresh-core",
+      "variant": "target_denied"
+    }
+  ],
+  "planned_source_controls": [
+    "AC0",
+    "AM0",
+    "SC0",
+    "F6_AM0"
+  ],
+  "planned_fresh_worker_searches": 4,
+  "planned_fresh_core_searches": 1,
+  "note": "Cases, exact required spans, trigger and budgets fixed before fresh retrieval. Source-only proposal is separate from retrieval inputs."
+}

@@ -1,0 +1,50 @@
+{
+  "passed": true,
+  "corpus_queries": 0,
+  "worker_requests": 0,
+  "production_typecheck": "passed",
+  "compiled_source_files": 44,
+  "indexes": {
+    "full": {
+      "documents": 921,
+      "records": 10967,
+      "stored_ids": {
+        "count": 10967,
+        "sha256_of_compact_json": "6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0"
+      },
+      "admitted_ids": {
+        "count": 10967,
+        "sha256_of_compact_json": "6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0"
+      },
+      "record_stream_sha256": "c925099bb22f2020c88c99ce4cae0f7419f1fc7dd6751a4ce8ed2cc1765d399c",
+      "import_and_core_construction_ms": 3886.030014,
+      "metadata_view": {
+        "count": 10967,
+        "build_ms": 8.635174000000006,
+        "sha256": "6ee5562e2fa026cbf34244adc2e8edf9e3a7741ccb1a034fd3691daad9e1ed88"
+      },
+      "note": "Records reindexed from the pinned pack for scoped lookup and source verification; no corpus search in this setup."
+    },
+    "target_denied": {
+      "documents": 921,
+      "records": 10967,
+      "stored_ids": {
+        "count": 10967,
+        "sha256_of_compact_json": "6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0"
+      },
+      "admitted_ids": {
+        "count": 10956,
+        "sha256_of_compact_json": "dbc2c1daa480a8515fa7028d4c59d70bb5e1e12c0a9bc0d46f2a74f065eb55f7"
+      },
+      "record_stream_sha256": "0538f6ca1ed95f4cc40490146710f45674d0108b1edfd40f9c55dec30778bdc4",
+      "import_and_core_construction_ms": 4101.3580680000005,
+      "metadata_view": {
+        "count": 10956,
+        "build_ms": 6.9715460000006715,
+        "sha256": "c3d9cc81bc94dafb36d04108e07412b9ae2e5db597a8edb0fa4836d719b0eb99"
+      },
+      "note": "Records reindexed from the pinned pack for scoped lookup and source verification; no corpus search in this setup."
+    }
+  },
+  "maximum_heading_code_units": 336
+}

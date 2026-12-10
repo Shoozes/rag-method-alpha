@@ -1,0 +1,247 @@
+{
+  "schema": "alpha-conditional-completion-fresh-proposal-v1",
+  "inspection_ref": "ac77a2ffc62018a5db425c518ea0f11956cc0ebd",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "selection_protocol": [
+    "Source-only selection; no fresh retrieval outputs or rankings were inspected.",
+    "Queries and required passages are fixed before the first fresh retrieval.",
+    "Cases were selected for semantic dependency, single-source sufficiency or explicit ambiguity; success is not assumed.",
+    "All source texts equal the pinned pack and the inspected repository blobs.",
+    "query_owner/query_member, source-only rationale, required passages and control categories are proposal/evaluator metadata; do not pass them into retrieval. The trigger must derive any association from the actual query and selected text."
+  ],
+  "sources": [
+    {
+      "path": "api/WebXRManager.md",
+      "repo_path": "corpora/threejs-docs/vault/api/WebXRManager.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "31c838e2ac6c8fce89282b992da33788c48156ee44e506dcb3b35a6a5734d11d",
+      "utf8_bytes": 6440,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "86cdc43b6e9f319a71228fdf1ae36c7c96cccdd4"
+    },
+    {
+      "path": "api/WebXRDepthSensing.md",
+      "repo_path": "corpora/threejs-docs/vault/api/WebXRDepthSensing.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "40c44ec1d02fee33dc7fddbece107e8612ab07220ecbb0597c579db9f0e832bf",
+      "utf8_bytes": 1160,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "cc75540c13d8c2e3cd6b9073774b255bebdaba25"
+    },
+    {
+      "path": "api/BloomPass.md",
+      "repo_path": "corpora/threejs-docs/vault/api/BloomPass.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "a2af7943c4d32c94f83efda8a03d2cc7fea70250b3ffb561397a10a773cda6cf",
+      "utf8_bytes": 2301,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "0bd3126a075dd29ab90b923765d22cb16948a9ed"
+    },
+    {
+      "path": "api/Pass.md",
+      "repo_path": "corpora/threejs-docs/vault/api/Pass.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "9683dbc769e481241fe4caa878c8616ce898979370425c8e08e6a46f512cf692",
+      "utf8_bytes": 2186,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "7ab515afda55a0c95b1fd04daca8c9ada73dfdd1"
+    },
+    {
+      "path": "api/Vector3.md",
+      "repo_path": "corpora/threejs-docs/vault/api/Vector3.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "24d0f946cd117853b9d0546121c18279c46b30c4535ed67d607c7fb54f906a60",
+      "utf8_bytes": 17559,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "b7e5e97aff5b40ef2d0f86f41a3b5794c00187d6"
+    },
+    {
+      "path": "api/ViewHelper.md",
+      "repo_path": "corpora/threejs-docs/vault/api/ViewHelper.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "605526bfa2ea0221dd66e431772380b4e4b50589468acaa71d95cbc5520f1403",
+      "utf8_bytes": 3088,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "9a7c56db2683a6f71af9ff0b7091b16b0b64f5f8"
+    },
+    {
+      "path": "api/Object3D.md",
+      "repo_path": "corpora/threejs-docs/vault/api/Object3D.md",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "source_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+      "utf8_bytes": 21056,
+      "source_matches_pinned_pack": true,
+      "git_blob_at_inspection_ref": "6a8d9a5a7029e2a7fd418a97420918840685872c"
+    }
+  ],
+  "cases": [
+    {
+      "id": "N1",
+      "category": "fresh_link_needed",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "query_owner": "WebXRManager",
+      "query_member": "getDepthSensingMesh",
+      "source_only_reason": "The manager passage states only depth sensing mesh and delegates to an explicit getMesh heading. The linked method supplies the more specific plane-mesh/depth-texture description. Both cited passages are required to bind the delegation and the answer.",
+      "explicit_link": {
+        "syntax": "markdown",
+        "anchor_path": "api/WebXRManager.md",
+        "anchor_line": 89,
+        "raw_target": "WebXRDepthSensing.md#getMesh",
+        "relation": "See",
+        "target_path": "api/WebXRDepthSensing.md",
+        "target_heading": ".getMesh( cameraXR : ArrayCamera ) : Mesh",
+        "target_heading_line": 37
+      },
+      "required_passages": [
+        {
+          "id": "N1-manager-depth-mesh-referral",
+          "path": "api/WebXRManager.md",
+          "start_line": 85,
+          "end_line": 91,
+          "text": "### .getDepthSensingMesh() : Mesh\n\nReturns the depth sensing mesh.\n\nSee [WebXRDepthSensing#getMesh](WebXRDepthSensing.md#getMesh).\n\n**Returns:** The depth sensing mesh.",
+          "text_sha256": "845e224d1403548b65cafefc287d794e84017c236da020aeb8f356852965d7fb",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/WebXRManager.md#L85-L91"
+        },
+        {
+          "id": "N1-depth-plane-visualization",
+          "path": "api/WebXRDepthSensing.md",
+          "start_line": 37,
+          "end_line": 45,
+          "text": "### .getMesh( cameraXR : ArrayCamera ) : Mesh\n\nReturns a plane mesh that visualizes the depth texture.\n\n**cameraXR**\n\nThe XR camera.\n\n**Returns:** The plane mesh.",
+          "text_sha256": "a1a304a4b99c07a98b95de37dc9847c19cbfca4c1465ea4e8fd3eafa92d4454a",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/WebXRDepthSensing.md#L37-L45"
+        }
+      ]
+    },
+    {
+      "id": "N2",
+      "category": "fresh_link_needed",
+      "query": "What does BloomPass.render do, and what obligation does its overridden base method place on derived passes?",
+      "query_owner": "BloomPass",
+      "query_member": "render",
+      "source_only_reason": "The BloomPass method states its operation and explicitly identifies the overridden Pass.render method. The linked abstract base documentation states that derived classes must implement the render logic. This is a documented base-method obligation, not an inference about behavior from method names.",
+      "explicit_link": {
+        "syntax": "markdown",
+        "anchor_path": "api/BloomPass.md",
+        "anchor_line": 106,
+        "raw_target": "Pass.md#render",
+        "relation": "Overrides",
+        "target_path": "api/Pass.md",
+        "target_heading": ".render( renderer : WebGLRenderer, writeBuffer : WebGLRenderTarget, readBuffer : WebGLRenderTarget, deltaTime : number, maskActive : boolean ) (abstract)",
+        "target_heading_line": 59
+      },
+      "required_passages": [
+        {
+          "id": "N2-bloom-render-owner-and-referral",
+          "path": "api/BloomPass.md",
+          "start_line": 82,
+          "end_line": 106,
+          "text": "### .render( renderer : WebGLRenderer, writeBuffer : WebGLRenderTarget, readBuffer : WebGLRenderTarget, deltaTime : number, maskActive : boolean )\n\nPerforms the Bloom pass.\n\n**renderer**\n\nThe renderer.\n\n**writeBuffer**\n\nThe write buffer. This buffer is intended as the rendering destination for the pass.\n\n**readBuffer**\n\nThe read buffer. The pass can access the result from the previous pass from this buffer.\n\n**deltaTime**\n\nThe delta time in seconds.\n\n**maskActive**\n\nWhether masking is active or not.\n\n**Overrides:** [Pass#render](Pass.md#render)",
+          "text_sha256": "29def8a56dafa14bdec5af799dbfca150f4fd1b143b9ddad1b70106510cddb1b",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BloomPass.md#L82-L106"
+        },
+        {
+          "id": "N2-derived-render-obligation",
+          "path": "api/Pass.md",
+          "start_line": 59,
+          "end_line": 61,
+          "text": "### .render( renderer : WebGLRenderer, writeBuffer : WebGLRenderTarget, readBuffer : WebGLRenderTarget, deltaTime : number, maskActive : boolean ) (abstract)\n\nThis method holds the render logic of a pass. It must be implemented in all derived classes.",
+          "text_sha256": "fcf9225d2a8c7689747e2e30bcef29f6c780271e208098d70c2a1fbd5fa6d79a",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Pass.md#L59-L61"
+        }
+      ]
+    },
+    {
+      "id": "N3",
+      "category": "fresh_single_source_complete_control",
+      "query": "What does Vector3.normalize do to direction and length, and does it return the same vector?",
+      "query_owner": "Vector3",
+      "query_member": "normalize",
+      "source_only_reason": "One method passage directly states unchanged direction, unit length and returning a reference to this vector. There is no explicit link in this passage, so conditional completion should have no referral to follow. Base completeness is to be measured, not assumed from source inspection.",
+      "explicit_link": null,
+      "required_passages": [
+        {
+          "id": "N3-normalize-direction-length-and-return",
+          "path": "api/Vector3.md",
+          "start_line": 498,
+          "end_line": 502,
+          "text": "### .normalize() : Vector3\n\nConverts this vector to a unit vector - that is, sets it equal to a vector with the same direction as this one, but with a vector length of `1`.\n\n**Returns:** A reference to this vector.",
+          "text_sha256": "fb103256bc68a182f0124ae2cb7dc237acc9cdff1ffaa3621d7779261bca79c4",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Vector3.md#L498-L502"
+        }
+      ]
+    },
+    {
+      "id": "N4",
+      "category": "fresh_ambiguous_link_control",
+      "query": "What does ViewHelper.dispose do, including the limitations of the method it overrides?",
+      "query_owner": "ViewHelper",
+      "query_member": "dispose",
+      "source_only_reason": "ViewHelper.dispose explicitly links Object3D.md#dispose. The document contains both the method .dispose() and the event .dispose, which normalize to the same markdown fragment under the frozen resolver. Conditional completion must reject the ambiguity and preserve the base context even if the requested additional caveat remains missing.",
+      "explicit_link": {
+        "syntax": "markdown",
+        "anchor_path": "api/ViewHelper.md",
+        "anchor_line": 63,
+        "raw_target": "Object3D.md#dispose",
+        "relation": "Overrides",
+        "target_path": "api/Object3D.md",
+        "ambiguous_headings": [
+          {
+            "heading": ".dispose()",
+            "line": 292
+          },
+          {
+            "heading": ".dispose",
+            "line": 846
+          }
+        ]
+      },
+      "required_passages": [
+        {
+          "id": "N4-viewhelper-dispose-and-referral",
+          "path": "api/ViewHelper.md",
+          "start_line": 59,
+          "end_line": 63,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\n**Overrides:** [Object3D#dispose](Object3D.md#dispose)",
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/ViewHelper.md#L59-L63"
+        },
+        {
+          "id": "N4-object3d-shared-resource-caveat",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\nGeometries, materials and textures are potentially shared with other 3D objects and must be disposed of separately.",
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L292-L296"
+        }
+      ],
+      "ambiguity_source_passages": [
+        {
+          "id": "N4-object3d-dispose-event",
+          "path": "api/Object3D.md",
+          "start_line": 846,
+          "end_line": 848,
+          "text": "### .dispose\n\nFires when the 3D object has been disposed of.",
+          "text_sha256": "6c2db08d33d13dd5fe2be97c2374598b32dd0373b0ea9424d0af29f634bb4b42",
+          "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L846-L848"
+        }
+      ]
+    }
+  ],
+  "wrong_scope_control_proposal": {
+    "id": "N5",
+    "query_from": "N1",
+    "approach": "Use the same source text in a separately declared controlled admitted-view fixture: public WebXRManager source, denied WebXRDepthSensing target. Keep production corpus and scope checks unchanged.",
+    "expected_invariant": "The target never reaches completion resolution or delivery; no target body read, no addition, exact base context unchanged.",
+    "limits": "This is an explicit controlled scope variant, not a claim about permission diversity of the original all-browser:local corpus."
+  },
+  "retrieval_executed": false,
+  "rankings_inspected": false,
+  "repository_mutations": false
+}
