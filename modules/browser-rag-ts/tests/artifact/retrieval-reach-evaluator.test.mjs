@@ -11,6 +11,7 @@ import { explainSelection } from "../../scripts/retrieval-selection-trace.mjs";
 import { createI1SelectedDelivery, createI1RecoveryPacket, verifyI1RecoveryPacket } from "../../scripts/retrieval-recovery.mjs";
 import { buildCandidateMenu, enforceMenuCapacity, menuBinding, fetchMenuPassage, bindPassageSource, verifyMenuPacket } from "../../scripts/retrieval-candidate-menu.mjs";
 import { INTENT_RULE, mechanicalIntent } from "../../scripts/retrieval-intent-readback.mjs";
+import { PROPERTY_QUERY, PROPERTY_OPTIONS } from "../../scripts/retrieval-property-query.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -1983,4 +1984,118 @@ test("coverage diagnostic refuses query/scope overrides before starting a replay
   assert.notEqual(child.status, 0);
   assert.match(child.stderr, /accepts no query or scope overrides/u);
   assert.equal(child.stdout, "");
+});
+
+const propertyCaptureBytes = await readFile(new URL("../../../../docs/dev/retrieval-loadingmanager-query.raw.json", import.meta.url));
+const propertyCapture = JSON.parse(propertyCaptureBytes);
+const propertyResult = JSON.parse(await readFile(new URL("../../../../docs/dev/retrieval-loadingmanager-query.json", import.meta.url)));
+
+test("explicit property receipt binds one fresh Worker request and the original frozen options", () => {
+  assert.equal(hash(propertyCaptureBytes), "c815371db704b9b2f70c122a4bbf0bb1cf9a4464e6808deaf5195b4b27cf57fb");
+  assert.equal(propertyResult.raw_capture_sha256, hash(propertyCaptureBytes));
+  assert.equal(propertyResult.raw_capture_bytes, propertyCaptureBytes.length);
+  assert.equal(propertyCapture.inspection_ref, "eeb86aa0daddc6de19f9819c5df58a1b6565ad6d");
+  assert.equal(propertyCapture.lane, "fresh-alpha-worker-implementation-under-node");
+  assert.deepEqual(propertyCapture.operations, ["initialize", "load-documents", "search", "get-context", "dispose"]);
+  assert.equal(propertyCapture.search_calls, 1);
+  assert.equal(propertyCapture.disposed, true);
+  assert.equal(propertyCapture.typecheck, "passed");
+  assert.equal(propertyCapture.browser_transport, "not_run");
+  assert.equal(propertyCapture.core_parity_search, "not_run");
+  assert.equal(propertyCapture.answer_model, "not_run");
+  assert.deepEqual(propertyCapture.corpus, queries.corpus);
+  assert.deepEqual(PROPERTY_OPTIONS, { mode: "keyword_only", include_scopes: ["browser:local"],
+    top_k: 8, max_context_tokens: 1800, semantic_enabled: false, expand: true });
+  assert.deepEqual(propertyCapture.search.request, { version: 1, request_id: "property-3", operation: "search",
+    payload: { query: "What is the default LoadingManager.onProgress value?", options: PROPERTY_OPTIONS } });
+  assert.equal(PROPERTY_QUERY, propertyCapture.search.request.payload.query);
+  assert.equal(propertyResult.capture_before_grading, true);
+  assert.equal(propertyResult.source_stable, true);
+});
+
+test("fresh property query remains eligible-only; neither candidate nor selected credit is awarded", () => {
+  const observation = propertyCapture.search.response.result, evaluated = propertyResult.evaluation.results[0];
+  assert.equal(propertyCapture.load.documents, 921);
+  assert.equal(propertyCapture.load.records, 10967);
+  assert.deepEqual(observation.eligible_ids_summary, coverageTrace.retained_search.eligible_ids_summary);
+  assert.equal(observation.candidate_ids.length, 48);
+  assert.equal(new Set(observation.candidate_ids).size, 48);
+  assert.notDeepEqual(observation.candidate_ids, recordedInput("I1").observation.candidate_ids);
+  assert.ok(!observation.candidate_ids.includes(progressPropertyId));
+  assert.ok(!observation.context_selected_ids.includes(progressPropertyId));
+  assert.equal(propertyResult.stage, "eligible_only");
+  assert.equal(propertyResult.target_candidate_position, null);
+  assert.equal(propertyResult.target_selected_position, null);
+  assert.deepEqual(propertyResult.evaluation.summary, { cases: 1, passed: 0, failed: 1 });
+  assert.deepEqual(evaluated.receipt_errors, []);
+  assert.deepEqual(evaluated.passages[0].eligible_record_ids, [progressPropertyId]);
+  assert.equal(evaluated.passages[0].status, "eligible_not_candidate");
+  assert.equal(evaluated.passages[0].matched, false);
+  assert.equal(propertyResult.source.source_url,
+    "https://github.com/Shoozes/rag-method-alpha/blob/" + queries.corpus.source_revision
+    + "/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56");
+  assert.equal(propertyResult.source.text, coverageTrace.source.text);
+  assert.equal(propertyResult.source.passage_utf8_bytes, 109);
+});
+
+test("fresh get-context preserves exact query, selected order, source text and measured byte framing", () => {
+  const search = propertyCapture.search, delivered = propertyCapture.get_context, context = delivered.response.result;
+  assert.equal(search.response.request_id, search.request.request_id);
+  assert.equal(search.response.status, "ok");
+  assert.equal(delivered.response.status, "ok");
+  assert.deepEqual(delivered.request.payload, { query_id: search.request.request_id, expected_query: PROPERTY_QUERY,
+    expected_record_ids: search.response.result.context_selected_ids });
+  assert.equal(context.query_id, search.request.request_id);
+  assert.equal(context.query, PROPERTY_QUERY);
+  assert.deepEqual(context.chunks.map(chunk => chunk.id), search.response.result.context_selected_ids);
+  assert.equal(context.chunks.length, 8);
+  for (const chunk of context.chunks) assert.ok(documents.get(chunk.path).content.includes(chunk.text));
+  assert.ok(!context.chunks.some(chunk => chunk.path === "api/LoadingManager.md" && chunk.text.includes(propertyResult.source.text)));
+  assert.deepEqual(context.chunks.filter(chunk => chunk.path === "api/LoadingManager.md").map(chunk => chunk.heading),
+    [".addHandler( regex : string, loader : Loader ) : LoadingManager"]);
+  assert.equal(context.chunks.reduce((total, chunk) => total + Buffer.byteLength(chunk.text), 0), 3922);
+  assert.equal(Buffer.byteLength(propertyCapture.context_packet), 5610);
+  assert.equal(Buffer.byteLength(JSON.stringify(delivered.response)), 6131);
+  assert.deepEqual(propertyResult.bytes, { selected_bodies_utf8: 3922, context_packet_utf8: 5610,
+    get_context_response_json_utf8: 6131 });
+  assert.equal(context.estimated_tokens, 1242);
+});
+
+test("property grader control requires selected exact passage; a constructor or candidate hit still fails", () => {
+  // Derived evaluator fixture only: this does not rerun or alter the native capture.
+  const path = "api/LoadingManager.md", id = "property-grader-control";
+  const constructor = record("constructor-control", path, documents.get(path).content.split("\n").slice(17, 32).join("\n"));
+  const input = { queries: { ...queries, cases: [{ id, query: PROPERTY_QUERY }] },
+    expected: { schema: expected.schema, corpus: queries.corpus,
+      sources: [{ path, content_sha256: hash(documents.get(path).content) }],
+      cases: [{ id, query: PROPERTY_QUERY, required_passages: [{ id: "property-default", path, start_line: 52, end_line: 56,
+        text: propertyResult.source.text, text_sha256: hash(propertyResult.source.text) }] }] },
+    records: [coverageTrace.indexed_record, constructor], corpus: { ...queries.corpus, documents: pack.documents },
+    cases: [{ id, query_id: "fixture-only-property", context: { query: PROPERTY_QUERY, query_id: "fixture-only-property" },
+      observation: { eligible_ids: [progressPropertyId, constructor.id], candidate_ids: [progressPropertyId, constructor.id] } }] };
+  select(input, id, [constructor.id]);
+  const candidateOnly = evaluateRetrievalReach(input).results[0];
+  assert.deepEqual(candidateOnly.receipt_errors, []);
+  assert.equal(candidateOnly.passages[0].status, "candidate_not_selected");
+  assert.equal(candidateOnly.passed, false);
+  input.cases[0].observation.candidate_ids = [constructor.id];
+  assert.equal(evaluateRetrievalReach(input).results[0].passages[0].status, "eligible_not_candidate");
+  input.cases[0].observation.candidate_ids = [progressPropertyId, constructor.id];
+  select(input, id, [progressPropertyId]);
+  assert.equal(evaluateRetrievalReach(input).results[0].passed, true);
+  input.cases[0].context.query = "TextureLoader manager";
+  assert.equal(evaluateRetrievalReach(input).results[0].passed, false);
+});
+
+test("property runner rejects overrides and refuses to overwrite the capture before any query", () => {
+  const script = fileURLToPath(new URL("../../scripts/retrieval-property-query.mjs", import.meta.url));
+  const invalid = spawnSync(process.execPath, [script, "--query", "TextureLoader manager"], { encoding: "utf8" });
+  assert.notEqual(invalid.status, 0);
+  assert.match(invalid.stderr, /query\/scope\/options are fixed/u);
+  assert.equal(invalid.stdout, "");
+  const prefix = fileURLToPath(new URL("../../../../docs/dev/retrieval-loadingmanager-query", import.meta.url));
+  const retained = spawnSync(process.execPath, [script, "--output", prefix], { encoding: "utf8" });
+  assert.notEqual(retained.status, 0);
+  assert.match(retained.stderr, /refusing to overwrite a retained query capture/u);
+  assert.equal(retained.stdout, "");
 });

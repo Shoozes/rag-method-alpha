@@ -1,0 +1,100 @@
+{
+  "inspection_ref": "eeb86aa0daddc6de19f9819c5df58a1b6565ad6d",
+  "lane": "fresh-alpha-worker-implementation-under-node",
+  "query": "What is the default LoadingManager.onProgress value?",
+  "options": {
+    "mode": "keyword_only",
+    "include_scopes": [
+      "browser:local"
+    ],
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "expand": true
+  },
+  "raw_capture_sha256": "c815371db704b9b2f70c122a4bbf0bb1cf9a4464e6808deaf5195b4b27cf57fb",
+  "raw_capture_bytes": 22847,
+  "capture_before_grading": true,
+  "source_stable": true,
+  "evaluation": {
+    "schema": "rag-method-retrieval-reach-evaluation-v1",
+    "corpus": {
+      "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+      "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+      "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+      "document_count": 921
+    },
+    "source_checks": [
+      {
+        "path": "api/LoadingManager.md",
+        "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+        "verified": true
+      }
+    ],
+    "summary": {
+      "cases": 1,
+      "passed": 0,
+      "failed": 1
+    },
+    "results": [
+      {
+        "id": "loadingmanager-property-explicit",
+        "query": "What is the default LoadingManager.onProgress value?",
+        "query_id": "property-3",
+        "passed": false,
+        "evidence_complete": false,
+        "receipt_errors": [],
+        "missing_passage_ids": [
+          "loadingmanager-onprogress-default"
+        ],
+        "passages": [
+          {
+            "id": "loadingmanager-onprogress-default",
+            "path": "api/LoadingManager.md",
+            "start_line": 52,
+            "end_line": 56,
+            "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+            "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+            "matched": false,
+            "context_chunk_ids": [],
+            "indexed_record_ids": [
+              "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+            ],
+            "eligible_record_ids": [
+              "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+            ],
+            "candidate_record_ids": [],
+            "selected_record_ids": [],
+            "status": "eligible_not_candidate"
+          }
+        ]
+      }
+    ]
+  },
+  "source": {
+    "start_line": 52,
+    "end_line": 56,
+    "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+    "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+    "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56",
+    "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+    "passage_utf8_bytes": 109
+  },
+  "stage": "eligible_only",
+  "candidate_count": 48,
+  "selected_count": 8,
+  "target_candidate_position": null,
+  "target_selected_position": null,
+  "bytes": {
+    "selected_bodies_utf8": 3922,
+    "context_packet_utf8": 5610,
+    "get_context_response_json_utf8": 6131
+  },
+  "estimated_tokens": 1242,
+  "search_calls": 1,
+  "limits": [
+    "Worker implementation under Node; browser transport not run.",
+    "One fresh search; no core parity search, retry, follow-up, or answer model.",
+    "Token count is the existing scalar estimate, not a tokenizer measurement."
+  ]
+}

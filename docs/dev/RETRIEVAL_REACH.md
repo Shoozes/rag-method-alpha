@@ -939,9 +939,89 @@ review and test reads are outside that ledger. No tokens or comparative latency
 were measured. Connector source verification is separate from the native importer
 replay and supplies no Alpha retrieval credit.
 
-**Smallest next step:** submit the actual property question through the existing
-retrieval interface once, retaining the same scope, mode, expansion, k and budget,
-and capture candidate/selected IDs plus context before grading. The old-pool
-experiment alone establishes no production caller defect and warrants no ranker,
-index, or generated-summary change. If the actual query still misses, trace that
-run's first failing admission boundary before proposing a repair.
+The follow-up below now submits the actual property question once. The
+`not_checked` result above remains the historical result of the old-pool
+diagnostic; it must not replace the new query's captured result.
+
+## Explicit LoadingManager property query (lab only)
+
+At inspected head `eeb86aa0daddc6de19f9819c5df58a1b6565ad6d`, the real Worker
+implementation under Node received exactly one fresh search:
+
+`What is the default LoadingManager.onProgress value?`
+
+Options were unchanged: `keyword_only`, include scope `browser:local`, expansion
+on, k8, budget 1,800 estimated tokens, semantic retrieval off. The frozen 921-file
+Three.js pack imported 10,967 records. The existing implementation manifest was
+used only to verify source hashes; the old `TextureLoader manager` candidate pool
+and context were not reused. The new candidate array differs from that old pool.
+
+**Result: `eligible_only`; required-passage gate 0/1, no receipt-integrity errors.**
+
+| Boundary | Exact property result |
+| --- | --- |
+| Source/import | Present: `LoadingManager.md:52–56`, 109 UTF-8 bytes. |
+| Eligibility | In scope. The complete reconstructed eligible-ID count/hash matches the Worker observation. |
+| Candidate pool | Absent from all 48 candidates: first observed loss. |
+| Selected context | Absent from eight selected chunks; no passage credit. |
+
+Required record:
+`cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c`.
+The [frozen property passage](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56)
+explicitly documents `undefined` as the default. The only selected
+LoadingManager record is `.addHandler`, which does not prove the property.
+Constructor mentions would not satisfy the exact-passage evaluator either.
+
+**Keep the coverage issue open.** The explicit question also misses, so the
+current result cannot be closed as only an old-query/pool mismatch. The captured
+boundary is eligible records → bounded candidate pool. The receipt does not
+identify whether initial signal/scoring, expansion or pool clipping caused the
+omission. No second query, admission trace, tuning or repair was attempted.
+
+### Capture, command and checks
+
+`scripts/retrieval-property-query.mjs` uses the existing protocol validation,
+Worker `handleRequest`, and canonical context formatter. Its only operations are
+`initialize → load-documents → search → get-context → dispose`. The exact query,
+request ID and ordered selected IDs bind `get-context`. It writes the capture
+before constructing the evaluator-only property requirement or reconstructing
+records for grading with the unchanged reach evaluator.
+
+Executed from the repository root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-property-query.mjs --output /workspace/scratch/f2fe624c3c74/loadingmanager-property
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+Use a new output prefix for any separately authorized reproduction: existing
+captures cannot be overwritten, and the CLI accepts no query/options overrides.
+The first preparation attempt failed TypeScript checking before Worker import or
+initialization and issued zero searches. The executed wrapper then used the
+existing Node test compiler options and `core/runtime-globals.d.ts`; all source
+files remained unchanged. Successful runtime: Node `v24.22.3`, Linux, TypeScript
+`5.9.3`, 44 compiled source files, one Worker search. Browser Worker transport,
+a separate core parity search and answer generation were not run.
+
+The [ungraded capture](retrieval-loadingmanager-query.raw.json), saved before
+grading, is 22,847 bytes with SHA-256
+`c815371db704b9b2f70c122a4bbf0bb1cf9a4464e6808deaf5195b4b27cf57fb`.
+Candidate IDs, selected order, request and delivered text are exact. Only the
+full eligible-ID array is compacted to count/hash, which the post-capture import
+and actual scope/authority predicates independently verify. The
+[graded receipt](retrieval-loadingmanager-query.json) binds these capture bytes
+and exact source/span hashes.
+
+Delivered bodies total **3,922 UTF-8 bytes**; the application's canonical framed
+context packet is **5,610 bytes**. The serialized `get-context` response is
+6,131 bytes. The existing estimate is 1,242/1,800 tokens; no tokenizer or answer
+model measurement was taken.
+
+**104/104 focused diagnostic/grader tests pass**, including the prior 99 tests.
+Five additions bind the fresh request/capture, verify the first losing stage and
+delivered bytes, exercise derived constructor-only/candidate-only/selected-exact
+grader controls, and reject options overrides or capture overwrites before a
+query. These passing checks preserve the failed native retrieval result. D1/I1/I2
+fixtures, the original receipts, and successful manager-default/lookAt support
+controls remain unchanged; those controls were checked from retained evidence,
+not searched again. No production retrieval, ranker, schema or consumer changes.
