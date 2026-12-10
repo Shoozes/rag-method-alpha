@@ -1840,3 +1840,147 @@ test("scripted intent support rejects altered or missing delivered citation bind
   missing.selected_citations = [];
   assert.throws(() => intentSupport(missing, expectation), /selected citation\/source binding mismatch/u);
 });
+
+const coverageBytes = await readFile(new URL("../../../../docs/dev/retrieval-loadingmanager-coverage.json", import.meta.url));
+const coverageTrace = JSON.parse(coverageBytes);
+const progressPropertyId = "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c";
+
+function propertyReadbackInput() {
+  const retained = recordedInput("I1");
+  return { ...retained, evaluation: coverageTrace.passage_evaluation,
+    evidencePointer: coverageTrace.source.source_url };
+}
+
+test("LoadingManager coverage receipt binds the source, real imported record and original eligibility hash", () => {
+  assert.equal(hash(coverageBytes), "732b8c905d5f849f86f60cc7ca70a2852f219f833c8f3e028591d8130684f457");
+  assert.equal(coverageTrace.inspection_ref, "399af514afcb4552348e35a526f9edf69b37b608");
+  assert.deepEqual(coverageTrace.corpus, queries.corpus);
+  assert.equal(coverageTrace.comparison_sha256, hash(comparisonBytes));
+  assert.equal(coverageTrace.typecheck, "passed");
+  assert.equal(coverageTrace.fresh_import, true);
+  assert.equal(coverageTrace.fresh_searches, 0);
+  assert.equal(coverageTrace.worker, "not_run");
+  assert.equal(coverageTrace.model, "not_run");
+  const record = coverageTrace.indexed_record;
+  assert.equal(record.id, progressPropertyId);
+  assert.equal(record.path, "api/LoadingManager.md");
+  assert.equal(record.metadata.heading, ".onProgress : function | undefined");
+  assert.deepEqual(record.scopes, ["browser:local"]);
+  assert.equal(record.authority, "workspace_record");
+  assert.equal(record.metadata.text_start, 1200);
+  assert.equal(record.metadata.text_end, 1309);
+  assert.equal(record.text, coverageTrace.source.text);
+  assert.equal(record.metadata.content_id, hash(record.text));
+  const bytes = Buffer.from(documents.get(record.path).content);
+  const bound = bindPassageSource(record, { bytes, path: record.path,
+    revision: coverageTrace.evidence_source_pin, sha256: hash(bytes) });
+  assert.equal(bound.start_line, 52);
+  assert.equal(bound.end_line, 56);
+  for (const [key, value] of Object.entries(bound)) assert.equal(coverageTrace.source[key], value);
+  assert.equal(hash(record.text), "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940");
+  assert.equal(Buffer.byteLength(record.text), 109);
+  assert.equal(hash(bytes), "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6");
+  assert.equal(coverageTrace.source.source_git_blob,
+    createHash("sha1").update(Buffer.concat([Buffer.from("blob " + bytes.length + "\0"), bytes])).digest("hex"));
+  assert.equal(coverageTrace.source.source_git_blob, "da34690bc092585b7a26323ec3efb9021f2c3bfb");
+  const original = recordedInput("I1");
+  assert.deepEqual(coverageTrace.retained_search.options, original.row.options);
+  assert.deepEqual(coverageTrace.retained_search.eligible_ids_summary, original.observation.eligible_ids_summary);
+  assert.equal(coverageTrace.retained_search.eligible_ids_summary.count, 10967);
+  assert.equal(coverageTrace.retained_search.eligible_ids_summary.sha256_of_compact_json,
+    "6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0");
+});
+
+test("LoadingManager property first misses the retained candidate pool, before selection and menu", () => {
+  const original = recordedInput("I1"), evaluation = coverageTrace.passage_evaluation;
+  assert.deepEqual(coverageTrace.membership, { indexed: true, eligible: true, candidate: false, selected: false, menu: false });
+  assert.equal(coverageTrace.retained_search.query, "TextureLoader manager");
+  assert.equal(coverageTrace.retained_search.candidate_count, original.observation.candidate_ids.length);
+  assert.equal(coverageTrace.retained_search.candidate_count, 48);
+  assert.equal(coverageTrace.retained_search.selected_count, 8);
+  assert.equal(coverageTrace.retained_search.menu_count, 40);
+  assert.ok(!original.observation.candidate_ids.includes(progressPropertyId));
+  assert.ok(!original.observation.context_selected_ids.includes(progressPropertyId));
+  assert.ok(!menuI1.menu_records.some(record => record.id === progressPropertyId));
+  assert.equal(coverageTrace.retained_search.menu_sha256, hash(JSON.stringify(menuI1.input.menu) + "\n"));
+  assert.deepEqual(evaluation.receipt_errors, []);
+  assert.equal(evaluation.passages[0].status, "eligible_not_candidate");
+  assert.deepEqual(evaluation.passages[0].indexed_record_ids, [progressPropertyId]);
+  assert.deepEqual(evaluation.passages[0].eligible_record_ids, [progressPropertyId]);
+  assert.deepEqual(evaluation.passages[0].candidate_record_ids, []);
+  assert.deepEqual(evaluation.passages[0].selected_record_ids, []);
+  assert.equal(projectReadback(propertyReadbackInput()).status, "eligible_only");
+  assert.notEqual(progressPropertyId, i1Target);
+  assert.notEqual(evaluation.passages[0].path, texturePath);
+});
+
+test("indexed but unselected is distinct from an unsearched property question and unchecked scope", () => {
+  const input = propertyReadbackInput();
+  assert.deepEqual(projectReadback(input), coverageTrace.readbacks.retained_property);
+  assert.equal(input.requestedQuery, "TextureLoader manager");
+  assert.equal(coverageTrace.current_phrase, "What is the default LoadingManager.onProgress value?");
+  const unsearched = projectReadback({ ...input, requestedQuery: coverageTrace.current_phrase, checked: false });
+  assert.deepEqual(unsearched, coverageTrace.readbacks.current_phrase_unsearched);
+  assert.equal(unsearched.status, "not_checked");
+  assert.equal(unsearched.evidence_pointer, null);
+  assert.throws(() => projectReadback({ ...input, requestedQuery: coverageTrace.current_phrase }), /requested\/context query mismatch/u);
+  const uncheckedScope = projectReadback({ ...input, requestedScope: ["browser:not-loaded"] });
+  assert.deepEqual(uncheckedScope, coverageTrace.readbacks.unchecked_scope);
+  assert.equal(uncheckedScope.status, "not_checked");
+  assert.equal(uncheckedScope.evidence_pointer, null);
+  assert.notEqual(coverageTrace.readbacks.retained_property.status, "no_match");
+});
+
+test("an indexed eligible property ID cannot bypass the retained candidate-menu fetch guard", async () => {
+  const records = [...menuI1.input.selected_context.chunks.map(chunk => ({ ...chunk,
+    metadata: { heading: chunk.heading }, scopes: ["browser:local"] })),
+  ...menuI1.menu_records.map(intentMenuRecord), coverageTrace.indexed_record];
+  const session = buildCandidateMenu({ query: menuI1.input.query, checkedScope: menuI1.input.checked_scope,
+    context: menuI1.input.selected_context, candidateIds: menuI1.original_candidate_ids,
+    eligibleIds: [...menuI1.original_candidate_ids, progressPropertyId], records,
+    sourceRevision: coverageTrace.evidence_source_pin,
+    sourceHashes: new Map(pack.documents.map(document => [document.path, hash(document.content)])) });
+  assert.deepEqual(session.input, menuI1.input);
+  const handle = "c_" + hash(JSON.stringify([session.input.query, session.input.checked_scope,
+    menuBinding(session).candidate_pool_sha256, progressPropertyId])).slice(0, 16);
+  assert.equal(handle, coverageTrace.guard.diagnostic_handle);
+  let reads = 0;
+  await assert.rejects(fetchMenuPassage(session, { query: session.input.query, scope: session.input.checked_scope, handle },
+    async () => { reads++; throw new Error("must not fetch an unpooled property"); }), /outside this query\/scope\/pool menu/u);
+  assert.equal(reads, 0);
+  assert.equal(coverageTrace.guard.source_reads, 0);
+  assert.equal(coverageTrace.guard.error, "handle is outside this query/scope/pool menu");
+});
+
+test("LoadingManager default is explicit property evidence; neither constructor mention nor TextureLoader control proves it", () => {
+  const required = { required_passages: [{ path: coverageTrace.indexed_record.path, text: coverageTrace.source.text }] };
+  const reference = { text: "LoadingManager.onProgress defaults to undefined.", citations: [coverageTrace.source.source_url] };
+  assert.ok(coverageTrace.source.text.includes("Default is `undefined`."));
+  assert.equal(scriptedSupport({ chunks: [coverageTrace.indexed_record] }, reference, required, reference), "supported");
+  assert.equal(scriptedSupport({ chunks: records.filter(record => record.path === texturePath) }, reference, required, reference),
+    "missing_required_evidence");
+  for (const entry of intentPair("missing")) {
+    assert.ok(entry.packet.evidence.text.includes("onProgress"));
+    assert.ok(!entry.packet.evidence.text.includes("Default is `undefined`."));
+    const delivered = { chunks: [...entry.input.selected_context.chunks, entry.packet.evidence] };
+    assert.equal(scriptedSupport(delivered, reference, required, reference), "missing_required_evidence");
+  }
+});
+
+test("coverage diagnostic preserves both successful follow-up controls and the frozen original reach results", () => {
+  assert.deepEqual(coverageTrace.original_evaluation_summary, { cases: 3, passed: 1, failed: 2 });
+  assert.deepEqual(coverageTrace.readbacks.original_controls.map(({ id, status }) => ({ id, status })),
+    [{ id: "D1", status: "eligible_only" }, { id: "I1", status: "candidate_only" }, { id: "I2", status: "selected" }]);
+  for (const id of ["default", "complete"]) {
+    const expectation = intentOracle.find(value => value.id === id);
+    for (const entry of intentPair(id)) assert.equal(intentSupport(entry, expectation), "supported");
+  }
+});
+
+test("coverage diagnostic refuses query/scope overrides before starting a replay", () => {
+  const script = fileURLToPath(new URL("../../scripts/retrieval-coverage-trace.mjs", import.meta.url));
+  const child = spawnSync(process.execPath, [script, "--scope", "browser:not-loaded"], { encoding: "utf8" });
+  assert.notEqual(child.status, 0);
+  assert.match(child.stderr, /accepts no query or scope overrides/u);
+  assert.equal(child.stdout, "");
+});

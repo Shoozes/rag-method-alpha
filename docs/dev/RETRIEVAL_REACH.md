@@ -825,3 +825,123 @@ changes ambiguity handling nor supplies the missing menu evidence. Retain this
 as a neutral Alpha result; one held-out case and one chooser per arm do not
 establish generality. No LFM, production schema, ranker, k, budget, frozen
 fixture, Worker contract, dependency pin or other repository changes occur.
+
+## LoadingManager property coverage (lab only)
+
+At base `399af514afcb4552348e35a526f9edf69b37b608`, the draft head was unchanged,
+no conflicting activity was visible, and the owner's free-branch authorization
+still applied. This diagnostic concerns **LoadingManager.onProgress**, separately
+from D1's unsupported TextureLoader progress parameter.
+
+### Exact source and first absent stage
+
+The frozen corpus revision is `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`.
+[LoadingManager.md:52–56](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56)
+states:
+
+```markdown
+### .onProgress : function | undefined
+
+Executes when single items have been loaded.
+
+Default is `undefined`.
+```
+
+This supports the documented property default and per-item completion timing.
+The constructor at lines 18–32 describes callback timing but does not establish
+a default. Neither source inspection nor a constructor mention is a recovery
+pass. No Three.js runtime callback behavior was tested.
+
+The property passage is **109 UTF-8 bytes**, SHA-256
+`fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940`.
+The full source is 4,555 bytes, SHA-256
+`0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6`.
+GitHub confirms the identical Git blob `da34690bc092585b7a26323ec3efb9021f2c3bfb`
+at the frozen corpus revision and the retained evidence pin `141745b3`.
+
+| Stage | Verified result |
+| --- | --- |
+| Source | Exact property/default passage is present at lines 52–56. |
+| Imported chunk | One complete matching record: `cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c`. Heading `.onProgress : function \| undefined`; canonical scalar range `[1200,1309)`. Raw line bounds are derived separately. |
+| In-scope eligibility | Eligible in `browser:local`, authority `workspace_record`. All 10,967 sorted eligible IDs reproduce the original receipt's count/hash. |
+| Retained candidate pool | **First absence:** record is not among the 48 candidates for `TextureLoader manager`. |
+| Selected context | Absent from the original eight slots. |
+| Candidate menu | Absent from the unchanged 40 eligible-unselected rows; no menu clipping caused this miss. |
+
+The full eligible-ID compact-JSON SHA-256 is
+`6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0`.
+The retained pool does not explain the finer admission cause. Initial signal,
+expansion traversal and pool clipping were not rerun, and the receipt lacks
+rejected-candidate signal traces. Do not infer a score/selection loss from
+absence in this pool.
+
+The displayed question, `What is the default LoadingManager.onProgress value?`,
+was **never used as a retrieval query** in the paired experiment. It deliberately
+reused the old `TextureLoader manager` pool. The diagnostic therefore reports:
+
+- Old query plus known property requirement: `eligible_only`.
+- Current property phrase: `not_checked`, no evidence pointer.
+- Different unchecked scope: `not_checked`, no evidence pointer.
+
+This establishes old-pool coverage, not a production search failure for the
+current phrase. Both retained constructor follow-ups still fail property support.
+
+### Existing diagnostics reused
+
+`scripts/retrieval-coverage-trace.mjs` wraps the existing `indexDocument`,
+`documentObservation`, `allowedByScope`, `allowedByAuthority`, source-span guard,
+passage evaluator and readback. It reconstructs the pinned importer output and
+verifies the complete eligibility hash before comparing retained pool/menu IDs.
+The evaluator receives a separate in-memory property requirement; the two frozen
+fixture files and their three case expectations are untouched.
+
+These APIs already answer **“was this passage indexed in this scope?”** No new
+summary registry, metadata schema, or chooser context is needed. The saved
+[diagnostic receipt](retrieval-loadingmanager-coverage.json) retains one existing
+record observation and the stage results. Its source text and evidence pointer
+are evaluator-side diagnostics. They do not grant candidate-fetch permission:
+a handle derived for the indexed-but-unpooled property is rejected by the
+unchanged menu guard with **zero source reads**.
+
+The original three evaluations reproduce exactly: D1 `eligible_only`, I1
+`candidate_only`, I2 `selected`. The successful manager-default follow-up and
+complete lookAt/caveat controls still pass their existing support checks. This
+property diagnostic does not promote I1's original selected-context status.
+
+### Commands, receipt and limits
+
+With the existing TypeScript 5.9.3 dependency prepared, run from the repo root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-coverage-trace.mjs
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The first command emits the diagnostic JSON to stdout and accepts no query,
+scope, ranking, expansion, k or budget overrides. It compiled/typechecked and
+ran successfully under Node v24.22.3. The second passed **99/99 tests**, the
+previous 92 plus seven diagnostic regressions. Tests bind source/record hashes,
+old-pool membership, checked versus unchecked states, the unpooled-handle guard,
+constructor insufficiency and both successful controls.
+
+The [raw receipt](retrieval-loadingmanager-coverage.json) is 15,502 bytes, SHA-256
+`732b8c905d5f849f86f60cc7ca70a2852f219f833c8f3e028591d8130684f457`.
+It records **fresh import/eligibility reconstruction**, with **retained search,
+selection and menu observations**. No new core search, Worker request, chooser,
+or answer model ran, and no persistent index was created. The diagnostic fetch
+attempt was rejected before source access. Query options remain
+`keyword_only`, `browser:local`, expansion on, k8, and 1,800 estimated tokens.
+Source/ranking/selection logic and all consumer repositories remain unchanged.
+
+Explicit input reads total **52 files / 3,932,967 bytes**; retained evidence and
+corpus account for four reads / 3,765,180 bytes. Compiler/module-loader internals,
+review and test reads are outside that ledger. No tokens or comparative latency
+were measured. Connector source verification is separate from the native importer
+replay and supplies no Alpha retrieval credit.
+
+**Smallest next step:** submit the actual property question through the existing
+retrieval interface once, retaining the same scope, mode, expansion, k and budget,
+and capture candidate/selected IDs plus context before grading. The old-pool
+experiment alone establishes no production caller defect and warrants no ranker,
+index, or generated-summary change. If the actual query still misses, trace that
+run's first failing admission boundary before proposing a repair.
