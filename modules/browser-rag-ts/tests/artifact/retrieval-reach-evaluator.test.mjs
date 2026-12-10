@@ -943,3 +943,89 @@ test("I1 recovery CLI emits the two delivery frames and rejects incomplete or mi
   }
 });
 
+
+const blindReceiptBytes = await readFile(new URL("../../../../docs/dev/retrieval-blind-i1.json", import.meta.url));
+const blindReceipt = JSON.parse(blindReceiptBytes);
+const blindI1 = blindReceipt.captured.find((entry) => entry.control === "I1");
+const blindI2 = blindReceipt.captured.find((entry) => entry.control === "I2");
+const blindWrongScope = blindReceipt.captured.find((entry) => entry.control === "wrong_scope");
+
+test("blind capture preserves the allowed chooser inputs and one locked request", () => {
+  assert.equal(hash(blindReceiptBytes), "2c39a1e99bceffa34ddae51ef60427c365305005e7977432f54ee7607ba76e8d");
+  assert.equal(blindReceipt.source_ref, "6d6ca509a25234c10848cc9aa2ab987f16bd5771");
+  assert.equal(blindReceipt.worker, "not_run");
+  for (const entry of [blindI1, blindI2]) {
+    assert.deepEqual(Object.keys(entry.input), ["query", "checked_scope", "selected_context"]);
+    assert.deepEqual(entry.input.selected_context, recordedInput(entry.control).context);
+    assert.deepEqual(entry.input.checked_scope, recordedInput(entry.control).row.options.include_scopes);
+    assert.equal(entry.input.query, entry.input.selected_context.query);
+  }
+  assert.equal(blindI1.attempts, 1);
+  assert.equal(blindI1.decision.action, "search");
+  assert.equal(blindI1.request.query, blindI1.decision.query);
+  assert.equal(blindI1.request.query, "LoadingManager");
+  assert.deepEqual(blindI1.request.options, recordedInput("I1").row.options);
+  assert.equal(hash(JSON.stringify(blindI1.request) + "\n"), blindI1.request_sha256);
+});
+
+test("blind selected output misses the required default; a candidate ID earns no support", () => {
+  const original = blindI1.input.selected_context;
+  const followup = { chunks: blindI1.response.results.map(({ record }) => record) };
+  assert.deepEqual(blindI1.response.errors, []);
+  assert.equal(blindI1.response.candidate_ids.length, 48);
+  assert.equal(blindI1.response.results.length, 8);
+  assert.ok(blindI1.response.candidate_ids.includes(i1Target));
+  assert.equal(followup.chunks.some((record) => record.id === i1Target), false);
+  for (const chunk of followup.chunks) {
+    assert.ok(blindI1.response.candidate_ids.includes(chunk.id));
+    assert.deepEqual(chunk.scopes, blindI1.input.checked_scope);
+    assert.ok(pack.documents.find((document) => document.path === chunk.path).content.includes(chunk.text));
+  }
+  assert.equal(scriptedSupport(original, i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  assert.equal(scriptedSupport(followup, i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  assert.equal(scriptedSupport({ chunks: [...original.chunks, ...followup.chunks] },
+    i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  // The scripted answer's evaluator-only citations cannot manufacture a delivered passage.
+  assert.equal(projectReadback(recordedInput("I1")).status, "candidate_only");
+  assert.equal(followup.chunks.filter((chunk) => original.chunks.some((old) => old.id === chunk.id)).length, 7);
+});
+
+test("blind stop and wrong-scope controls preserve complete evidence and scope exclusion", () => {
+  assert.equal(blindI2.decision.action, "stop");
+  assert.equal(blindI2.attempts, 0);
+  assert.equal(blindI2.request, null);
+  assert.equal(blindI2.response, null);
+  assert.equal(scriptedSupport(blindI2.input.selected_context, scriptedAnswer), "supported");
+  assert.equal(blindWrongScope.attempts, 1);
+  assert.equal(blindWrongScope.request.query, blindI1.request.query);
+  assert.deepEqual(blindWrongScope.request.options, {
+    ...blindI1.request.options, include_scopes: ["browser:not-loaded"],
+  });
+  assert.equal(blindWrongScope.eligible_ids_summary.count, 0);
+  assert.equal(blindWrongScope.eligible_ids_summary.sha256_of_compact_json, hash("[]"));
+  assert.deepEqual(blindWrongScope.response.candidate_ids, []);
+  assert.deepEqual(blindWrongScope.response.results, []);
+  assert.deepEqual(blindWrongScope.response.errors, []);
+  assert.equal(blindWrongScope.response.context_tokens, 0);
+});
+
+test("blind capture records normal-response bytes separately from source reads and support", () => {
+  assert.equal(Buffer.byteLength(JSON.stringify(blindI1.input) + "\n", "utf8"), 3273);
+  assert.equal(blindI1.full_response_utf8_bytes, 748387);
+  assert.equal(blindI1.response_body_utf8_bytes, 1013);
+  assert.equal(blindI1.response.results.reduce((sum, { record }) =>
+    sum + Buffer.byteLength(record.text, "utf8"), 0), 1013);
+  assert.equal(blindI1.full_response_utf8_bytes - blindI1.response_body_utf8_bytes, 747374);
+  assert.equal(blindI1.eligible_ids_summary.count, 10967);
+  assert.deepEqual(blindI1.eligible_ids_summary, recordedInput("I1").observation.eligible_ids_summary);
+  const wrongResponse = { ...blindWrongScope.response, eligible_ids: [] };
+  // JSON field order is restored to the normal core response for exact byte/hash checks.
+  const orderedWrong = { results: wrongResponse.results, mode: wrongResponse.mode, eligible_ids: [],
+    candidate_ids: wrongResponse.candidate_ids, context_tokens: wrongResponse.context_tokens,
+    truncated: wrongResponse.truncated, semantic_state: wrongResponse.semantic_state,
+    semantic_fallback_reason: wrongResponse.semantic_fallback_reason, errors: wrongResponse.errors };
+  assert.equal(Buffer.byteLength(JSON.stringify(orderedWrong) + "\n", "utf8"), 188);
+  assert.equal(hash(JSON.stringify(orderedWrong) + "\n"), blindWrongScope.full_response_sha256);
+  assert.equal(blindReceipt.costs.evidence_reads.length, 2);
+  assert.equal(blindReceipt.costs.evidence_reads.reduce((sum, read) => sum + read.bytes, 0), 3514045);
+});

@@ -426,3 +426,120 @@ discovery, a fresh Worker run or generated-answer quality proof. D1/I2 and
 the original I1 reach result remain unchanged. No token savings are claimed.
 
 
+
+## Blind one-fetch recovery (lab only)
+
+At base `6d6ca509a25234c10848cc9aa2ab987f16bd5771`, the branch was unchanged,
+open and draft, with the owner's prior free-branch confirmation still in effect.
+The [captured blind attempt](retrieval-blind-i1.json) records a **miss**. I1's
+original status remains **candidate_only**; this attempt did not recover it.
+
+### What the recovery chooser saw
+
+Each of two separate ChatGPT agents started with `fork_turns=none`. Each was
+directed to read only its assigned JSON input: `query`, `checked_scope`, and
+the original `selected_context` containing ordered chunk IDs, source IDs,
+paths, headings, text, query ID and token estimate. The case key, candidate
+pool, evaluator, required passage IDs, known-pointer packet and pinned source
+URLs were withheld. Isolation was procedural, not an OS sandbox. No answer
+model or external model API was run; the chooser itself was a model decision.
+
+Both decisions were locked before executing any follow-up. I1 chose
+`LoadingManager`, because the selected text named that type but repeated
+constructor boilerplate without explaining it. I2 chose to stop because the
+selected context already included the referenced method documentation.
+
+The one I1 request was:
+
+```json
+{"query":"LoadingManager","options":{"mode":"keyword_only","include_scopes":["browser:local"],"top_k":8,"max_context_tokens":1800,"semantic_enabled":false,"expand":true}}
+```
+
+The request and full normal core response were written before grading. The
+executor compiled the unchanged, hash-verified TypeScript core with 5.9.3 on
+Node v24.22.3, rebuilt the same frozen 921-document / 10,967-record snapshot
+in memory, and called `RagEngine.search` once. It did not rerun the original
+queries or invoke Worker transport. The wrong-scope control made one separate
+search against the same in-memory snapshot, changing only the scope to
+`browser:not-loaded`. There was no second I1 fetch or query revision.
+
+### Outcomes
+
+| Arm or control | Follow-up searches | Required passages available | Result |
+| --- | ---: | --- | --- |
+| Original I1 selected context | 0 | 1/2 | Expected support failure |
+| Known-pointer positive control | 1 bound fetch, separate lane | 2/2 and both exact citations | Pass |
+| Blind I1, original + returned results | 1 | 1/2; follow-up alone is 0/2 | Fail: missing required evidence |
+| Wrong scope | 1 control search | No eligible records, candidates or results | Pass |
+| Already-complete I2 | 0 | Original 2/2 preserved | Stop control passes |
+
+The blind response has 48 candidates and eight selected results. The missing
+manager record is again in the candidate pool but absent from returned text.
+Seven results duplicate original chunks; the sole new result is the
+CubeTextureLoader constructor. Candidate membership is not evidence delivery.
+This capture does not explain the new request's per-round selection losses,
+and no reason is inferred from candidate order or unused budget.
+
+The same existing scripted-support helper rejects original I1 and
+original-plus-blind-results. The known-pointer control still passes its
+separate delivered-citation validation. The blind core response contains
+record metadata, not exact pinned GitHub range citations; its missing passage
+already prevents success. No blind citation or generated-answer success is
+claimed. I2's control establishes the stop decision and preserved passage
+coverage, not a new generated answer.
+
+### Measured bytes and reads
+
+All JSON byte counts below include compact UTF-8 serialization and final LF.
+They are payload measurements, not tokenizer measurements or estimates of
+hidden ChatGPT context.
+
+| Item | UTF-8 bytes |
+| --- | ---: |
+| I1 chooser input | 3,273 |
+| Locked I1 chooser decision | 301 |
+| Chosen search request | 171 |
+| Full normal core response | 748,387 |
+| Of that response: selected passage bodies | 1,013 |
+| Of that response: remaining metadata/framing | 747,374 |
+| I1 input + response | 751,660 |
+| Input + decision + request + response | 752,132 |
+| I2 chooser input; no follow-up response | 4,798 |
+| Wrong-scope request / response | 176 / 188 |
+
+The full response includes 10,967 eligible IDs and 48 candidate IDs. This
+experiment deliberately counts that normal response; the much smaller
+published receipt replaces only eligible-ID arrays with their count/hash.
+That compaction is storage, not a claimed delivery saving. Known-pointer
+delivery remains 3,516 original + 716 recovery = 4,232 bytes in its own
+existing framing.
+
+The chooser-input export reads the 323,656-byte comparison once. Cold core
+execution then reads that comparison plus the 3,190,389-byte corpus pack:
+**2 evidence-file reads / 3,514,045 bytes**, or **3 / 3,837,701 bytes**
+including the initial export. The wrong-scope control reuses that snapshot.
+The explicit integrity checks additionally read 47 implementation files
+(181,741 bytes), one compiler configuration (518 bytes), and the locked
+input/decision file (10,169 bytes). Each chooser reads its own input file
+once. Compiler/module-loader internals, dependency acquisition, exploratory
+inspection, grading setup, OS/network/cache behavior and hidden connector
+traffic are outside those source-read counts.
+
+The full pre-grade capture SHA-256 is
+`6362573561af8f7e8af284a03e2b7561133598994822abdfbe297d3d85148ea2`;
+I1's exact response SHA-256 is
+`ef3f49896a5d60542ea8e2eead3dac034839d71951cd90fc777cc14126377766`.
+The compact receipt retains every returned result, candidate ID, request,
+chooser input and decision, with full-response byte counts and hashes.
+Its tests regrade that capture without executing another search:
+
+```sh
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+Fresh focused verification passed **59/59 tests**: the previous 55 plus four
+blind-capture regressions. The expected blind recovery miss is a passing
+regression assertion, not a retrieval success.
+
+No ranking, budget, slot limit, frozen fixture, consumer or other repository
+changed. Retrieval stopped on the miss.

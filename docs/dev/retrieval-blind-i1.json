@@ -1,0 +1,752 @@
+{
+  "schema": "alpha-blind-one-fetch-capture-v1",
+  "source_ref": "6d6ca509a25234c10848cc9aa2ab987f16bd5771",
+  "lane": "retained-original-context-plus-fresh-pinned-core-follow-up",
+  "note": "Compact derivative of the request and full core response captured before grading. Only repeated eligible-ID arrays are replaced by count/hash; every returned result, candidate ID, request, and chooser input/decision is retained. This is not a fresh Worker run.",
+  "raw_capture": {
+    "utf8_bytes": 767498,
+    "sha256": "6362573561af8f7e8af284a03e2b7561133598994822abdfbe297d3d85148ea2"
+  },
+  "chooser": {
+    "protocol": "You are an isolated recovery chooser for one retrieval task. Read ONLY the JSON input file named below, using a single local read. Do not inspect any other file, repository, conversation, answer key, receipt, website, or tool data. The file contains the entire task input: query, checked_scope, and original selected_context with normal chunk metadata. Decide from that input whether the selected text is sufficient for a grounded explanation of the queried topic. If sufficient, return one JSON object {\"action\":\"stop\",\"reason\":\"...\"}. Otherwise choose at most one follow-up text-search request and return {\"action\":\"search\",\"query\":\"...\",\"include_scopes\":[...],\"reason\":\"...\"}. The scope must remain the input's checked_scope. Query reformulation is allowed, but do not assert unseen facts or supply invented record IDs, paths, source URLs, expected answers, or retrieval routes. Do not execute a search yourself. Do not answer the topic. Return only your one final JSON decision; there will be no second request or revision.",
+    "context_isolation": "fork_turns=none; only one designated input-file read per chooser; procedural isolation, not an OS sandbox",
+    "expected_key_visible": false,
+    "prior_recovery_receipt_visible": false,
+    "input_files": [
+      {
+        "name": "input-a.json",
+        "bytes": 3273,
+        "sha256": "d71f466d2b5a6c2fe24d10a79672c527985ff5aee56f15d633905ccae691d4bb"
+      },
+      {
+        "name": "input-b.json",
+        "bytes": 4798,
+        "sha256": "34f0b9536585cf5a2c8acae3204170609832216487da46c8a8728b5b3809f5fc"
+      }
+    ]
+  },
+  "implementation_manifest_sha256": "28a30a3b35804eb2ffe6524957065a2b425ea6a9a2c6a8adbafab2b70cadcb4f",
+  "locked_choices_sha256": "4ad42378e1a9f1a6b74ef9bc3dd7c1662cd2d95fcb0595ffa45b669568f6aab8",
+  "capture_script_sha256": "3f1d74b33b2c7af24de18080ac37d5caf4c07d69e1ac84094aa488a37b68bbd2",
+  "runtime": {
+    "node": "v24.22.3",
+    "typescript": "5.9.3"
+  },
+  "typecheck": "passed",
+  "worker": "not_run",
+  "original_search_rerun": false,
+  "answer_model": "not_run",
+  "corpus_pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+  "records": 10967,
+  "costs": {
+    "evidence_reads": [
+      {
+        "path": "docs/dev/retrieval-reach-pilot.json",
+        "kind": "evidence",
+        "bytes": 323656,
+        "sha256": "56fc98bb4bb0650120b79581a42f1cbc1c163516dfd27f9e08f6464ead8d2e14"
+      },
+      {
+        "path": "modules/browser-rag-ts/demo/public/corpora/threejs-docs.pack.json",
+        "kind": "evidence",
+        "bytes": 3190389,
+        "sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c"
+      }
+    ],
+    "implementation": {
+      "reads": 47,
+      "utf8_bytes": 181741
+    },
+    "configuration": {
+      "path": "modules/browser-rag-ts/tsconfig.json",
+      "kind": "configuration",
+      "bytes": 518,
+      "sha256": "3da1747e886933ca25d7e4e24deccac79cafe8469d7a0ebba8cc45bb346be359"
+    },
+    "locked_decisions": {
+      "path": "/workspace/scratch/f2fe624c3c74/alpha-blind-inputs/locked-choices.json",
+      "kind": "decision",
+      "bytes": 10169,
+      "sha256": "4ad42378e1a9f1a6b74ef9bc3dd7c1662cd2d95fcb0595ffa45b669568f6aab8"
+    },
+    "note": "Read counts cover explicit capture-runner reads. Compiler/module-loader internals, dependency acquisition, export/grader setup, OS/network caches and connector internals are not included. The wrong-scope control reuses the same ephemeral index with no additional evidence-file read."
+  },
+  "captured": [
+    {
+      "control": "I1",
+      "input": {
+        "query": "TextureLoader manager",
+        "checked_scope": [
+          "browser:local"
+        ],
+        "selected_context": {
+          "query_id": "reach-9",
+          "query": "TextureLoader manager",
+          "estimated_tokens": 521,
+          "chunks": [
+            {
+              "id": "3679c5d515ad12fb6ad2d90f072f032a9bbcaa27546edb637a8c1e23554cc0da",
+              "source_id": "3cbdbe631d7b55ea2427a6525b78b90dd98cfb3096ec0b2a4dd037330e1c64c7",
+              "path": "api/TextureLoader.md",
+              "heading": "new TextureLoader( manager : LoadingManager )",
+              "text": "### new TextureLoader( manager : LoadingManager )\n\nConstructs a new texture loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "f9e3439b482513b831cd7b155493f32954a7e611fbe1477be24e5cf92887d9e5",
+              "source_id": "0428279613667d8ececce8b46e3c15530840498804558a59d0f84d95c29a1dc5",
+              "path": "api/BufferGeometryLoader.md",
+              "heading": "new BufferGeometryLoader( manager : LoadingManager )",
+              "text": "### new BufferGeometryLoader( manager : LoadingManager )\n\nConstructs a new geometry loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "03f33315c0420965553637e8c03bd4fac1e33508c40e6b1ac4b81f746939cc63",
+              "source_id": "10a189d18b9121b6a3ff54246597890c76cad00bd5f23fdc72a8414e0dd882fc",
+              "path": "api/FileLoader.md",
+              "heading": "new FileLoader( manager : LoadingManager )",
+              "text": "### new FileLoader( manager : LoadingManager )\n\nConstructs a new file loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "77c595579c8f4e337763a7cc9e55e2321a134573edcdc7e819c6b0e061a42028",
+              "source_id": "1bba51efbb9691c584211a850862b3337a668e316da38beeeeee7dfd4053246f",
+              "path": "api/EXRLoader.md",
+              "heading": "new EXRLoader( manager : LoadingManager )",
+              "text": "### new EXRLoader( manager : LoadingManager )\n\nConstructs a new EXR loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "04429f556ec0e2cc1881b7e5d4b603cde0e98a4068503df3e60cb242be6bc5f2",
+              "source_id": "1d64f2804d3caee6ff61c3bb007f7d1e691238694d515fdb6b6dc9a0aee19bc5",
+              "path": "api/ImageBitmapLoader.md",
+              "heading": "new ImageBitmapLoader( manager : LoadingManager )",
+              "text": "### new ImageBitmapLoader( manager : LoadingManager )\n\nConstructs a new image bitmap loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "bfa2be602bb90eafc1e0a427862ee541d728d70d20526af7dc11e9ca92bffb80",
+              "source_id": "32cac39c83891d736cfd6f3f353439b3d073dae7438c1694447d32f9daceaabe",
+              "path": "api/CompressedTextureLoader.md",
+              "heading": "new CompressedTextureLoader( manager : LoadingManager ) (abstract)",
+              "text": "### new CompressedTextureLoader( manager : LoadingManager ) (abstract)\n\nConstructs a new compressed texture loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "024486e3c427c1e3b77f361a71851a928644055c2ec7a4b15f2e0e6c798ce924",
+              "source_id": "359e66e3fbe1d7ca6aceb0f365a548ed31e2037f017b23956ff379ad4bfed248",
+              "path": "api/AnimationLoader.md",
+              "heading": "new AnimationLoader( manager : LoadingManager )",
+              "text": "### new AnimationLoader( manager : LoadingManager )\n\nConstructs a new animation loader.\n\n**manager**\n\nThe loading manager."
+            },
+            {
+              "id": "18c62340b700e3e5341038e632a8c9e0f43940bc23aff8e9689bf74ed50babe7",
+              "source_id": "3fb9afbd3da1fd4e5149c8b5ee683769fd2d85de703b49f260e941fbf0a125f0",
+              "path": "api/LWOLoader.md",
+              "heading": "new LWOLoader( manager : LoadingManager )",
+              "text": "### new LWOLoader( manager : LoadingManager )\n\nConstructs a new LWO loader.\n\n**manager**\n\nThe loading manager.\n\n**Deprecated:** since r185."
+            }
+          ]
+        }
+      },
+      "decision": {
+        "action": "search",
+        "query": "LoadingManager",
+        "include_scopes": [
+          "browser:local"
+        ],
+        "reason": "The selected text identifies the manager parameter's type but provides no explanation of its purpose, behavior, or use with TextureLoader. The other chunks repeat constructor boilerplate for unrelated loaders."
+      },
+      "attempts": 1,
+      "request": {
+        "query": "LoadingManager",
+        "options": {
+          "mode": "keyword_only",
+          "include_scopes": [
+            "browser:local"
+          ],
+          "top_k": 8,
+          "max_context_tokens": 1800,
+          "semantic_enabled": false,
+          "expand": true
+        }
+      },
+      "response": {
+        "results": [
+          {
+            "record": {
+              "id": "f9e3439b482513b831cd7b155493f32954a7e611fbe1477be24e5cf92887d9e5",
+              "text": "### new BufferGeometryLoader( manager : LoadingManager )\n\nConstructs a new geometry loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "0428279613667d8ececce8b46e3c15530840498804558a59d0f84d95c29a1dc5",
+              "source_name": "BufferGeometryLoader.md",
+              "path": "api/BufferGeometryLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "a4feee920c83f2c4a50a7a626354244fb1740dbfa6a160dab3c297977a353b84",
+                "chunk_index": 3,
+                "text_start": 453,
+                "text_end": 579,
+                "section_index": 3,
+                "heading": "new BufferGeometryLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 32,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 350000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 1000000,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "03f33315c0420965553637e8c03bd4fac1e33508c40e6b1ac4b81f746939cc63",
+              "text": "### new FileLoader( manager : LoadingManager )\n\nConstructs a new file loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "10a189d18b9121b6a3ff54246597890c76cad00bd5f23fdc72a8414e0dd882fc",
+              "source_name": "FileLoader.md",
+              "path": "api/FileLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "d1b3dff572be5d6402f668d865a6390ad2535110f03d21220aa7e875df591a7d",
+                "chunk_index": 3,
+                "text_start": 464,
+                "text_end": 576,
+                "section_index": 3,
+                "heading": "new FileLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 28,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "77c595579c8f4e337763a7cc9e55e2321a134573edcdc7e819c6b0e061a42028",
+              "text": "### new EXRLoader( manager : LoadingManager )\n\nConstructs a new EXR loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "1bba51efbb9691c584211a850862b3337a668e316da38beeeeee7dfd4053246f",
+              "source_name": "EXRLoader.md",
+              "path": "api/EXRLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "347a3d8b0c4bad9a482160a47306141c0deb05d1212b1b09f5879192fae60851",
+                "chunk_index": 4,
+                "text_start": 627,
+                "text_end": 737,
+                "section_index": 4,
+                "heading": "new EXRLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 28,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "04429f556ec0e2cc1881b7e5d4b603cde0e98a4068503df3e60cb242be6bc5f2",
+              "text": "### new ImageBitmapLoader( manager : LoadingManager )\n\nConstructs a new image bitmap loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "1d64f2804d3caee6ff61c3bb007f7d1e691238694d515fdb6b6dc9a0aee19bc5",
+              "source_name": "ImageBitmapLoader.md",
+              "path": "api/ImageBitmapLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "ed0c806dbcd9a2ac9caf397f59b46d8eaf07c63a5da9cba468af904cfa403465",
+                "chunk_index": 2,
+                "text_start": 1234,
+                "text_end": 1361,
+                "section_index": 2,
+                "heading": "new ImageBitmapLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 32,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "bfa2be602bb90eafc1e0a427862ee541d728d70d20526af7dc11e9ca92bffb80",
+              "text": "### new CompressedTextureLoader( manager : LoadingManager ) (abstract)\n\nConstructs a new compressed texture loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "32cac39c83891d736cfd6f3f353439b3d073dae7438c1694447d32f9daceaabe",
+              "source_name": "CompressedTextureLoader.md",
+              "path": "api/CompressedTextureLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "ca6651ab4a8879b6e7953c89dfdfb3c2ea317a21c1522735923a500addb26646",
+                "chunk_index": 2,
+                "text_start": 318,
+                "text_end": 468,
+                "section_index": 2,
+                "heading": "new CompressedTextureLoader( manager : LoadingManager ) (abstract)",
+                "heading_level": 3,
+                "token_estimate": 38,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "024486e3c427c1e3b77f361a71851a928644055c2ec7a4b15f2e0e6c798ce924",
+              "text": "### new AnimationLoader( manager : LoadingManager )\n\nConstructs a new animation loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "359e66e3fbe1d7ca6aceb0f365a548ed31e2037f017b23956ff379ad4bfed248",
+              "source_name": "AnimationLoader.md",
+              "path": "api/AnimationLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "b9fc7ee76eee03a7dbfac5a177b0bb9faace122eb779e234fe6e7f021701e767",
+                "chunk_index": 3,
+                "text_start": 324,
+                "text_end": 446,
+                "section_index": 3,
+                "heading": "new AnimationLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 31,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "18c62340b700e3e5341038e632a8c9e0f43940bc23aff8e9689bf74ed50babe7",
+              "text": "### new LWOLoader( manager : LoadingManager )\n\nConstructs a new LWO loader.\n\n**manager**\n\nThe loading manager.\n\n**Deprecated:** since r185.",
+              "source_id": "3fb9afbd3da1fd4e5149c8b5ee683769fd2d85de703b49f260e941fbf0a125f0",
+              "source_name": "LWOLoader.md",
+              "path": "api/LWOLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "84cf0d2fa2d7d25e6448f19ea0a33e33052c5c698ac0ec52ea3e50b98f7f8fdc",
+                "chunk_index": 4,
+                "text_start": 734,
+                "text_end": 873,
+                "section_index": 4,
+                "heading": "new LWOLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 35,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          },
+          {
+            "record": {
+              "id": "d4f881af368d805b97db56aa060a62c998df82a1199eb20a27f0fa87e965dce7",
+              "text": "### new CubeTextureLoader( manager : LoadingManager )\n\nConstructs a new cube texture loader.\n\n**manager**\n\nThe loading manager.",
+              "source_id": "48ba436c1d03e42af6b92dad7bb1096389257141385a4173116de36cad5e3bbd",
+              "source_name": "CubeTextureLoader.md",
+              "path": "api/CubeTextureLoader.md",
+              "pocket": "browser",
+              "scope": "browser:local",
+              "scopes": [
+                "browser:local"
+              ],
+              "authority": "workspace_record",
+              "priority": 0,
+              "provenance": {
+                "file_source": true,
+                "chunk_source": true
+              },
+              "references": [],
+              "embedding_profile_id": null,
+              "metadata": {
+                "indexing_contract": "rag-indexing-v1",
+                "indexing_profile": "rag-indexing-v1-portable",
+                "content_id": "0b732f03bf0ec05e622fd09e48687b39b4ccf8db722a5fef2d78fc1c10a139c4",
+                "chunk_index": 3,
+                "text_start": 1142,
+                "text_end": 1269,
+                "section_index": 3,
+                "heading": "new CubeTextureLoader( manager : LoadingManager )",
+                "heading_level": 3,
+                "token_estimate": 32,
+                "reference_targets": []
+              },
+              "is_memory": false
+            },
+            "score_micro": 300000,
+            "exact_micro": 0,
+            "semantic_micro": 0,
+            "keyword_micro": 1000000,
+            "scope_micro": 1000000,
+            "provenance_micro": 1000000,
+            "authority_micro": 1000000,
+            "priority_micro": 0,
+            "aspect_coverage_micro": 0,
+            "cross_reference_micro": 0,
+            "scope_priority": 0,
+            "cross_reference_from_id": null,
+            "has_retrieval_signal": true
+          }
+        ],
+        "mode": "keyword_only",
+        "candidate_ids": [
+          "0fca623b9edb65c9e3753f7ef0179187347b827b4b34a8551e0fe48d842c98c8",
+          "024486e3c427c1e3b77f361a71851a928644055c2ec7a4b15f2e0e6c798ce924",
+          "040b1d2b2ed3e6239c28fda703392c24f54712827f83a3e44820916ef540f963",
+          "2508ac5018dda17b3a8a33fd0ddfc4cbc37d8d1395626214d86c0992a077cdd3",
+          "f9e3439b482513b831cd7b155493f32954a7e611fbe1477be24e5cf92887d9e5",
+          "bfa2be602bb90eafc1e0a427862ee541d728d70d20526af7dc11e9ca92bffb80",
+          "d4f881af368d805b97db56aa060a62c998df82a1199eb20a27f0fa87e965dce7",
+          "7aa94bef1347282e55c0682d2425198619f2dcce96c43ba4c45b897d183a82a5",
+          "eca7097efd551aafa5a2328bdda21f5f93922e7fc2e91c2f97bd5beb3055bb56",
+          "c4a703ea18411c549b8627d5c04b5e4c471198f65c1a1001b7d34b61061748a2",
+          "77c595579c8f4e337763a7cc9e55e2321a134573edcdc7e819c6b0e061a42028",
+          "d3453c0a11b37db42c1affbe4906ea9973135a0fc49ebb558d67440b548b57e8",
+          "03f33315c0420965553637e8c03bd4fac1e33508c40e6b1ac4b81f746939cc63",
+          "8e5139c5185c158857986c7612b4f16af6113e61d158391d1a5b50123460aea6",
+          "2c7e57e07f0babebefbc5a729948c80325be48670d876dcf23d2151507ad215c",
+          "d10ea2c816a12df71e51c4fb82bf82eef26e8829f0a8a0c64c8879b58003b678",
+          "f3ea916889b483f58036f011338ad111b7232b55f7df27e31c4f4bd8c937ef6c",
+          "89d8a22b29a19e8cfd57e0acc6e8f10dfd416aca5d473615eb643754587b3c99",
+          "efdb2d52f119aad0de4b6363f637db1ff37d4d69919cbde42d9e35ad95418e6f",
+          "b11bba6d32847049c0a940c4c71d2d5131d1f206a06b111ee215efeefc45eb30",
+          "04429f556ec0e2cc1881b7e5d4b603cde0e98a4068503df3e60cb242be6bc5f2",
+          "8e47abfbafef94a0d35a0cb7145558aee1b5316930c817cdcb55c8dfc36da6b3",
+          "c6dc4232bb1abf41863f2e0a1955104d7f89384e6d732a52f8131ad823982e45",
+          "e6cf8627d39083e7958550e2296e0d1bd16d342276abe6ad3abb2cee25f940ed",
+          "777e0705d903f50c4492d14c8af2f60ad8d0c4be5fd309eda244e38a40d4b7a7",
+          "939cf5920965f5d89cf6b822ef4007db53f403490cdfc253c30f62f2f2494cf5",
+          "5e707980dd453d5e4dc9e104caf9aac854a1c6d11e32b5c69fe4295eb9dd64b3",
+          "489e69894f70325337c5372582c7b5e5a3d9ab924e4ec5c6708b619d537d7b22",
+          "42c44285208b0f9b1c4a3c75f3d5572f2cf9e1b9af2e7156fccaa3d1b0fb4390",
+          "63b3a17cf2f656907f9dbd5bc54a7c89e362964cf1dab265e9d7440a6a6c3c02",
+          "18c62340b700e3e5341038e632a8c9e0f43940bc23aff8e9689bf74ed50babe7",
+          "e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f",
+          "6349740e8dcef8cd9d16dd906fb43bb6e9884d63435d176717ce65f5a4b2cc9c",
+          "48ebdc24cf8bf8f3e6d4420f3ca894022cbd32ecf39276fdfe64986852cfb1c1",
+          "ff85dcbd7668c0ce5b9bdb6ede0be1f5de56b5ab306fe5d3968fc95163ea2e81",
+          "919fde0ed2ed366d915693fd4b8c6f5563d818a486ab0c061241de8cdc3f2a63",
+          "417ae16530b3db7e64e5f0ea770ac19a6c8b3102b8702f2bbacc272cb51feda6",
+          "422cf9eb6d96d8a9055c557dd45313b74204e1683da9e19fbf8636a2e93b189f",
+          "bc21f286567ae493f60e11c42c141864ab9b90f4f234838795ed0ac75bf95c5f",
+          "cc8a30695652a985cc4c2f3629844a1d8e27e21eea23b5a52d90ff0b7f791ef3",
+          "2b2c8bdb1ed19ffb0fd4e71308b344e582894e8a703dabaa6b502f00f50014d0",
+          "68d16c5c55bd92b7be2b6ba3a463d766f2f52cda1536420e3b46d04f77b06ed8",
+          "1dc4adffa689a9544b2550c49c6edf2318e416f19c0c40c63ac58d4969aaecb1",
+          "cccc3d4de945d45be6268151c8f2f0d34575c494d12dd1f838176b09007d4a41",
+          "ced2593767d6d919920f5b0cba49b851104e8a34bd4ca4c7d89a6eb93c650a9f",
+          "df868525d886e68ab493dad8aa7efb4acd803a353fcf984a110850c8462337ce",
+          "23660253f30a78acdd8b5c1ada7e5569618cf9363c4c9f15a0e35b1ce92fd245",
+          "3ca12621b82e0c443f19d9db37b6278b4ce4f1df53f0227bff39e50a59b9c000"
+        ],
+        "context_tokens": 524,
+        "truncated": true,
+        "semantic_state": "not_requested",
+        "semantic_fallback_reason": null,
+        "errors": []
+      },
+      "eligible_ids_summary": {
+        "count": 10967,
+        "sha256_of_compact_json": "6569bde3ba8af6386b9508ead26298313e2b7815211ec92d9845b8286413e3f0"
+      },
+      "input_utf8_bytes": 3273,
+      "decision_utf8_bytes": 301,
+      "request_utf8_bytes": 171,
+      "request_sha256": "98a27dc458082d23213fdcf9e6591801a563f7e39ff3848407680d0acf4e3ce1",
+      "full_response_utf8_bytes": 748387,
+      "full_response_sha256": "ef3f49896a5d60542ea8e2eead3dac034839d71951cd90fc777cc14126377766",
+      "response_body_utf8_bytes": 1013
+    },
+    {
+      "control": "I2",
+      "input": {
+        "query": "BufferGeometry lookAt",
+        "checked_scope": [
+          "browser:local"
+        ],
+        "selected_context": {
+          "query_id": "reach-13",
+          "query": "BufferGeometry lookAt",
+          "estimated_tokens": 898,
+          "chunks": [
+            {
+              "id": "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7",
+              "source_id": "3de39a17781a7ac6b20140fa20d001fee94c7f4cd69db2066aa1d8717828db58",
+              "path": "api/BufferGeometry.md",
+              "heading": ".lookAt( vector : Vector3 ) : BufferGeometry",
+              "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.\n\n**vector**\n\nThe target point.\n\n**Returns:** A reference to this instance."
+            },
+            {
+              "id": "67761bc87810686b84477d224a7a13c4e26e1159a862fc18cc270d441d9892cc",
+              "source_id": "20b8b8a789edb86516d968bc9edf36f672882c19476e195c5b733bced73c317b",
+              "path": "api/global.md",
+              "heading": ".createGaussianSplatGeometry( centers : Float32Array, covariances : Float32Array, colors : Uint8Array | Uint8ClampedArray, sphericalHarmonics : Object ) : BufferGeometry",
+              "text": "### .createGaussianSplatGeometry( centers : Float32Array, covariances : Float32Array, colors : Uint8Array | Uint8ClampedArray, sphericalHarmonics : Object ) : BufferGeometry\n\nCreates Gaussian splat geometry from packed attribute arrays. Higher-order spherical harmonics must be supplied as packed `Uint32Array` words (`SH_BAND_WORDS[ degree ]` words per splat, four clamped-byte coefficients per word using `( value - 128 ) / 128`).\n\n**centers**\n\nSplat centers.\n\n**covariances**\n\nSplat covariance matrices.\n\n**colors**\n\nRGBA colors.\n\n**sphericalHarmonics**\n\nOptional packed SH band arrays.\n\nDefault is `{}`.\n\n**Returns:** The Gaussian splat geometry."
+            },
+            {
+              "id": "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d",
+              "source_id": "51618fd5f6b6fade0a50b1a083f17a04dc9976dba693a24a40bef7bbf89418f8",
+              "path": "api/Object3D.md",
+              "heading": ".lookAt( x : number | Vector3, y : number, z : number )",
+              "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).\n\n**x**\n\nThe x coordinate in world space. Alternatively, a vector representing a position in world space\n\n**y**\n\nThe y coordinate in world space.\n\n**z**\n\nThe z coordinate in world space."
+            },
+            {
+              "id": "d88ed446c333b069feb3544d4e3ddb5e77b1206d41e87fef2343b3eb69fd3d5e",
+              "source_id": "0428279613667d8ececce8b46e3c15530840498804558a59d0f84d95c29a1dc5",
+              "path": "api/BufferGeometryLoader.md",
+              "heading": ".parse( json : Object ) : BufferGeometry",
+              "text": "### .parse( json : Object ) : BufferGeometry\n\nParses the given JSON object and returns a geometry.\n\n**json**\n\nThe serialized geometry.\n\n**Overrides:** [Loader#parse](Loader.md#parse)\n\n**Returns:** The parsed geometry."
+            },
+            {
+              "id": "695af26709960ba84702fa6c831a9e7fb12571a3031d0d400b73af37fd7f3f07",
+              "source_id": "09a01ba267bb2b5537ea6ab50faad8beead833be977d00b867e6c112c4e77c3a",
+              "path": "api/EllipseCurve.md",
+              "heading": "Code Example",
+              "text": "## Code Example\n\n```js\nconst curve = new THREE.EllipseCurve(\n\t0, 0,\n\t10, 10,\n\t0, 2 * Math.PI,\n\tfalse,\n\t0\n);\nconst points = curve.getPoints( 50 );\nconst geometry = new THREE.BufferGeometry().setFromPoints( points );\nconst material = new THREE.LineBasicMaterial( { color: 0xff0000 } );\n// Create the final object to add to the scene\nconst ellipse = new THREE.Line( geometry, material );\n```"
+            },
+            {
+              "id": "d5618abfc02fc721fe6514fd460921ac1e3bcba3588eedcadc2cd37d55eaedcf",
+              "source_id": "14ad8a74df2e62febb6d74a3052a7431e3ccae20b7f9ed0b3b80e0f747bb2efa",
+              "path": "api/ConvexGeometry.md",
+              "heading": "Overview",
+              "text": "*Inheritance: EventDispatcher → BufferGeometry →*"
+            },
+            {
+              "id": "84bb09bbb078eff169d2b1013917d22a995ba63235c153d71951d0446a592c46",
+              "source_id": "304ece74b3069d57a125b5a18ed0687201cd626bf161e93a3f726617ea11e936",
+              "path": "api/CubicBezierCurve.md",
+              "heading": "Code Example",
+              "text": "## Code Example\n\n```js\nconst curve = new THREE.CubicBezierCurve(\n\tnew THREE.Vector2( - 0, 0 ),\n\tnew THREE.Vector2( - 5, 15 ),\n\tnew THREE.Vector2( 20, 15 ),\n\tnew THREE.Vector2( 10, 0 )\n);\nconst points = curve.getPoints( 50 );\nconst geometry = new THREE.BufferGeometry().setFromPoints( points );\nconst material = new THREE.LineBasicMaterial( { color: 0xff0000 } );\n// Create the final object to add to the scene\nconst curveObject = new THREE.Line( geometry, material );\n```"
+            },
+            {
+              "id": "f9b19e3c1b7d53eeb13755de5456d919d904ee47da2dc7180d45d872025ca072",
+              "source_id": "3531ab1e3fee174ea962465debfbbdabf64be02bab205a075d978be306c178d4",
+              "path": "api/BoxLineGeometry.md",
+              "heading": "Overview",
+              "text": "*Inheritance: EventDispatcher → BufferGeometry →*"
+            }
+          ]
+        }
+      },
+      "decision": {
+        "action": "stop",
+        "reason": "The selected context directly documents BufferGeometry.lookAt, including its signature, target parameter, behavior, return value, and usage guidance. It also includes the referenced Object3D.lookAt documentation, so a grounded explanation is supported without further retrieval."
+      },
+      "attempts": 0,
+      "request": null,
+      "response": null,
+      "input_utf8_bytes": 4798,
+      "decision_utf8_bytes": 308
+    },
+    {
+      "control": "wrong_scope",
+      "attempts": 1,
+      "request": {
+        "query": "LoadingManager",
+        "options": {
+          "mode": "keyword_only",
+          "include_scopes": [
+            "browser:not-loaded"
+          ],
+          "top_k": 8,
+          "max_context_tokens": 1800,
+          "semantic_enabled": false,
+          "expand": true
+        }
+      },
+      "response": {
+        "results": [],
+        "mode": "keyword_only",
+        "candidate_ids": [],
+        "context_tokens": 0,
+        "truncated": false,
+        "semantic_state": "not_requested",
+        "semantic_fallback_reason": null,
+        "errors": []
+      },
+      "eligible_ids_summary": {
+        "count": 0,
+        "sha256_of_compact_json": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945"
+      },
+      "input_utf8_bytes": 0,
+      "decision_utf8_bytes": 0,
+      "request_utf8_bytes": 176,
+      "request_sha256": "320ef33f1fab58def4f4989ec291b3a16946e5c115ce9ecec1be871f0651bbf8",
+      "full_response_utf8_bytes": 188,
+      "full_response_sha256": "08fb19712f9aa432319ccf869806d5c5e6fc26dfd3927b6b6b2631921f0c0729",
+      "response_body_utf8_bytes": 0
+    }
+  ]
+}
