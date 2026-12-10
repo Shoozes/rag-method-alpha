@@ -85,7 +85,7 @@ A separate failure probe temporarily supplied an invalid evaluator schema in the
 
 The selected-context reach gate remains red for D1 and I1. The original Worker receipt locates D1's loss at candidate admission and I1's loss between candidates and context, without per-round selection decisions. The [I1 selector replay below](#i1-selector-replay-lab-only) now distinguishes the source gates, budget, scores and tie-breaks against the real selected order. Browser Worker execution, answer generation/use of the caveat, and repeated latency measurements remain unverified in this lane.
 
-The next bounded experiment is the supplemental candidate-evidence fetch described below. Preserve D1 as the no-gain context guard and retain the I2 resolver regression. No phrase dictionary, model, SymbioRAG or GenAce change follows from these results.
+The [supplemental candidate-evidence fetch below](#i1-candidate-recovery-lab-only) now passes its separate support check; the original selected-context reach remains incomplete for D1/I1. Preserve D1 as the no-gain context guard and retain the I2 resolver regression. No phrase dictionary, model, SymbioRAG or GenAce change follows from these results.
 
 ## Scoped readback prototype (lab only)
 
@@ -336,10 +336,93 @@ tests and seven synthetic diagnostic controls). This run's complete JSON
 stdout has SHA-256
 `eb7e45c5c4b0994b187d98b454ead206a408e833c66c876ca1bb7cc070ce1b4e`.
 
-The smallest follow-up is one query-bound fetch of the already-candidate
-Loader.manager passage, evaluated together with the selected TextureLoader
-constructor and both exact citations. Keep the original I1 status
-`candidate_only` and score the supplemental delivery separately. This does not
-require a ranking, slot, budget or frozen-contract change.
+The [candidate recovery experiment below](#i1-candidate-recovery-lab-only)
+executes that one-fetch follow-up while preserving the original I1 status
+`candidate_only` and scoring supplemental delivery separately.
+
+## I1 candidate recovery (lab only)
+
+`scripts/retrieval-recovery.mjs` adds one targeted delivery replay for
+`TextureLoader manager`, `browser:local`, using the unchanged corrected k8
+expanded observation. The original eight selected chunks and their 521-token
+estimate remain intact. The recovery is a separate packet, not an added
+selected record or a modified Worker receipt.
+
+Run from the repository root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-recovery.mjs --selected-context
+node modules/browser-rag-ts/scripts/retrieval-recovery.mjs --query 'TextureLoader manager' --scope browser:local --record e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f --pointer 'https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Loader.md#L23-L27'
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The request must match the exact query, scope, full candidate ID and pinned
+source span before file reads. The producer rehashes the existing comparison
+and its query-bound tables, checks the target's candidate membership and
+absence from selection, verifies the full Loader source hash, and extracts
+only lines 23–27. The 88-byte passage is:
+
+```text
+### .manager : LoadingManager
+
+The loading manager.
+
+Default is `DefaultLoadingManager`.
+```
+
+The original-context envelope adds the selected constructor's
+[exact citation](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/TextureLoader.md#L19-L25)
+equally to both arms. Recovery delivers the
+[manager-default citation](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Loader.md#L23-L27).
+Neither citation is silently supplied from the answer key at delivery time.
+
+| Arm | Visible local delivery operations | Passage body bytes | Framing/metadata bytes | Delivered UTF-8 bytes | Support verdict |
+| --- | --- | ---: | ---: | ---: | --- |
+| Original selected context | 1 context read | 1,004 | 2,512 | 3,516 | Fail: missing manager-default evidence |
+| Identical context + one recovery fetch | 1 context read + 1 fetch | 1,092 | 3,140 | 4,232 | Pass: both passages and exact citations |
+
+The extra fetch costs **716 delivered bytes**: 88 body + 628 framing/metadata.
+All output counts include compact JSON and each CLI's final LF. The original
+context object, ordered IDs and estimate are unchanged; only its common
+delivery envelope adds scope/status and the constructor citation.
+
+Cold evidence-file reads were observed at the Node `readFile` boundary:
+the original-context command reads the 323,656-byte comparison once; the
+recovery command reads it again plus the 3,661-byte Loader source. Recovery
+therefore costs **2 reads / 327,317 producer bytes**; the complete two-command
+path costs **3 reads / 650,973 bytes**, separate from delivered context.
+No readback CLI was needed. Module loading, OS/network overhead, cache
+behavior and hidden connector behavior are outside these counts.
+
+The comparison SHA-256 remains
+`56fc98bb4bb0650120b79581a42f1cbc1c163516dfd27f9e08f6464ead8d2e14`;
+Loader source SHA-256 is
+`b257289eb4db3446ca51d194e54e51e6c1070576a4cc7b6953e336f706dd0590`.
+Actual CLI output hashes, including LF, are
+`c2b8326706a679aee9e127b7ad6d3573985a69174cfc7fe0d721bd0513ee5b09`
+(original) and
+`5d1815fe11e4376c64840374b33e5d6d6463e5e95a83e360a61a86c5250f6dce`
+(recovery).
+
+The existing scripted support helper is parameterized for I1 while preserving
+its I2 defaults. It grades a separate supplemental view only after packet
+verification, original-context identity checks and delivered-citation checks.
+The frozen selected-context evaluator is unchanged. Original support still
+fails; supplemental support passes. Wrong query, scope, valid-but-wrong record
+and wrong record locator were also exercised through the CLI: each exited 1
+with empty stdout and zero evidence-file reads.
+
+Fresh Node v24.22.3 checks passed **55/55 focused tests**: the previous 45
+plus ten recovery tests. They cover the expected original failure and
+supplemental pass, request/packet/source corruption, exact citation and
+context binding, both required passages, unsupported answers and unchanged
+D1/I2 controls. These are mechanical fixture/grader checks, not model results.
+
+Report the successful route as **candidate_only, recovered by follow-up**.
+Candidate identity is bound through the immutable observation and retained
+passage grade; this command does not re-index or independently recompute the
+candidate ID. This is a known-candidate delivery replay, not autonomous
+discovery, a fresh Worker run or generated-answer quality proof. D1/I2 and
+the original I1 reach result remain unchanged. No token savings are claimed.
 
 

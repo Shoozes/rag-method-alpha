@@ -8,6 +8,7 @@ import { evaluateRetrievalReach, validateRetrievalReachFixtures } from "../../sc
 import { projectReadback, readRecordedCase } from "../../scripts/retrieval-readback.mjs";
 import { createI2EvidencePacket, verifyI2EvidencePacket } from "../../scripts/retrieval-evidence.mjs";
 import { explainSelection } from "../../scripts/retrieval-selection-trace.mjs";
+import { createI1SelectedDelivery, createI1RecoveryPacket, verifyI1RecoveryPacket } from "../../scripts/retrieval-recovery.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -381,11 +382,11 @@ const scriptedAnswer = {
 };
 
 // Evaluator-only scripted reference answer; no answer model runs in this lane.
-function scriptedSupport(context, answer) {
-  if (i2Expected.required_passages.some((passage) =>
+function scriptedSupport(context, answer, expectation = i2Expected, reference = scriptedAnswer) {
+  if (expectation.required_passages.some((passage) =>
     !context.chunks.some((chunk) => chunk.path === passage.path && chunk.text.includes(passage.text)))) return "missing_required_evidence";
-  if (answer.text !== scriptedAnswer.text) return "unsupported_answer";
-  if (JSON.stringify(answer.citations) !== JSON.stringify(answerLinks)) return "wrong_source_link";
+  if (answer.text !== reference.text) return "unsupported_answer";
+  if (JSON.stringify(answer.citations) !== JSON.stringify(reference.citations)) return "wrong_source_link";
   return "supported";
 }
 
@@ -711,3 +712,234 @@ test("synthetic diagnostic recomputes aspect coverage from prefixes without reus
   assert.equal(rounds[1].target.aspect_coverage_micro, 0);
   assert.equal(rounds[1].target.rank_score_micro, 200000);
 });
+const i1Expected = expected.cases.find((entry) => entry.id === "I1");
+const i1Target = "e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f";
+const i1AnswerLinks = i1Expected.required_passages.map((passage) =>
+  pinnedRoot + "corpora/threejs-docs/vault/" + passage.path + "#L" + passage.start_line + "-L" + passage.end_line);
+const i1Answer = {
+  text: "TextureLoader's constructor accepts a manager parameter. Loader.manager defaults to DefaultLoadingManager.",
+  citations: i1AnswerLinks,
+};
+
+function recoveryInput() {
+  return { comparisonBytes, sourceBytes: Buffer.from(documents.get(loaderPath).content, "utf8"),
+    requestedQuery: "TextureLoader manager", requestedScope: ["browser:local"],
+    candidateId: i1Target, evidencePointer: evidencePointers.I1 };
+}
+
+// Supplemental delivery is graded separately; this never manufactures a selected receipt.
+function supplementalView(original, packet, input) {
+  verifyI1RecoveryPacket(packet, input);
+  assert.equal(packet.context_sha256, hash(JSON.stringify(original.context)), "supplemental context hash mismatch");
+  assert.equal(packet.query_id, original.context.query_id, "supplemental query ID mismatch");
+  assert.equal(packet.query, original.context.query, "supplemental query mismatch");
+  assert.deepEqual(packet.scope, original.scope, "supplemental scope mismatch");
+  assert.deepEqual([...original.citations.map((item) => item.source_url), packet.evidence.source_url],
+    i1AnswerLinks, "delivered exact citations mismatch");
+  assert.deepEqual(original, createI1SelectedDelivery(input), "original selected delivery changed");
+  return { chunks: [...original.context.chunks, { path: packet.evidence.path, text: packet.evidence.text }] };
+}
+
+test("I1 recovery binds only the missing candidate passage to the retained query and source span", () => {
+  const input = recoveryInput();
+  const captured = recordedInput("I1");
+  const packet = createI1RecoveryPacket(input);
+  assert.equal(verifyI1RecoveryPacket(packet, input), packet);
+  assert.equal(packet.query, captured.row.query);
+  assert.equal(packet.query_id, captured.context.query_id);
+  assert.equal(packet.context_sha256, captured.row.context_ref);
+  assert.equal(packet.observation_sha256, captured.row.observation_ref);
+  assert.deepEqual(packet.scope, ["browser:local"]);
+  assert.equal(packet.retrieval_status, "candidate_only");
+  assert.equal(packet.delivery, "follow_up");
+  assert.ok(captured.observation.candidate_ids.includes(i1Target));
+  assert.equal(captured.observation.context_selected_ids.includes(i1Target), false);
+  assert.deepEqual(packet.evidence, { candidate_id: i1Target, path: loaderPath,
+    start_line: 23, end_line: 27, source_url: i1AnswerLinks[1],
+    text: documents.get(loaderPath).content.split("\n").slice(22, 27).join("\n") });
+  assert.equal(Buffer.byteLength(packet.evidence.text, "utf8"), 88);
+});
+
+test("I1 recovery rejects wrong query, scope, valid candidate record and pinned record/span pointers", () => {
+  const input = recoveryInput();
+  const differentCandidate = recordedInput("I1").observation.candidate_ids.find((id) => id !== i1Target);
+  assert.ok(differentCandidate);
+  assert.throws(() => createI1RecoveryPacket({ ...input, requestedQuery: "BufferGeometry lookAt" }), /query mismatch/u);
+  for (const requestedScope of [["browser:not-loaded"], ["browser:local", "browser:not-loaded"]]) {
+    assert.throws(() => createI1RecoveryPacket({ ...input, requestedScope }), /scope mismatch/u);
+  }
+  assert.throws(() => createI1RecoveryPacket({ ...input, candidateId: differentCandidate }), /candidate record mismatch/u);
+  for (const evidencePointer of [i1AnswerLinks[0], evidencePointers.I2,
+    evidencePointers.I1.replace("-L27", "-L26"), evidencePointers.I1.replace(readbackRef, "main")]) {
+    assert.throws(() => createI1RecoveryPacket({ ...input, evidencePointer }), /pointer record\/source-span mismatch/u);
+  }
+});
+
+test("I1 recovery rejects changed comparison and source bytes even when the passage remains present", () => {
+  const input = recoveryInput();
+  assert.throws(() => createI1RecoveryPacket({ ...input,
+    comparisonBytes: Buffer.concat([comparisonBytes, Buffer.from(" ")]) }), /comparison hash mismatch/u);
+  assert.throws(() => createI1RecoveryPacket({ ...input,
+    sourceBytes: Buffer.concat([input.sourceBytes, Buffer.from("\n")]) }), /source hash mismatch/u);
+});
+
+test("I1 packet validation rejects changed binding, missing citation, altered evidence and extra fields", () => {
+  const input = recoveryInput();
+  const original = createI1RecoveryPacket(input);
+  const mutations = [
+    (packet) => { packet.query = "BufferGeometry lookAt"; },
+    (packet) => { packet.query_id = recordedInput("I2").context.query_id; },
+    (packet) => { packet.scope = ["browser:not-loaded"]; },
+    (packet) => { packet.context_sha256 = recordedInput("I2").row.context_ref; },
+    (packet) => { packet.observation_sha256 = recordedInput("D1").row.observation_ref; },
+    (packet) => { packet.retrieval_status = "selected"; },
+    (packet) => { packet.delivery = "selected_context"; },
+    (packet) => { packet.evidence.candidate_id = recordedInput("I1").observation.candidate_ids[0]; },
+    (packet) => { packet.evidence.path = texturePath; },
+    (packet) => { packet.evidence.end_line = 26; },
+    (packet) => { packet.evidence.source_url = i1AnswerLinks[0]; },
+    (packet) => { delete packet.evidence.source_url; },
+    (packet) => { packet.evidence.text = "The manager is unspecified."; },
+    (packet) => { packet.evidence.extra = "unrequested passage"; },
+    (packet) => { packet.answer = i1Answer; },
+  ];
+  for (const mutate of mutations) {
+    const changed = structuredClone(original);
+    mutate(changed);
+    assert.throws(() => verifyI1RecoveryPacket(changed, input),
+      /packet query\/scope\/record\/source-span\/text mismatch/u);
+  }
+  assert.equal(verifyI1RecoveryPacket(original, input), original);
+});
+
+test("I1 original context fails while its unchanged selected chunks plus one verified follow-up pass", () => {
+  const input = recoveryInput();
+  const original = createI1SelectedDelivery(input);
+  const captured = recordedInput("I1");
+  const packet = createI1RecoveryPacket(input);
+  assert.deepEqual(original.context, captured.context);
+  assert.equal(original.context.chunks.length, 8);
+  assert.deepEqual(original.citations, [{ record_id: captured.context.chunks[0].id, source_url: i1AnswerLinks[0] }]);
+  assert.equal(scriptedSupport(original.context, i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  const delivered = supplementalView(original, packet, input);
+  assert.deepEqual(delivered.chunks.slice(0, 8), original.context.chunks);
+  assert.equal(delivered.chunks.length, 9);
+  assert.equal(scriptedSupport(delivered, i1Answer, i1Expected, i1Answer), "supported");
+  assert.equal(original.retrieval_status, "candidate_only");
+  assert.equal(packet.retrieval_status, "candidate_only");
+});
+
+test("I1 support requires both delivered citations and validates the recovery before composing a view", () => {
+  const input = recoveryInput();
+  const original = createI1SelectedDelivery(input);
+  const packet = createI1RecoveryPacket(input);
+  assert.throws(() => supplementalView({ ...original, context: recordedInput("I2").context }, packet, input),
+    /supplemental context hash mismatch/u);
+  assert.throws(() => supplementalView({ ...original, scope: ["browser:not-loaded"] }, packet, input),
+    /supplemental scope mismatch/u);
+  for (const citation of [[], [{ ...original.citations[0], source_url: i1AnswerLinks[1] }]]) {
+    assert.throws(() => supplementalView({ ...original, citations: citation }, packet, input),
+      /delivered exact citations mismatch/u);
+  }
+  for (const source_url of [undefined, i1AnswerLinks[0]]) {
+    const changed = structuredClone(packet);
+    if (source_url === undefined) delete changed.evidence.source_url;
+    else changed.evidence.source_url = source_url;
+    assert.throws(() => supplementalView(original, changed, input),
+      /packet query\/scope\/record\/source-span\/text mismatch/u);
+  }
+});
+
+test("I1 support rejects either dropped passage, either missing answer citation and an unsupported answer", () => {
+  const input = recoveryInput();
+  const view = supplementalView(createI1SelectedDelivery(input), createI1RecoveryPacket(input), input);
+  for (const path of [texturePath, loaderPath]) {
+    const dropped = { chunks: view.chunks.filter((chunk) => chunk.path !== path) };
+    assert.equal(scriptedSupport(dropped, i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  }
+  for (const keptCitation of i1AnswerLinks) {
+    assert.equal(scriptedSupport(view, { ...i1Answer, citations: [keptCitation] }, i1Expected, i1Answer), "wrong_source_link");
+  }
+  assert.equal(scriptedSupport(view, { ...i1Answer, text: "The default manager is undefined." },
+    i1Expected, i1Answer), "unsupported_answer");
+});
+
+test("I1 recovery preserves original observation, selected context, readback status and D1/I2 controls", () => {
+  const input = recoveryInput();
+  const frozen = JSON.stringify({ comparison, expected, queries });
+  const before = ["D1", "I1", "I2"].map((id) => ({
+    readback: projectReadback(recordedInput(id)), context: recordedInput(id).context,
+    observation: recordedInput(id).observation, evaluation: recordedInput(id).evaluation,
+  }));
+  const original = createI1SelectedDelivery(input);
+  const serializedOriginal = JSON.stringify(original);
+  supplementalView(original, createI1RecoveryPacket(input), input);
+  assert.equal(JSON.stringify(original), serializedOriginal);
+  assert.equal(JSON.stringify({ comparison, expected, queries }), frozen);
+  assert.deepEqual(["D1", "I1", "I2"].map((id) => ({
+    readback: projectReadback(recordedInput(id)), context: recordedInput(id).context,
+    observation: recordedInput(id).observation, evaluation: recordedInput(id).evaluation,
+  })), before);
+  assert.deepEqual(before.map((item) => item.readback.status), ["eligible_only", "candidate_only", "selected"]);
+  assert.equal(before[1].evaluation.evidence_complete, false);
+});
+
+test("I1 delivery replay counts common framing, the recovery payload and separate cold producer inputs", () => {
+  const input = recoveryInput();
+  const original = createI1SelectedDelivery(input);
+  const packet = createI1RecoveryPacket(input);
+  const originalBytes = Buffer.byteLength(JSON.stringify(original) + "\n", "utf8");
+  const packetBytes = Buffer.byteLength(JSON.stringify(packet) + "\n", "utf8");
+  const originalBodyBytes = original.context.chunks.reduce((sum, chunk) => sum + Buffer.byteLength(chunk.text, "utf8"), 0);
+  const extraBodyBytes = Buffer.byteLength(packet.evidence.text, "utf8");
+  assert.equal(originalBytes, 3516);
+  assert.equal(packetBytes, 716);
+  assert.equal(originalBodyBytes, 1004);
+  assert.equal(extraBodyBytes, 88);
+  assert.equal(input.sourceBytes.length, 3661);
+  assert.equal(comparisonBytes.length, 323656);
+  console.log(JSON.stringify({ lab_i1_recovery: {
+    lane: "retained-selected-context-plus-targeted-follow-up-delivery-replay",
+    original: { visible_reads: 1, delivered_utf8_bytes: originalBytes, body_utf8_bytes: originalBodyBytes,
+      framing_utf8_bytes: originalBytes - originalBodyBytes, support: "missing_required_evidence", passed: 0, failed: 1 },
+    supplemental: { visible_reads: 2, extra_fetches: 1, extra_utf8_bytes: packetBytes,
+      extra_body_utf8_bytes: extraBodyBytes, extra_framing_utf8_bytes: packetBytes - extraBodyBytes,
+      total_utf8_bytes: originalBytes + packetBytes, support: "supported", passed: 1, failed: 0,
+      retrieval_status: "candidate_only", recovery: "recovered_by_follow_up" },
+    cold_inputs_from_cli_contract: {
+      original_reads: 1, original_bytes: comparisonBytes.length,
+      extra_recovery_reads: 2, extra_recovery_bytes: comparisonBytes.length + input.sourceBytes.length,
+      combined_reads: 3, combined_bytes: 2 * comparisonBytes.length + input.sourceBytes.length,
+    },
+    measured_tokens: null, answer_model: "not_run", fresh_worker: "not_run",
+  } }));
+});
+
+test("I1 recovery CLI emits the two delivery frames and rejects incomplete or mismatched requests", () => {
+  const input = recoveryInput();
+  const script = fileURLToPath(new URL("../../scripts/retrieval-recovery.mjs", import.meta.url));
+  const invoke = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  const args = ["--query", input.requestedQuery, "--scope", "browser:local",
+    "--record", i1Target, "--pointer", input.evidencePointer];
+  const replace = (flag, value) => args.map((arg, index) => index > 0 && args[index - 1] === flag ? value : arg);
+  const selected = invoke("--selected-context");
+  assert.equal(selected.status, 0, selected.stderr);
+  assert.deepEqual(JSON.parse(selected.stdout), createI1SelectedDelivery(input));
+  assert.equal(Buffer.byteLength(selected.stdout, "utf8"), 3516);
+  const recovered = invoke(...args);
+  assert.equal(recovered.status, 0, recovered.stderr);
+  assert.deepEqual(JSON.parse(recovered.stdout), verifyI1RecoveryPacket(createI1RecoveryPacket(input), input));
+  assert.equal(Buffer.byteLength(recovered.stdout, "utf8"), 716);
+  for (const invalid of [
+    [], ["--query"], args.slice(0, -2), ["--selected-context", ...args],
+    replace("--query", "BufferGeometry lookAt"), replace("--scope", "browser:not-loaded"),
+    replace("--record", recordedInput("I1").observation.candidate_ids[0]),
+    replace("--pointer", i1AnswerLinks[0]), replace("--pointer", input.evidencePointer.replace("-L27", "-L26")),
+    [...args, "--scope", "browser:local"], [...args, "--unknown", "value"],
+  ]) {
+    const result = invoke(...invalid);
+    assert.notEqual(result.status, 0);
+    assert.equal(result.stdout, "");
+  }
+});
+

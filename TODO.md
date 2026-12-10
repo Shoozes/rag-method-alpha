@@ -9,7 +9,7 @@
 - [x] Reproduce the `#lookAt` wrong-heading target; add a focused regression and the minimal method-signature alias repair.
 - [x] Compare k2 and k8 separately at fixed corpus, queries, scope, ranking and context budget. Expanded k8 coverage improves from 0/3 to 1/3; D1/I1 remain failed.
 - [x] Trace I1's Loader.manager candidate at fixed k8/budget: the real selector reproduces all eight IDs; target passes source/fit gates, loses round 1 on score and rounds 2–8 on source-ID tie-breaks. D1/I2 observations and grades are unchanged. See [selector replay receipt](docs/dev/RETRIEVAL_REACH.md#i1-selector-replay-lab-only); this is not a fresh Worker run.
-- [ ] **Next experiment:** test one query-bound fetch of candidate-only Loader.manager alongside the selected TextureLoader constructor. Require both exact citations and complete support; preserve the original reach status and score supplemental delivery separately.
+- [x] Test one query-bound fetch of candidate-only Loader.manager alongside the unchanged selected context: original support fails; one 716-byte recovery packet supplies the missing passage and exact citation. Report `candidate_only, recovered by follow-up`; original selection and D1/I2 remain unchanged. See [recovery receipt](docs/dev/RETRIEVAL_REACH.md#i1-candidate-recovery-lab-only).
 - [ ] Complete the remaining D1/I1 passage requirements before calling the reach gate passed. This batch does not establish browser execution or answer correctness.
 
 The dated results below describe earlier batches and do not qualify the retrieval-reach change.
