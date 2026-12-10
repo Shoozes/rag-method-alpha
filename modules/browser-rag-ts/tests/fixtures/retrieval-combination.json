@@ -1,0 +1,889 @@
+{
+  "schema": "alpha-lab-retrieval-combination-v1",
+  "inspection_ref": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "arms": [
+    "A",
+    "B",
+    "C",
+    "D",
+    "E"
+  ],
+  "arm_settings": {
+    "A": {
+      "lexical": "overlap",
+      "selector": "current",
+      "expansion": "none",
+      "qualified_route": false
+    },
+    "B": {
+      "lexical": "bm25_binary",
+      "selector": "current",
+      "expansion": "none",
+      "qualified_route": false
+    },
+    "C": {
+      "lexical": "bm25_binary",
+      "selector": "without_unseen_veto",
+      "expansion": "none",
+      "qualified_route": false
+    },
+    "D": {
+      "lexical": "bm25_binary",
+      "selector": "without_unseen_veto",
+      "expansion": "precise_one_hop",
+      "qualified_route": false
+    },
+    "E": {
+      "lexical": "bm25_binary",
+      "selector": "without_unseen_veto",
+      "expansion": "precise_one_hop",
+      "qualified_route": true
+    }
+  },
+  "options": {
+    "mode": "keyword_only",
+    "include_scopes": [
+      "browser:local"
+    ],
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "authority_policy": "all"
+  },
+  "scope_overrides": {
+    "S0": [
+      "browser:not-loaded"
+    ]
+  },
+  "rule": {
+    "lab_only": "Temporary emitted-module hooks only. Production defaults, schemas, source records and all previous fixtures remain unchanged.",
+    "fields": [
+      "record.text"
+    ],
+    "tokenizer": "unchanged core scoring.tokens(canonicalQueryText(text)); sorted distinct Unicode alphanumeric tokens; no stopwords, stemming, or metadata injection",
+    "baseline": "unchanged keywordScoreTerms: floor(1000000 * unique term overlap / unique query terms)",
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "term_frequency": "binary presence, tf=1 for a matching unique term",
+      "document_length": "number of distinct tokens returned by the existing tokenizer",
+      "N": "all records admitted by real scope and authority gates, including zero-token records",
+      "df": "number of admitted records containing the term",
+      "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+      "raw_score": "sum over distinct matching query terms: idf * (k1 + 1) / (1 + k1 * (1 - b + b * dl / avgdl))",
+      "normalization": "floor(1000000 * raw_score / (1 + raw_score))",
+      "normalization_scale": 1,
+      "zero_cases": "empty admitted set, empty query, empty document or no overlap returns zero",
+      "stats_lifetime": "fresh ephemeral table for each BM25 search, built only after real admission; no cache or persisted index"
+    },
+    "admission": "Real scope and authority gates run before lexical statistics, exact matching, uniqueness or link resolution. No excluded record influences route decisions or evidence.",
+    "selector_delta": "C/D/E remove only the hard prefer-unseen-source veto. All source-count limits, estimated-fit checks, aspect coverage, base/total scores, ordering and ties remain unchanged.",
+    "fixed_limits": {
+      "durable_candidate_limit": 48,
+      "max_per_source": 2,
+      "max_reference_expansion": 4,
+      "max_records": 50000
+    },
+    "precise_one_hop": {
+      "depth": 1,
+      "max_signal_positive_anchors": 48,
+      "max_link_attempts": 48,
+      "max_targets": 4,
+      "resolver": "Reuse explicitLinks and resolvePreciseLink from scripts/retrieval-one-hop.mjs; exact eligible heading, ambiguity rejection, no fallback or recursion.",
+      "ordinary_anchor_order": "Existing deterministicOrder, first48 positive-signal admitted anchors.",
+      "scoring": "Existing cross-reference signal and weight; no blanket backlink boost."
+    },
+    "qualified_route": {
+      "grammar": "Reuse qualifiedSymbols and eligibleSymbolLookup from scripts/retrieval-qualified-lookup.mjs: whole case-sensitive Owner.member, no substring/constructor match; scope and authority before uniqueness.",
+      "unique": "Unique admitted exact seed is the sole anchor for one-hop inspection, even outside broad lexical anchor order. Admit the seed followed by up to4 unique eligible precisely resolved targets. No broad remainder, score boost, reserve slot or post-selection insertion. Existing selector makes final selection.",
+      "no_match": "Empty E candidate/context output with explicit no_match route status.",
+      "ambiguous": "Empty E candidate/context output with explicit ambiguous route status.",
+      "unqualified": "E delegates exactly to D.",
+      "bounds": "At most48 explicit link attempts,4 distinct target records, depth1; target matching uses the same admitted set; original seed and target scores are unchanged."
+    },
+    "measurements": "Capture every request, candidate/selected order, selected text and exact pinned source citations before grading. Body bytes, packet/citation framing, setup and query time are separate. Single counterbalanced observations are not a speed claim.",
+    "grading": "All exact required passages and their pinned citations must occur in actual selected context. Candidate/edge/rank improvements are diagnostics only. No answer model.",
+    "stop": "No query, parameter, evidence or route tuning after results. Report every frozen case and preserve misses."
+  },
+  "cases": [
+    {
+      "id": "K1",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H1",
+      "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H2",
+      "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "N1",
+      "query": "Does TextureLoader report download progress through onProgress?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H4",
+      "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H6",
+      "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "H8",
+      "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+      "group": "diagnostic"
+    },
+    {
+      "id": "D1",
+      "query": "TextureLoader onProgress",
+      "group": "diagnostic"
+    },
+    {
+      "id": "I1",
+      "query": "TextureLoader manager",
+      "group": "diagnostic"
+    },
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "group": "diagnostic"
+    },
+    {
+      "id": "F1",
+      "query": "What does Material.depthWrite default to, and why might I turn it off for a 2D overlay?",
+      "group": "fresh"
+    },
+    {
+      "id": "F2",
+      "query": "I need to reparent an Object3D while keeping its world transform. Is that supported when the scene graph has non-uniformly scaled nodes?",
+      "group": "fresh"
+    },
+    {
+      "id": "F3",
+      "query": "Can Quaternion.setFromRotationMatrix take a 4x4 matrix whose rotation part still contains scale?",
+      "group": "fresh"
+    },
+    {
+      "id": "F4",
+      "query": "For a MeshStandardMaterial ambient-occlusion map, which texture channel and UV set are required, and is it color data?",
+      "group": "fresh"
+    },
+    {
+      "id": "F5",
+      "query": "When a RenderTarget is no longer used, what releases its GPU resources?",
+      "group": "fresh"
+    },
+    {
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "group": "fresh"
+    },
+    {
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "group": "control"
+    },
+    {
+      "id": "U0",
+      "query": "What is the default MissingThing.unlisted value?",
+      "group": "control"
+    },
+    {
+      "id": "A0",
+      "query": "What are LoadingManager.onProgress and Object3D.visible defaults?",
+      "group": "control"
+    }
+  ],
+  "arm_order_by_case": {
+    "K1": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "H1": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "A"
+    ],
+    "H2": [
+      "C",
+      "D",
+      "E",
+      "A",
+      "B"
+    ],
+    "N1": [
+      "D",
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "H3": [
+      "E",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "H4": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "H5": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "A"
+    ],
+    "H6": [
+      "C",
+      "D",
+      "E",
+      "A",
+      "B"
+    ],
+    "H7": [
+      "D",
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "H8": [
+      "E",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "D1": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "I1": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "A"
+    ],
+    "I2": [
+      "C",
+      "D",
+      "E",
+      "A",
+      "B"
+    ],
+    "F1": [
+      "D",
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "F2": [
+      "E",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "F3": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "F4": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "A"
+    ],
+    "F5": [
+      "C",
+      "D",
+      "E",
+      "A",
+      "B"
+    ],
+    "F6": [
+      "D",
+      "E",
+      "A",
+      "B",
+      "C"
+    ],
+    "S0": [
+      "E",
+      "A",
+      "B",
+      "C",
+      "D"
+    ],
+    "U0": [
+      "A",
+      "B",
+      "C",
+      "D",
+      "E"
+    ],
+    "A0": [
+      "B",
+      "C",
+      "D",
+      "E",
+      "A"
+    ]
+  },
+  "diagnostic_case_ids": [
+    "K1",
+    "H1",
+    "H2",
+    "N1",
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8",
+    "D1",
+    "I1",
+    "I2"
+  ],
+  "fresh_case_ids": [
+    "F1",
+    "F2",
+    "F3",
+    "F4",
+    "F5",
+    "F6"
+  ],
+  "control_case_ids": [
+    "S0",
+    "U0",
+    "A0"
+  ],
+  "controls": {
+    "S0": {
+      "arms": [
+        "A",
+        "B",
+        "C",
+        "D",
+        "E"
+      ],
+      "requirement": "No eligible records, candidates, selected chunks or citations in the checked unavailable scope. BM25 stats N=0."
+    },
+    "U0": {
+      "arms": [
+        "E"
+      ],
+      "requirement": "Qualified route status no_match; candidate IDs, selected chunks and citations empty. Other arms are observed, not required to be empty."
+    },
+    "A0": {
+      "arms": [
+        "E"
+      ],
+      "requirement": "Qualified route status ambiguous with multiple_query_symbols; candidate IDs, selected chunks and citations empty. Other arms are observed, not required to be empty."
+    }
+  },
+  "qualification_gate": {
+    "candidate_arm": "E",
+    "fresh_baseline_arm": "A",
+    "fresh_case_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6"
+    ],
+    "minimum_complete_fresh_gains": 1,
+    "maximum_fresh_evidence_regressions": 0,
+    "diagnostic_baseline_arms": [
+      "A",
+      "B"
+    ],
+    "retain_every_complete_diagnostic_baseline_case": true,
+    "I2_full_original_requirement_must_pass": true,
+    "required_control_ids": [
+      "S0",
+      "U0",
+      "A0"
+    ],
+    "fresh_denominator": 6,
+    "diagnostic_denominator": 13,
+    "known_case_gains_are_not_fresh_gains": true,
+    "efficiency_after_correctness": "Compare bytes/cost only on cases complete in both compared arms. A smaller incomplete context is not an efficiency win."
+  },
+  "small_corpus": {
+    "label": "source-enriched64-document diagnostic fixture, not a representative small vault",
+    "selection_rule": "Include every required-evidence source document, plus existing local documents immediately referenced by explicit links in required passage spans only. No recursive closure. Fail if this seed exceeds64. Fill to64 by ascending SHA256(UTF8 path), with path as tie-break; save selected paths sorted lexically.",
+    "parent_pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "required_source_count": 16,
+    "immediate_link_target_count": 5,
+    "seed_document_count": 16,
+    "document_count": 64,
+    "paths": [
+      "api/AudioContext.md",
+      "api/BasicLightMapNode.md",
+      "api/BatchedMesh.md",
+      "api/BufferAttribute.md",
+      "api/BufferGeometry.md",
+      "api/BundleGroup.md",
+      "api/CCDIKHelper.md",
+      "api/CanvasTexture.md",
+      "api/Capsule.md",
+      "api/ColorWheel.md",
+      "api/ConeGeometry.md",
+      "api/Data3DTexture.md",
+      "api/DataUtils.md",
+      "api/DirectionalLightNode.md",
+      "api/DirectionalLightShadow.md",
+      "api/ExpressionNode.md",
+      "api/GTAONode.md",
+      "api/HDRCubeTextureLoader.md",
+      "api/HemisphereLightHelper.md",
+      "api/IndirectStorageBufferAttribute.md",
+      "api/InputNode.md",
+      "api/InstancedMesh.md",
+      "api/LightProbeNode.md",
+      "api/Loader.md",
+      "api/LoadingManager.md",
+      "api/Material.md",
+      "api/MeshLambertMaterial.md",
+      "api/MeshStandardMaterial.md",
+      "api/NodeBuilder.md",
+      "api/NodeFrame.md",
+      "api/NodeParser.md",
+      "api/Object3D.md",
+      "api/ObjectLoader.md",
+      "api/OperatorNode.md",
+      "api/OrthographicCamera.md",
+      "api/OutputStructNode.md",
+      "api/PerspectiveCamera.md",
+      "api/PolyhedronGeometry.md",
+      "api/PropertyBinding.md",
+      "api/QuadraticBezierCurve.md",
+      "api/Quaternion.md",
+      "api/Raycaster.md",
+      "api/RenderTarget.md",
+      "api/ShaderMaterial.md",
+      "api/ShadowNodeMaterial.md",
+      "api/Sphere.md",
+      "api/SpotLightDataNode.md",
+      "api/TGALoader.md",
+      "api/Texture.md",
+      "api/TextureLoader.md",
+      "api/TextureSizeNode.md",
+      "api/TorusKnotGeometry.md",
+      "api/TubeGeometry.md",
+      "api/UltraHDRLoader.md",
+      "api/UniformGroupNode.md",
+      "api/VolumeSlice.md",
+      "api/global.md",
+      "api/module-FilmShader.md",
+      "tsl/accessors/camera.md",
+      "tsl/accessors/coordinate-spaces.md",
+      "tsl/inputs/storage-array.md",
+      "tsl/native/transpiler.md",
+      "tsl/syntax/control-flow/if-else.md",
+      "tsl/syntax/shader-stages/compute-stage.md"
+    ],
+    "paths_sha256": "1e59cd88e479b4bfa28279b47fd7fcad6808d2d9305963e3debf0925c6df08c5",
+    "path_hash_encoding": "SHA256 of JSON.stringify-equivalent compact UTF8 JSON of lexically sorted paths, no trailing newline.",
+    "documents": [
+      {
+        "path": "api/AudioContext.md",
+        "content_sha256": "c7547f274cbf7c319dfd04453134679e56f32cc5564568179b1cdebfc14ac627"
+      },
+      {
+        "path": "api/BasicLightMapNode.md",
+        "content_sha256": "c868b0a81d6843329de84ea3e9c94c5d7a50a18c2d688f8f52274b7945b88966"
+      },
+      {
+        "path": "api/BatchedMesh.md",
+        "content_sha256": "aaf556826b3f772d309455dd8553ebe8ae27b96b6d84b04f6704833dbaba2da8"
+      },
+      {
+        "path": "api/BufferAttribute.md",
+        "content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16"
+      },
+      {
+        "path": "api/BufferGeometry.md",
+        "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+      },
+      {
+        "path": "api/BundleGroup.md",
+        "content_sha256": "4d529498574f40eb2e57707bab2e5488244626901b8ea65850c8a4c35104e9ce"
+      },
+      {
+        "path": "api/CCDIKHelper.md",
+        "content_sha256": "7054345581ad5d3c3661456f2d029fa1ecb7d29446235787da8f7025b4ef8dea"
+      },
+      {
+        "path": "api/CanvasTexture.md",
+        "content_sha256": "734ecafc80d6e4b925151f49ee5c18ff031de1256c1698f1959c9895b310c8e3"
+      },
+      {
+        "path": "api/Capsule.md",
+        "content_sha256": "d671591e1933001d28e2d9fe5e2d1454cfb7ff83ab585b92414300791c1accac"
+      },
+      {
+        "path": "api/ColorWheel.md",
+        "content_sha256": "2a00907b6efde3d9dc1db6e0d9be0b2aada5042bb21e8e4e741089d641d62b7d"
+      },
+      {
+        "path": "api/ConeGeometry.md",
+        "content_sha256": "97d49b5c2c0076c7e951a5a15cf3008e1fb325da271146286a62e7c1bf641783"
+      },
+      {
+        "path": "api/Data3DTexture.md",
+        "content_sha256": "40d164c3ff65a74d481c16c877893f59b308933cad6a92bc2c68c090e68e5107"
+      },
+      {
+        "path": "api/DataUtils.md",
+        "content_sha256": "26e143b6072896a4dadfb57419d7c1bedec1d7b025b895c94295887fd90ebae2"
+      },
+      {
+        "path": "api/DirectionalLightNode.md",
+        "content_sha256": "f9e235a0c7e1ef1162b1fc1a1224b08924640e71124ae3057f694ec8a0095bc0"
+      },
+      {
+        "path": "api/DirectionalLightShadow.md",
+        "content_sha256": "1e40bddaee619d0a2b304bb01ecee489cb88b4925c81a4dc03f7f1c5053e9ad6"
+      },
+      {
+        "path": "api/ExpressionNode.md",
+        "content_sha256": "cf0fb4a03baeef2c9c95e8a205644694cc0ae067fdf2c8f289a31f9405b84ebd"
+      },
+      {
+        "path": "api/GTAONode.md",
+        "content_sha256": "75fbbf61fe2efa6eb104b2e9fd84f1da8f57f88ec55608882044a73ab541bbd4"
+      },
+      {
+        "path": "api/HDRCubeTextureLoader.md",
+        "content_sha256": "dc147196f9f2ff7616e4eb31c4ababb7d1498c152206f7cf05619c6f9bc1fbaf"
+      },
+      {
+        "path": "api/HemisphereLightHelper.md",
+        "content_sha256": "c0891af68a01dfddcad841c13e4d73e5777abb0468e249e4bb883d743e9d81db"
+      },
+      {
+        "path": "api/IndirectStorageBufferAttribute.md",
+        "content_sha256": "739cdefcc16907439816bb866988a494cc9777cfe5f59861053793a16bd85b9c"
+      },
+      {
+        "path": "api/InputNode.md",
+        "content_sha256": "9c8f0683cb11d7137c67295e74b7eb4137efd5076d7ec571f8d8d23aa18bfb16"
+      },
+      {
+        "path": "api/InstancedMesh.md",
+        "content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e"
+      },
+      {
+        "path": "api/LightProbeNode.md",
+        "content_sha256": "678e4ae11d1d82805a91efe925a128e2e33cad64e34f6234b882cd24096274b6"
+      },
+      {
+        "path": "api/Loader.md",
+        "content_sha256": "b257289eb4db3446ca51d194e54e51e6c1070576a4cc7b6953e336f706dd0590"
+      },
+      {
+        "path": "api/LoadingManager.md",
+        "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6"
+      },
+      {
+        "path": "api/Material.md",
+        "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec"
+      },
+      {
+        "path": "api/MeshLambertMaterial.md",
+        "content_sha256": "e973dd03cacac973fb29747039705552c390942846dccdb57926e96e9071be37"
+      },
+      {
+        "path": "api/MeshStandardMaterial.md",
+        "content_sha256": "de85a25dd01789c5b6ae0028ba3b0e37a40c1ca203f9f8fc8c80ec17edea2401"
+      },
+      {
+        "path": "api/NodeBuilder.md",
+        "content_sha256": "e517f7931f79951d3a6c0477da458996c611d8cd147b963c13677a59659ad391"
+      },
+      {
+        "path": "api/NodeFrame.md",
+        "content_sha256": "e401a08beff20ff68260b08c7f65328a9afe8914f8f0d4141a46d3c3cc220fb3"
+      },
+      {
+        "path": "api/NodeParser.md",
+        "content_sha256": "c2a50f3f084045643af0b4c5dfb8c16792e44b08b7abaced8fb61ff59b6d889b"
+      },
+      {
+        "path": "api/Object3D.md",
+        "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+      },
+      {
+        "path": "api/ObjectLoader.md",
+        "content_sha256": "2ec7d5798428fa80828c516805aab08a7772efb2113a38f0dc7a2f2a8365bb2b"
+      },
+      {
+        "path": "api/OperatorNode.md",
+        "content_sha256": "fe51683f987973c7e9d667b0ccb91b5c497ea6a0755b7ae52a62e29b917731c8"
+      },
+      {
+        "path": "api/OrthographicCamera.md",
+        "content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d"
+      },
+      {
+        "path": "api/OutputStructNode.md",
+        "content_sha256": "54a5198afa28b938bc5efe6df40496f545b5edfcc8a268d5fdeb627f0bf2473b"
+      },
+      {
+        "path": "api/PerspectiveCamera.md",
+        "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d"
+      },
+      {
+        "path": "api/PolyhedronGeometry.md",
+        "content_sha256": "fa3e901ee8f8601a34627c903e4ee7328e60f69e766ab9cb733724b867470d7d"
+      },
+      {
+        "path": "api/PropertyBinding.md",
+        "content_sha256": "04b8b29ec547c93fe4d0cff346ec7d6f91e8c59f105690ab78b147739f173bf3"
+      },
+      {
+        "path": "api/QuadraticBezierCurve.md",
+        "content_sha256": "df5bc79e3aa694dc9a0d3b270624c1c8845fd4733e5ade02e8131bfa90006bb0"
+      },
+      {
+        "path": "api/Quaternion.md",
+        "content_sha256": "5623f1b41fca545ef6b95727299dca9ae82811a5e47dfc882cccda8c18ab2f1c"
+      },
+      {
+        "path": "api/Raycaster.md",
+        "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5"
+      },
+      {
+        "path": "api/RenderTarget.md",
+        "content_sha256": "b4c2313e7ae19e179ec27acb138fc4e0881bca259ce0e83fd66a082920ad1f52"
+      },
+      {
+        "path": "api/ShaderMaterial.md",
+        "content_sha256": "d67782dae7a59bacc09c8d8c64892cee2039ea9d04073a63c5cb455c266250de"
+      },
+      {
+        "path": "api/ShadowNodeMaterial.md",
+        "content_sha256": "ae0816f0eb29261351a77419db2f1dd8d3136571bd6723559fb71847caa61901"
+      },
+      {
+        "path": "api/Sphere.md",
+        "content_sha256": "bd47262b6925b1fc583e9f41299f030a4bdc92a5168cd01200b7f779208a3f29"
+      },
+      {
+        "path": "api/SpotLightDataNode.md",
+        "content_sha256": "edcd9d6ccea4b8c09eae80a7742c0f656fca1a08f77542bb284c0b1bda895693"
+      },
+      {
+        "path": "api/TGALoader.md",
+        "content_sha256": "028d862ba94a9437b106e214ca7cbcbc5f3efd37d6c350e4a38e42a285fbbf33"
+      },
+      {
+        "path": "api/Texture.md",
+        "content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b"
+      },
+      {
+        "path": "api/TextureLoader.md",
+        "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c"
+      },
+      {
+        "path": "api/TextureSizeNode.md",
+        "content_sha256": "8edbe9ac10974827c7caa36d5231734f9a80b218aaafce5158387dc0d1e7dec8"
+      },
+      {
+        "path": "api/TorusKnotGeometry.md",
+        "content_sha256": "ab1bc8093153de9ab4cf3c535ebdfc0488e81fdce41d6274e5a488102e916767"
+      },
+      {
+        "path": "api/TubeGeometry.md",
+        "content_sha256": "7a4a3610932ffb571ccaa983985b14afd3bbcb0a0c8cbeeb1b41b0af0702469a"
+      },
+      {
+        "path": "api/UltraHDRLoader.md",
+        "content_sha256": "818710d24a1b4eb910756005cf215c3bcfaffa6e847d564c6ca81cd473978781"
+      },
+      {
+        "path": "api/UniformGroupNode.md",
+        "content_sha256": "9fbcb4bc7313767d94211583ff9f2176087f8103de11e6ebb4d3eb30116d67bf"
+      },
+      {
+        "path": "api/VolumeSlice.md",
+        "content_sha256": "42e04490d5ee7da4007eeede4397b71f3b88e53e464ad69bd051ed461a0345b1"
+      },
+      {
+        "path": "api/global.md",
+        "content_sha256": "8162119bdae70bdd95c3d5a53755536c9e92a16ecbe8e30ba79f183e251a3b3c"
+      },
+      {
+        "path": "api/module-FilmShader.md",
+        "content_sha256": "b76eebca3d55ac0031984bf0435f2e2522ca25b83a04f8eb618d27942e7834c6"
+      },
+      {
+        "path": "tsl/accessors/camera.md",
+        "content_sha256": "64175d437ee87fb963f045c93baa304d2c875d2d1e206c732dd45f3654502137"
+      },
+      {
+        "path": "tsl/accessors/coordinate-spaces.md",
+        "content_sha256": "dfed8880dae66ead7b6cea2ee86c31f614017ae50512687f34894159e892ecf6"
+      },
+      {
+        "path": "tsl/inputs/storage-array.md",
+        "content_sha256": "64e323f31c40246eafed97f8499f5b8a0c5adb26a83df96003595d7a6c6c9902"
+      },
+      {
+        "path": "tsl/native/transpiler.md",
+        "content_sha256": "a8a874ef892d5e962f673fb5798ca0f28f24df03d97b8746e6b02c816a0f7667"
+      },
+      {
+        "path": "tsl/syntax/control-flow/if-else.md",
+        "content_sha256": "f5c1757a95dce247c6bf1dfa51b46bd2501539cc2db44bba8e5372cd9542130f"
+      },
+      {
+        "path": "tsl/syntax/shader-stages/compute-stage.md",
+        "content_sha256": "1503ad959f7b0cb10d33a395e8a604e6b20dc80df885b6a9aa57b74f628f3a2f"
+      }
+    ],
+    "identity_sha256": "e08ba9727594385aaae7c6249dfa1020fde071f36b17eb95846a077f0bcefb83",
+    "identity_encoding": "SHA256 of compact UTF8 JSON of {schema:alpha-derived-document-subset-v1,parent_pack_sha256,documents:[{path,content_sha256}]} in the shown field order, no trailing newline.",
+    "source_utf8_bytes": 357553,
+    "case_ids": [
+      "F1",
+      "F2",
+      "F3",
+      "F4",
+      "F5",
+      "F6",
+      "H7",
+      "I2",
+      "S0"
+    ],
+    "arms": [
+      "A",
+      "E"
+    ],
+    "arm_order_by_case": {
+      "F1": [
+        "A",
+        "E"
+      ],
+      "F2": [
+        "E",
+        "A"
+      ],
+      "F3": [
+        "A",
+        "E"
+      ],
+      "F4": [
+        "E",
+        "A"
+      ],
+      "F5": [
+        "A",
+        "E"
+      ],
+      "F6": [
+        "E",
+        "A"
+      ],
+      "H7": [
+        "A",
+        "E"
+      ],
+      "I2": [
+        "E",
+        "A"
+      ],
+      "S0": [
+        "A",
+        "E"
+      ]
+    },
+    "native_search_count": 18,
+    "limit": "Same frozen questions repeated in an evidence-enriched subset; not new held-out evidence and not a general large-vault scaling claim."
+  },
+  "full_native_search_count": 110,
+  "fresh_source_proposal_sha256": "5bf8d69ed725b46e8061b8c9b8ff5c5fbe3f09162d5a7c9d3dccec12541dee3c",
+  "retained_input_hashes": [
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25.json",
+      "sha256": "612f040adb8255fe6eeea2be0058177428f0a56786c587982072238352be50e2"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-expected.json",
+      "sha256": "eef81708cdf9cf2c797a34f233fde6054b852805dfd13daf37abb4826a68aa2b"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-heldout.json",
+      "sha256": "bf892483c12e5aa90860d2cd091c9b688592242438c8da29699a7fddfa1a0d55"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-heldout-expected.json",
+      "sha256": "e024de2c9905394b2fce561444dd9f823bcfa30b5e733faf905994ac4ed8181a"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-reach-queries.json",
+      "sha256": "9e4a8503d505fba1f31ba5346eed601e10f2eef884a755efdcd0ce15ebc8d262"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-reach-expected.json",
+      "sha256": "02f53c9074e4fad336aab5efdf2ec3c50dfc3e6319d36c187bf186c3e8be8088"
+    }
+  ],
+  "limits": [
+    "No answer model, semantic embeddings, model downloads, persisted index, production default, consumer pin or other-repository change.",
+    "The full source corpus is fixed; the64-document subset is explicitly diagnostic and source-enriched.",
+    "Frozen engine capacity remains50000records. No claim about larger databases."
+  ]
+}

@@ -1824,3 +1824,277 @@ scores and tie-breaks. This pass does not execute that trace or infer its cause.
 Actual browser transport, answer quality, repeated timing, frequency-aware BM25,
 full repository checks and rollout remain untested. No production default,
 frozen contract, consumer pin, other repository, release or merge changed.
+
+## Method combinations and size costs (lab only)
+
+This continuation starts from draft PR #1 at
+`490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589`. The historical H7 next-step above
+is completed here. Production sources, defaults, dependencies, saved records,
+consumer pins and frozen contracts are unchanged. The trial modifies only
+disposable compiled modules through explicit lab hooks. It uses Node 24.22.3,
+TypeScript 5.9.3 and the real Worker/core implementations, without browser
+transport or an answer model. GitHub connector inspection is not runtime proof.
+
+**Decision: no combined route qualifies for rollout.** BM25 plus the narrow
+selector experiment is the strongest broad-query arm in this set; exact routing
+can sharply reduce delivered context. Unconditional pre-selection expansion
+regresses two useful passages. Caching preserves results and reduces repeated
+work, but does not remove the linear record scan. These findings support a
+conditional route, not enabling every method together.
+
+### Frozen inputs and quality matrix
+
+The [query fixture](../../modules/browser-rag-ts/tests/fixtures/retrieval-combination.json)
+and [evaluator-only key](../../modules/browser-rag-ts/tests/fixtures/retrieval-combination-expected.json)
+were sealed before the first query. SHA-256 values are respectively
+`eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff`
+and `a26af4c288caad465cd8e1c08161bd32ccd504df000f518aedeb486d21e1263f`.
+The key is never passed into search. The same 921-document, 10,967-record pack
+is pinned to corpus `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`, pack SHA-256
+`226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c`.
+Its 3,190,389 serialized bytes contain 2,662,352 source UTF-8 bytes.
+
+Every arm keeps keyword_only, browser:local admission, vectors off, k8, the
+1,800 estimated-token budget, 48-candidate cap and two-chunk per-source limit.
+BM25 remains binary-presence BM25 on the existing unique-token fields,
+`k1=1.2`, `b=0.75`, normalized by `raw/(1+raw)` into existing micro scores.
+No query, parameter, arm or source span changed after results were observed.
+
+| Arm | Change from previous arm | Six fresh cases complete | Thirteen diagnostic cases complete |
+| --- | --- | ---: | ---: |
+| A | Existing overlap, default selector, no expansion | 2/6 | 4/13 |
+| B | Frozen binary BM25 | 5/6 | 6/13 |
+| C | Remove only the hard unseen-source veto; keep scores, source cap and fit gates | 5/6 | 7/13 |
+| D | Add existing precise, bounded one-hop link expansion | 4/6 | 7/13 |
+| E | Scope-first exact qualified seed plus eligible link targets; unqualified queries use D | 4/6 | 8/13 |
+
+Passing requires every frozen passage in actual selected context, with exact
+source citations. Candidate rank improvement is not a pass. The original
+TextureLoader D1/I1 and full two-passage I2 remain diagnostic controls; the old
+I1 observation is not rewritten when a new BM25 arm succeeds.
+
+| Fresh case | Required frozen source | A / B / C / D / E |
+| --- | --- | --- |
+| F1: depthWrite default and overlay use | [Material 139–145](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Material.md#L139-L145) | fail / pass / pass / pass / pass |
+| F2: reparent while preserving world transform, with non-uniform-scale limit | [Object3D 238–240](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L238-L240) | pass / pass / pass / pass / pass |
+| F3: setFromRotationMatrix requires an unscaled rotation matrix | [Quaternion 300–306](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Quaternion.md#L300-L306) | pass / pass / pass / pass / pass |
+| F4: ambient-occlusion map channel, UV requirement and color caveat | [MeshStandardMaterial 44–50](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/MeshStandardMaterial.md#L44-L50) | fail / pass / pass / pass / pass |
+| F5: RenderTarget GPU disposal | [RenderTarget 181–183](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/RenderTarget.md#L181-L183) | fail / pass / pass / fail / fail |
+| F6: CCDIKHelper disposal and the linked base-method limitation | [CCDIKHelper 67–71](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/CCDIKHelper.md#L67-L71), [Object3D 292–296](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L292-L296) | fail / fail / fail / fail / fail |
+
+The declared E gate requires a fresh gain, no fresh regression, preservation of
+every diagnostic pass from A or B, complete I2 and passing controls. E gains F1
+and F4 over A and completes I2, but loses H5, so **the gate fails**. All five
+wrong-scope runs stay empty. E also correctly returns no_match for the missing
+qualified symbol and ambiguous/multiple_query_symbols for two explicit symbols.
+Those two route-specific controls do not grade A–D's broad navigation output.
+
+One invocation captured 110 full-corpus and 18 small-corpus search/get-context
+pairs before grading: **128 searches and 128 get-context calls, no retries**.
+The 64-document small subset has 1,576 records and 357,553 source bytes. It is
+deliberately seeded with the required evidence sources, then filled by a frozen
+path-hash rule. It is a competition diagnostic, not a representative small vault.
+On its six fresh cases both A and E pass 5/6; F6 still fails. E completes I2,
+while A does not. These results do not define a safe document-count threshold.
+
+### Why the combinations fail
+
+The [baseline selector receipt](retrieval-combination-selection.json) reproduces
+the original four H3/H7 selections exactly before explaining them. H7's required
+passage is third in the BM25 pool, but rounds 4–8 reject it under the hard
+unseen-source veto despite fit and an available second source slot. C removes
+that veto only and recovers H7. H3 then exposes a different boundary: its
+constructor and far-plane chunks consume both permitted PerspectiveCamera
+slots, so the near-plane passage fails max_per_source in rounds 5–8.
+
+The [loss receipt](retrieval-combination-losses.json) reproduces five additional
+real-selector results from captured candidates, with exact IDs, order, text,
+scores, per-round gates and tie-breaks. These are selector replays, not new
+Worker queries.
+
+| Case | First proven decision leading to loss |
+| --- | --- |
+| H5 Raycaster | In C the required passage wins round 1 at rank 314995. D gives the existing 50000 reference contribution to Object3D.raycast and Mesh.raycast. They win first, consuming query coverage. The required passage fits in every round but loses on rank in all eight; no source or budget veto occurs. |
+| F5 RenderTarget | C selects the required dispose passage eighth. D boosts Pass.dispose and InstancedMesh.dispose into the first two slots. The target still fits; in round 8 it is admissible rank 3 and loses a source-ID tie to Texture.dispose. Slot exhaustion, not budget, excludes it. |
+| F6 linked disposal caveat | E finds the unique CCDIKHelper seed. The explicit Object3D.md#dispose link matches both the Methods `.dispose()` section at 292–296 and the Events `.dispose` section at 846–848. The resolver returns ambiguous_heading before its method-alias fallback. The missing caveat never reaches E's pool. |
+
+The F6 requirement is the wording of the overridden base method. It does not
+establish how the subclass implementation manages every resource. No resolver,
+cap, ranking weight or query was tuned to erase these failures.
+
+### Context bytes and cold work
+
+For the six cases complete in both A and B, selected bodies fall from
+**37,769 to 16,525 UTF-8 bytes** and framed delivery from **63,565 to 54,097**.
+For eleven cases complete in both B and C, delivery is effectively unchanged:
+95,788 to 95,795 bytes; H7 recovery is a separate completeness gain.
+For eleven cases complete in both D and E, bodies fall from 26,558 to 19,878
+and delivery from 94,549 to 77,141 bytes. F1 alone falls from 11,170 to 1,112
+framed bytes; F3 from 8,493 to 1,143. F6's short but incomplete output is never
+counted as a successful saving. Full per-case displacement and byte fields are
+retained in the report, including regressions.
+
+Delivery counts selected text plus the lab packet and exact citation frame.
+They are not tokenizer measurements, model context estimates or production
+serializer guarantees. The quality runner separately reads 27,732 input-fixture,
+21,113 evaluator and 3,190,389 pack bytes; these named cold inputs exclude compiler,
+runtime and source-module I/O. Full/small Worker imports measured 5,285.15 and
+995.74 ms. Each quality BM25 query rebuilds statistics; it uses no cache.
+
+### Cache and size trial
+
+The [separate frozen scale plan](../../modules/browser-rag-ts/tests/fixtures/retrieval-combination-scale.json)
+uses E regardless of its quality outcome. It runs H7, I2, F6 and wrong-scope S0
+at four sizes: one uncached execution, one cold cached execution and three warm
+repeats per group. **80 real core-under-Node searches; zero Worker requests**.
+No warmup is discarded. F6 remains a failure, and this lane does not grade new
+evidence quality.
+
+The cache binds immutable generation and tokenizer identity. Term payloads are
+record-bound; document frequencies are keyed to the actual admitted ID set,
+with two-view LRU retention. Scope and authority filtering happen before those
+statistics. Unknown, changed, stale or closed inputs reject. The cache neither
+changes admission nor introduces persistent indexing.
+
+The following is the same H7 query at each size. Warm values are medians of
+three ordered repetitions; uncached/cold values are single samples. Milliseconds
+are instrumented measurements on this host, not production latency targets.
+
+| Stored / eligible records | Uncached core ms | Cold cached core ms | Warm core ms | Uncached / cold / warm iteration ms | Serialized cache bytes |
+| --- | ---: | ---: | ---: | --- | ---: |
+| 1,576 / 1,576, 64 real docs | 249.13 | 146.29 | 41.56 | 258.20 / 172.79 / 65.49 | 956,565 |
+| 10,967 / 10,967, 921 real docs | 1,493.68 | 1,012.12 | 340.48 | 1,520.84 / 1,270.58 / 487.10 | 6,600,019 |
+| 50,000 / 10,967, denied replicas | 1,475.07 | 986.35 | 342.35 | 1,502.16 / 1,159.39 / 473.18 | 6,600,019 |
+| 50,000 / 50,000, admitted replicas | 7,287.38 | 4,846.59 | 2,046.28 | 7,404.21 / 5,808.23 / 2,856.35 | 29,309,877 |
+
+Iteration time starts before cache construction/session/journal setup and ends
+after receipt construction and cache serialization. It excludes final archive
+writing, grading and group invalidation controls. Cached cold execution also
+avoids repeated within-query record tokenization; it is not a warm cache.
+Warm checks mean zero new **record** normalizations/tokenizations in the helper;
+the query itself is still processed. Each query group gets a new cache, so this
+does not measure a mixed-query or multi-tenant workload.
+
+The cache byte measure includes full normalized text, distinct terms and admitted
+statistics views; it excludes original source-record objects and JavaScript heap
+overhead. The retained report's shorter phrase "excludes source bodies" must not
+be read as excluding normalized text. Process memory snapshots are not isolated
+cache consumption or peak memory. Core construction and generation identity
+setup are separate: 52.48 ms small, 240.74 ms full, 2,105.57 ms denied stress and
+1,964.94 ms admitted stress. Core import adds 706.34 ms small and 4,017.66 ms full;
+the initial full-record engine used to obtain frozen templates adds another
+297.47 ms before those per-size setups. Compilation measured 1,862.79 ms. The
+scale lane separately reads its 6,363-byte plan, the same 27,732-byte combination
+fixture and 3,190,389-byte pack, and the shared runtime reads the 21,113-byte
+evaluator without using it to grade scale quality. These are named input bytes,
+not a complete filesystem-I/O measurement.
+
+All **64/64 cached/uncached comparisons**, **80/80 source bindings**, **20/20
+wrong-scope controls**, **20/20 denied-addition comparisons**, **48/48 warm record
+tokenization controls**, and **16/16 stale/closed generation controls pass**.
+Parity covers candidates, selected order, scores, text, exact locators, lexical
+statistics and stable framed bytes; it excludes timings, cache bookkeeping,
+transport query IDs and the corresponding context-JSON size field.
+
+All 40 real-corpus core phases also match their retained Worker E observations,
+selected chunks, route decisions and exact citations. The extra explicit
+citation-kind tag and request IDs are the only framing differences. These
+fixtures use authority_policy=all: scope exclusion is proven here, not an
+exhaustive permission-policy matrix.
+
+The 50,000-record arms add 39,033 deterministic replicas within the existing
+core limit, with unique IDs/paths and explicit synthetic provenance. Denied
+replicas do not change original evidence, statistics or selection. Admitted
+replicas can change all three: six H7 and five I2 slots contain replicas, and
+F6's exact owner/member becomes ambiguous. Synthetic results use fixture://
+locators, never fabricated GitHub source spans. This is capacity/cache stress,
+not proof on a heterogeneous 50,000-record vault or database. The unchanged
+Worker limit is 16,000 records; the 50,000-record test uses core directly.
+
+Admission still scans every stored record and scoring scans every admitted
+record. Warm caching removes repeated lexical work, not that linear cost.
+The larger-vault follow-up, after evidence quality is qualified, is a scoped
+postings/owner lookup path with exact-result parity against this scan. No such
+index, DB adapter, vector search or permission shortcut was built here.
+
+### Reproduction, receipts and next boundary
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-combination-run.mjs --output docs/dev/retrieval-combination
+node modules/browser-rag-ts/scripts/retrieval-combination-audit.mjs --raw docs/dev/retrieval-combination.raw.json --report docs/dev/retrieval-combination.json
+node modules/browser-rag-ts/scripts/retrieval-combination-scale.mjs --output docs/dev/retrieval-combination-scale
+node --test modules/browser-rag-ts/tests/artifact/retrieval-combination*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The two execution commands above are the commands actually run once. They refuse
+to overwrite sealed raw/report/partial captures; use a new output prefix only
+for a deliberate fresh reproduction. The audit and retained-artifact tests do
+not issue new retrieval requests. The loss-selector and default-contract receipts
+embed their exact commands and source reproducers. The baseline selector's exact
+historical producer is preserved separately in
+[the recovery evidence](recovery-2026-12-10/historical-selector-replay.mjs); its
+original scratch paths are retained as provenance, not a portable command.
+The frozen default Worker retrieval
+contracts pass **15/15**, and indexing contracts **12/12**, with all lab hooks
+absent and all 44 production source hashes unchanged.
+
+The final focused command passes **274/274 tests**, including the retained raw
+captures, derived failing evidence/citation controls, the new cache/route tests,
+and the existing lexical, one-hop, qualified-symbol and reach evaluator tests.
+The independent scale audit verifies all 80 ordered responses, four generation
+derivations, 280 pinned-source and 55 synthetic selected passage bindings,
+byte arithmetic and control counts without a retrieval or corpus reimport.
+The archive does not retain the full record stream or serialized cache payload,
+so their recorded digests/counters cannot be reconstructed solely from the
+compacted archive. Synthetic template position in original engine order remains
+bound by the runner's original source check.
+
+| Artifact | Bytes | SHA-256 |
+| --- | ---: | --- |
+| [Quality raw](retrieval-combination.raw.json) | 4,769,184 | `37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3` |
+| [Quality report](retrieval-combination.json) | 1,129,269 | `a947a2986b808e8d726f67b4ee58edea0e3209020febc3829e357ba5a5c2f7ff` |
+| [Baseline selector replay](retrieval-combination-selection.json) | 73,087 | `51b5bb6114154a42f9ffd25a4bf6aec31b508ea8b009c7f62effc5aa71e420d6` |
+| [Combination loss replay](retrieval-combination-losses.json) | 218,678 | `e1fd1789d3261885228d4f5f76599dc73be46d2dc630d3b085707bbcc7c744b6` |
+| [Default contracts](retrieval-combination-contracts.json) | 106,570 | `b4b7218b7fea8beefd9e876ef369282cff07599ad2c5838aeae40165554c0946` |
+| [Scale raw](retrieval-combination-scale.raw.json) | 2,455,507 | `e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b` |
+| [Scale report](retrieval-combination-scale.json) | 78,831 | `d7f0ef05095c899264158e70300523e9f8fdb75aa878d9b0860400613e172f5f` |
+
+The independent quality audit binds 128 request/response pairs, 859 selected
+source/citation chunks and 130 reconstructible full-response digests. Compacted
+search/load/full-core hashes cannot be reconstructed from the summaries alone;
+they are not claimed as independently rehashed full responses.
+
+**Next quality trial:** preserve base selection, then use a bounded source hop
+only to supply a missing requirement or caveat. H5 and F5 must remain complete
+while I2 retains both passages. Keep F6's method/event disambiguation and H3's
+per-source cap as separate regression cases rather than guessing at them. Exact
+symbol routing and scoped generation caching are useful components, but neither
+turns an incomplete context into a correct answer. Browser transport, generated
+answer quality, real heterogeneous large vaults/DBs, full repository checks,
+model-token savings and production rollout remain untested.
+
+### Interrupted-save recovery (2026-12-10)
+
+The draft was rechecked at `490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589` before
+recovery. The surviving partial source tree contains exactly 21 unpublished lab
+files and two documentation edits. All 145 other recovered repository files
+match that commit's Git blobs, including all 72 production source files and all
+78 entries in the pinned implementation manifest. Missing files from the partial
+tree are inherited from the complete Git checkout, not deleted.
+
+The [recovery receipt](recovery-2026-12-10/receipt.json) binds the reconstructed
+23-path patch, the original and renewed focused-test logs, the untouched frozen
+inputs and seven experiment receipts, the original fresh-case proposal, and the
+separately recovered baseline selector producer. The exact pre-recovery delta
+is retained as [a compressed patch](recovery-2026-12-10/recovered.patch.gz).
+The only correction to recovered experiment prose identifies the baseline
+selector producer accurately; the sealed experiment helpers, inputs and results
+are unchanged.
+
+Renewed verification passes 274/274 focused tests, 15/15 default retrieval
+contracts and 12/12 default indexing contracts. The independent quality audit
+verifies 128 search/context pairs and 859 selected source/citation chunks. The
+focused suite revalidates all 40 real-corpus core-to-Worker comparisons. The
+historical 128-query quality and 80-query scale campaigns were not rerun.
+The qualification result remains failed, for the same H5 regression; recovery
+does not change the next quality trial or qualify production rollout.
