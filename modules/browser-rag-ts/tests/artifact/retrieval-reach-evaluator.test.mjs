@@ -9,6 +9,7 @@ import { projectReadback, readRecordedCase } from "../../scripts/retrieval-readb
 import { createI2EvidencePacket, verifyI2EvidencePacket } from "../../scripts/retrieval-evidence.mjs";
 import { explainSelection } from "../../scripts/retrieval-selection-trace.mjs";
 import { createI1SelectedDelivery, createI1RecoveryPacket, verifyI1RecoveryPacket } from "../../scripts/retrieval-recovery.mjs";
+import { buildCandidateMenu, enforceMenuCapacity, menuBinding, fetchMenuPassage, bindPassageSource, verifyMenuPacket } from "../../scripts/retrieval-candidate-menu.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -1028,4 +1029,366 @@ test("blind capture records normal-response bytes separately from source reads a
   assert.equal(hash(JSON.stringify(orderedWrong) + "\n"), blindWrongScope.full_response_sha256);
   assert.equal(blindReceipt.costs.evidence_reads.length, 2);
   assert.equal(blindReceipt.costs.evidence_reads.reduce((sum, read) => sum + read.bytes, 0), 3514045);
+});
+
+const menuSyntheticRevision = "a".repeat(40);
+
+function menuSyntheticRecord(id, path = "unit/" + id + ".md", heading = id, text = "Private synthetic body " + id + ".") {
+  return { id, path, text, source_id: "unit-source:" + path, scopes: ["unit:checked"], metadata: { heading } };
+}
+
+function menuSyntheticFixture(options = {}) {
+  const records = options.records ?? ["selected", "first", "second"].map(id => menuSyntheticRecord(id));
+  const query = "Synthetic menu query";
+  const selectedIds = options.selectedIds ?? ["selected"];
+  const byPath = new Map();
+  for (const record of records) byPath.set(record.path, [...(byPath.get(record.path) ?? []), record.text]);
+  const sources = new Map([...byPath].map(([path, texts]) =>
+    [path, Buffer.from("\u{10000} prefix\n" + texts.join("\n") + "\nend\n")]));
+  const context = { query, query_id: "unit-query", estimated_tokens: selectedIds.length,
+    chunks: selectedIds.map(id => {
+      const record = records.find(item => item.id === id);
+      return { id, path: record.path, source_id: record.source_id, heading: record.metadata.heading, text: record.text };
+    }) };
+  return { sources, input: { query, checkedScope: ["unit:checked"], context, records,
+    candidateIds: options.candidateIds ?? records.map(record => record.id),
+    eligibleIds: options.eligibleIds ?? records.map(record => record.id),
+    sourceRevision: menuSyntheticRevision,
+    sourceHashes: new Map([...sources].map(([path, bytes]) => [path, hash(bytes)])) } };
+}
+
+function menuSyntheticRequest(session, handle = session.input.menu[0].handle) {
+  return { query: session.input.query, scope: [...session.input.checked_scope], handle };
+}
+
+test("candidate menu includes every unselected pooled record, exposes only labels, and sorts Unicode scalars", async () => {
+  const records = [menuSyntheticRecord("selected"),
+    menuSyntheticRecord("path-astral", "unit/\u{10000}.md", "Main"),
+    menuSyntheticRecord("heading-astral", "unit/shared.md", "\u{10000}"),
+    menuSyntheticRecord("\u{10000}-id", "unit/same.md", "Same"),
+    menuSyntheticRecord("path-bmp", "unit/\ue000.md", "Main"),
+    menuSyntheticRecord("heading-bmp", "unit/shared.md", "\ue000"),
+    menuSyntheticRecord("\ue000-id", "unit/same.md", "Same"),
+    menuSyntheticRecord("unpooled"), { ...menuSyntheticRecord("excluded"), scopes: ["unit:elsewhere"] }];
+  const fixture = menuSyntheticFixture({ records, candidateIds: records.slice(0, 7).map(record => record.id),
+    eligibleIds: records.slice(0, 8).map(record => record.id) });
+  const session = buildCandidateMenu(fixture.input);
+  const order = ["\ue000-id", "\u{10000}-id", "heading-bmp", "heading-astral", "path-bmp", "path-astral"];
+  assert.equal(session.input.menu.length, order.length);
+  assert.deepEqual(Object.keys(session.input), ["query", "checked_scope", "selected_context", "menu"]);
+  assert.deepEqual(session.input.selected_context, fixture.input.context);
+  assert.equal(JSON.stringify(session.input.menu).includes("Private synthetic body"), false);
+  for (const [index, id] of order.entries()) {
+    assert.deepEqual(Object.keys(session.input.menu[index]), ["handle", "path", "heading"]);
+    const fresh = buildCandidateMenu(fixture.input);
+    const packet = await fetchMenuPassage(fresh, menuSyntheticRequest(fresh, fresh.input.menu[index].handle),
+      async path => fixture.sources.get(path));
+    assert.equal(packet.evidence.candidate_id, id);
+  }
+  assert.throws(() => { session.input.menu[0].path = "unit/changed.md"; }, TypeError);
+  assert.throws(() => { session.input.selected_context.chunks[0].text = "changed"; }, TypeError);
+});
+
+test("candidate menu accepts all 48 rows and rejects 49 without clipping", () => {
+  const rows = count => Array.from({ length: count }, (_, index) => menuSyntheticRecord("row-" + index));
+  const allowed = menuSyntheticFixture({ records: rows(48), selectedIds: [] });
+  assert.equal(buildCandidateMenu(allowed.input).input.menu.length, 48);
+  const overflow = menuSyntheticFixture({ records: rows(49), selectedIds: [] });
+  assert.throws(() => buildCandidateMenu(overflow.input), /menu row cap exceeded/u);
+});
+
+test("candidate menu byte cap counts compact JSON and LF at 8192 and 8193 bytes, including multibyte text", () => {
+  for (const character of ["x", "\u{10000}"]) {
+    const rows = [{ handle: "c", path: "unit/p.md", heading: "" }];
+    const remaining = 8192 - Buffer.byteLength(JSON.stringify(rows) + "\n", "utf8");
+    const width = Buffer.byteLength(character, "utf8");
+    rows[0].heading = character.repeat(Math.floor(remaining / width)) + "x".repeat(remaining % width);
+    assert.equal(Buffer.byteLength(JSON.stringify(rows), "utf8"), 8191);
+    assert.doesNotThrow(() => enforceMenuCapacity(rows));
+    rows[0].heading += "x";
+    assert.equal(Buffer.byteLength(JSON.stringify(rows) + "\n", "utf8"), 8193);
+    assert.throws(() => enforceMenuCapacity(rows), /menu byte cap exceeded/u);
+  }
+  const fixture = menuSyntheticFixture({ records: [menuSyntheticRecord("large", "unit/large.md", "x".repeat(8192))], selectedIds: [] });
+  assert.throws(() => buildCandidateMenu(fixture.input), /menu byte cap exceeded/u);
+});
+
+test("candidate handles reject changed query, scope, pool order, pool membership, and selected IDs before source reads", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  const otherQuery = buildCandidateMenu({ ...input, query: "Changed synthetic query",
+    context: { ...input.context, query: "Changed synthetic query" } });
+  const otherScope = buildCandidateMenu({ ...input, checkedScope: ["unit:other"],
+    records: input.records.map(record => ({ ...record, scopes: ["unit:other"] })) });
+  const fewer = buildCandidateMenu({ ...input, candidateIds: input.candidateIds.filter(id => id !== "second") });
+  const reordered = buildCandidateMenu({ ...input, candidateIds: [...input.candidateIds].reverse() });
+  const all = buildCandidateMenu({ ...input, context: { ...input.context, chunks: [], estimated_tokens: 0 } });
+  const selectedHandle = all.input.menu.find(row => row.path === "unit/selected.md").handle;
+  assert.notEqual(menuBinding(session).candidate_pool_sha256, menuBinding(fewer).candidate_pool_sha256);
+  assert.notEqual(menuBinding(session).candidate_pool_sha256, menuBinding(reordered).candidate_pool_sha256);
+  let reads = 0;
+  const read = async path => { reads += 1; return sources.get(path); };
+  for (const [bound, invalid, reason] of [
+    [session, { ...request, query: "Other query" }, /fetch query mismatch/u],
+    [session, { ...request, scope: ["unit:other"] }, /fetch scope mismatch/u],
+    [session, { ...request, path: "unit/injected.md" }, /invalid request fields/u],
+    [session, { ...request, handle: "c_not_emitted" }, /handle is outside/u],
+    [otherQuery, { ...request, query: otherQuery.input.query }, /handle is outside/u],
+    [otherScope, { ...request, scope: [...otherScope.input.checked_scope] }, /handle is outside/u],
+    [fewer, request, /handle is outside/u],
+    [reordered, request, /handle is outside/u],
+    [session, { ...request, handle: selectedHandle }, /handle is outside/u],
+  ]) {
+    await assert.rejects(fetchMenuPassage(bound, invalid, read), reason);
+    assert.equal(reads, 0);
+  }
+  await fetchMenuPassage(session, request, read);
+  assert.equal(reads, 1);
+});
+
+test("candidate fetch permits one attempt and blocks concurrent and later reads", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  let reads = 0;
+  const read = async path => { reads += 1; await gate; return sources.get(path); };
+  const pending = fetchMenuPassage(session, request, read);
+  try {
+    await assert.rejects(fetchMenuPassage(session, request, read), /passage fetch already attempted/u);
+    assert.equal(reads, 1);
+  } finally { release(); }
+  const packet = await pending;
+  assert.equal(verifyMenuPacket(session, request, packet), packet);
+  await assert.rejects(fetchMenuPassage(session, request, read), /passage fetch already attempted/u);
+  assert.equal(reads, 1);
+});
+
+test("candidate source read failure consumes the attempt without delivering a packet", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  let reads = 0;
+  await assert.rejects(fetchMenuPassage(session, request, async () => {
+    reads += 1;
+    throw new Error("Synthetic source failure");
+  }), /Synthetic source failure/u);
+  await assert.rejects(fetchMenuPassage(session, request, async path => {
+    reads += 1;
+    return sources.get(path);
+  }), /passage fetch already attempted/u);
+  assert.equal(reads, 1);
+  assert.throws(() => verifyMenuPacket(session, request, {}), /no verified passage was delivered/u);
+});
+
+test("candidate fetch snapshots the chosen handle before an asynchronous source read", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  const original = structuredClone(request);
+  let release;
+  const gate = new Promise(resolve => { release = resolve; });
+  const pending = fetchMenuPassage(session, request, async path => { await gate; return sources.get(path); });
+  request.handle = session.input.menu[1].handle;
+  release();
+  const packet = await pending;
+  assert.equal(packet.evidence.handle, original.handle);
+  assert.equal(packet.evidence.path, session.input.menu[0].path);
+  assert.equal(verifyMenuPacket(session, original, packet), packet);
+  assert.throws(() => verifyMenuPacket(session, request, packet), /packet request mismatch/u);
+});
+
+test("candidate fetch copies frozen source pins and ignores callback hash and revision claims", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  const path = session.input.menu[0].path;
+  const pinnedHash = input.sourceHashes.get(path);
+  input.sourceRevision = "b".repeat(40);
+  input.sourceHashes.set(path, hash("Replacement source"));
+  const bytes = Object.assign(Buffer.from(sources.get(path)), {
+    revision: "c".repeat(40), sha256: hash("Callback claim"), path: "unit/forged.md",
+  });
+  const packet = await fetchMenuPassage(session, request, async () => bytes);
+  assert.equal(packet.evidence.source_content_sha256, pinnedHash);
+  assert.equal(packet.evidence.path, path);
+  assert.equal(packet.evidence.source_url, "https://github.com/Shoozes/rag-method-alpha/blob/"
+    + menuSyntheticRevision + "/corpora/threejs-docs/vault/" + path + "#L2-L2");
+});
+
+test("candidate fetch rejects altered source bytes even when they carry their own matching hash", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  const altered = Buffer.from("Caller-chosen replacement source");
+  altered.sha256 = hash(altered);
+  altered.revision = "b".repeat(40);
+  let reads = 0;
+  await assert.rejects(fetchMenuPassage(session, request, async () => { reads += 1; return altered; }), /source hash mismatch/u);
+  await assert.rejects(fetchMenuPassage(session, request, async path => {
+    reads += 1;
+    return sources.get(path);
+  }), /passage fetch already attempted/u);
+  assert.equal(reads, 1);
+});
+
+test("candidate source mapping derives whole raw lines after a non-BMP prefix and encodes the pinned path", () => {
+  const record = menuSyntheticRecord("span", "unit/nested #\u{10000}.md", "Span", "First \u{10000} line\nSecond line");
+  const bytes = Buffer.from("\u{10000} prefix\n" + record.text + "\ntrailer");
+  const span = bindPassageSource(record, { bytes, path: record.path, revision: menuSyntheticRevision, sha256: hash(bytes) });
+  assert.deepEqual(span, { start_line: 2, end_line: 3, source_content_sha256: hash(bytes), text_sha256: hash(record.text),
+    source_url: "https://github.com/Shoozes/rag-method-alpha/blob/" + menuSyntheticRevision
+      + "/corpora/threejs-docs/vault/unit/nested%20%23%F0%90%80%80.md#L2-L3" });
+});
+
+test("candidate source mapping rejects ambiguous, missing, and partial-line matches", () => {
+  const record = menuSyntheticRecord("span", "unit/span.md", "Span", "Exact passage");
+  for (const [text, reason] of [
+    [record.text + "\n" + record.text, /source match is absent or ambiguous/u],
+    ["Unrelated source", /source match is absent or ambiguous/u],
+    ["prefix " + record.text + "\n", /source match starts inside a line/u],
+    [record.text + " suffix\n", /source match ends inside a line/u],
+  ]) {
+    const bytes = Buffer.from(text);
+    assert.throws(() => bindPassageSource(record, { bytes, path: record.path,
+      revision: menuSyntheticRevision, sha256: hash(bytes) }), reason);
+  }
+});
+
+test("candidate packet verification rejects returned mutations and extra fields without rereading sources", async () => {
+  const { input, sources } = menuSyntheticFixture();
+  const session = buildCandidateMenu(input);
+  const request = menuSyntheticRequest(session);
+  let reads = 0;
+  const packet = await fetchMenuPassage(session, request, async path => { reads += 1; return sources.get(path); });
+  const original = structuredClone(packet);
+  assert.equal(verifyMenuPacket(session, request, packet), packet);
+  packet.evidence.text = "Mutated returned body";
+  assert.throws(() => verifyMenuPacket(session, request, packet), /packet evidence\/citation binding mismatch/u);
+  for (const mutate of [
+    value => { value.evidence.handle = "c_other"; },
+    value => { value.evidence.candidate_id = "other-record"; },
+    value => { value.evidence.source_id = "other-source"; },
+    value => { value.evidence.path = "unit/other.md"; },
+    value => { value.evidence.start_line += 1; },
+    value => { value.evidence.source_url += "-L99"; },
+    value => { value.evidence.source_content_sha256 = "0".repeat(64); },
+    value => { value.evidence.text_sha256 = "0".repeat(64); },
+    value => { value.query = "Changed query"; },
+    value => { value.checked_scope = ["unit:other"]; },
+    value => { value.candidate_pool_sha256 = "0".repeat(64); },
+    value => { value.original_context_sha256 = "0".repeat(64); },
+    value => { value.extra = "Unexpected field"; },
+    value => { value.evidence.extra = "Unexpected field"; },
+  ]) {
+    const changed = structuredClone(original);
+    mutate(changed);
+    assert.throws(() => verifyMenuPacket(session, request, changed), /packet evidence\/citation binding mismatch/u);
+  }
+  assert.throws(() => verifyMenuPacket(session, { ...request, extra: true }, original), /packet request mismatch/u);
+  assert.equal(verifyMenuPacket(session, request, original), original);
+  assert.equal(reads, 1);
+});
+
+const candidateMenuCaptureBytes = await readFile(new URL("../../../../docs/dev/retrieval-candidate-menu-i1.json", import.meta.url));
+const candidateMenuCapture = JSON.parse(candidateMenuCaptureBytes);
+const menuI1 = candidateMenuCapture.entries.find(entry => entry.control === "I1");
+const menuI2 = candidateMenuCapture.entries.find(entry => entry.control === "I2");
+
+test("retained candidate-menu capture binds the fixed rule and pre-grade chooser snapshot", () => {
+  assert.equal(hash(candidateMenuCaptureBytes), "6d7745799e458a180970dff2fe5103e1bbbf36b24f79ecfdbf59d43e4f94298a");
+  assert.equal(hash(JSON.stringify({ ...candidateMenuCapture, controls: [] }) + "\n"),
+    "4635c94eaaee208a9f4d6866fd9af102431f8bef2e4af1b6621155214c16fd92");
+  assert.equal(hash(JSON.stringify(candidateMenuCapture.rule) + "\n"), candidateMenuCapture.rule_sha256);
+  assert.equal(candidateMenuCapture.rule.max_rows, 48);
+  assert.equal(candidateMenuCapture.rule.max_utf8_bytes_including_compact_json_and_final_lf, 8192);
+  assert.equal(candidateMenuCapture.source_ref, "3878921e6c4c9f8f27fdf7db596bb7132b7c696d");
+  assert.equal(candidateMenuCapture.searches, 0);
+  assert.equal(candidateMenuCapture.worker, "not_run");
+  for (const entry of [menuI1, menuI2]) {
+    assert.deepEqual(Object.keys(entry.input), ["query", "checked_scope", "selected_context", "menu"]);
+    assert.deepEqual(entry.input.selected_context, recordedInput(entry.control).context);
+    assert.deepEqual(entry.input.checked_scope, recordedInput(entry.control).row.options.include_scopes);
+    assert.equal(entry.input_sha256, hash(JSON.stringify(entry.input) + "\n"));
+    assert.equal(entry.binding.original_context_sha256, recordedInput(entry.control).row.context_ref);
+  }
+});
+
+test("retained menus cover all original eligible unselected candidates without bodies or target hints", () => {
+  for (const entry of [menuI1, menuI2]) {
+    const original = recordedInput(entry.control);
+    assert.deepEqual(entry.original_candidate_ids, original.observation.candidate_ids);
+    assert.deepEqual(entry.original_selected_ids, original.observation.context_selected_ids);
+    assert.deepEqual(entry.eligible_ids_summary, original.observation.eligible_ids_summary);
+    assert.equal(entry.binding.candidate_pool_sha256, hash(JSON.stringify(entry.original_candidate_ids)));
+    const unselected = entry.original_candidate_ids.filter(id => !entry.original_selected_ids.includes(id));
+    assert.deepEqual(entry.menu_records.map(record => record.id).sort(), [...unselected].sort());
+    assert.equal(new Set(entry.input.menu.map(row => row.handle)).size, unselected.length);
+    assert.equal(entry.input.menu.length, 40);
+    for (const [index, row] of entry.input.menu.entries()) {
+      assert.deepEqual(Object.keys(row), ["handle", "path", "heading"]);
+      assert.deepEqual(row, { handle: entry.menu_records[index].handle,
+        path: entry.menu_records[index].path, heading: entry.menu_records[index].heading });
+    }
+  }
+});
+
+test("retained candidate-menu run surfaces the missing record but stops after the wrong chooser pick", () => {
+  const surfaced = menuI1.menu_records.find(record => record.id === i1Target);
+  assert.ok(surfaced);
+  assert.equal(menuI1.original_candidate_ids.indexOf(i1Target) + 1, 37);
+  assert.equal(menuI1.input.menu.findIndex(row => row.handle === surfaced.handle) + 1, 29);
+  assert.equal(surfaced.path, "api/Loader.md");
+  assert.equal(surfaced.heading, ".manager : LoadingManager");
+  assert.equal(menuI1.choice.action, "fetch");
+  const chosen = menuI1.menu_records.find(record => record.handle === menuI1.choice.handle);
+  assert.ok(chosen);
+  assert.notEqual(chosen.id, i1Target);
+  assert.equal(chosen.path, "api/LoadingManager.md");
+  assert.equal(chosen.heading, "new LoadingManager( onLoad : function, onProgress : function, onError : function )");
+  assert.equal(menuI1.passage_fetches, 0);
+  assert.equal(menuI1.request, null);
+  assert.equal(menuI1.packet, null);
+  assert.equal(scriptedSupport(menuI1.input.selected_context, i1Answer, i1Expected, i1Answer),
+    "missing_required_evidence");
+  assert.deepEqual(["D1", "I1", "I2"].map(id => projectReadback(recordedInput(id)).status),
+    ["eligible_only", "candidate_only", "selected"]);
+});
+
+test("retained candidate-menu controls preserve I2 stop and reject wrong scope before source access", () => {
+  assert.equal(menuI2.choice.action, "stop");
+  assert.equal(menuI2.passage_fetches, 0);
+  assert.equal(menuI2.request, null);
+  assert.equal(menuI2.packet, null);
+  assert.equal(scriptedSupport(menuI2.input.selected_context, scriptedAnswer), "supported");
+  assert.equal(candidateMenuCapture.controls.length, 1);
+  const control = candidateMenuCapture.controls[0];
+  assert.equal(control.id, "wrong_scope");
+  assert.equal(control.request.handle, menuI1.choice.handle);
+  assert.equal(control.request.query, menuI1.input.query);
+  assert.deepEqual(control.request.scope, ["browser:not-loaded"]);
+  assert.match(control.error, /fetch scope mismatch/u);
+  assert.equal(control.source_reads, 0);
+  assert.equal(control.evidence, null);
+});
+
+test("retained candidate-menu costs count actual framing and no unperformed fetch", () => {
+  const bytes = value => Buffer.byteLength(JSON.stringify(value) + "\n", "utf8");
+  assert.equal(bytes(menuI1.input.menu), 4630);
+  assert.equal(bytes(menuI1.input), 7910);
+  assert.equal(bytes(menuI1.choice), 325);
+  const { menu, ...withoutMenu } = menuI1.input;
+  assert.equal(bytes(menu), 4630);
+  assert.equal(bytes(menuI1.input) - bytes(withoutMenu), 4637);
+  assert.equal(bytes(menuI1.input) + bytes(menuI1.choice), 8235);
+  assert.equal(menuI1.packet === null ? 0 : bytes(menuI1.packet), 0);
+  assert.equal(bytes(menuI2.input.menu), 4719);
+  assert.equal(bytes(menuI2.input), 9524);
+  assert.equal(bytes(menuI2.choice), 294);
+  const evidenceReads = candidateMenuCapture.reads.filter(read => read.kind === "evidence");
+  assert.equal(evidenceReads.length, 2);
+  assert.equal(evidenceReads.reduce((sum, read) => sum + read.bytes, 0), 3514045);
+  assert.equal(candidateMenuCapture.reads.filter(read => read.kind === "fetch_source").length, 0);
 });

@@ -543,3 +543,115 @@ regression assertion, not a retrieval success.
 
 No ranking, budget, slot limit, frozen fixture, consumer or other repository
 changed. Retrieval stopped on the miss.
+
+## Original-candidate menu (lab only)
+
+At base `3878921e6c4c9f8f27fdf7db596bb7132b7c696d`, the live draft head was
+unchanged and the owner's free-branch authorization still applied. This pass
+uses the **original** corrected-k8 expanded I1 pool. It performs no new search,
+ranking or selection. The [raw capture](retrieval-candidate-menu-i1.json) retains
+the emitted menus, chooser inputs and choices, pool bindings and source reads.
+
+Before constructing or grading either menu, the rule was fixed:
+include every eligible, in-scope original pooled candidate absent from the
+original selected IDs; sort by Unicode-scalar path, heading, then record ID;
+emit only `handle`, `path` and `heading`. The entire menu must fit **48 rows
+and 8,192 UTF-8 bytes**, including compact JSON and final LF. Overflow stops
+the attempt; no prefix, relevance rule or target-specific inclusion is used.
+The rule SHA-256 is
+`3cf02e7eb1ac319ac2d38ade342dd90fa609a43e8fee9b98880402c07f03df7a`.
+
+`scripts/retrieval-candidate-menu.mjs` is a lab-only helper. It retains a
+private emitted-menu session and derives opaque handles from the exact query,
+checked scope, ordered original-pool hash and record ID. Records, IDs, bodies,
+source hashes and citation URLs are not menu fields. A one-attempt resolver
+checks query, scope and emitted-handle membership before source access. It
+derives citations from unique, complete-line matches in the frozen source;
+it never uses the expected passage spans. The helper does not determine or
+promote the original retrieval status.
+
+### Observed stage results
+
+| Stage | Result |
+| --- | --- |
+| Menu coverage | Pass: all 40 eligible unselected I1 candidates fit in 4,630 bytes. The required manager record is present, at menu row 29; its original pooled position was 37. Metadata visibility earns no passage-delivery credit. |
+| Chooser | Fail: chose `c_c88d0830d22b57c2`, `api/LoadingManager.md`, heading `new LoadingManager( onLoad : function, onProgress : function, onError : function )`. |
+| Passage fetch | Not run: stopped at the wrong-choice gate, with zero passage reads and zero returned evidence bytes. |
+| Final supplemental support | Not run. Original selected evidence remains 1/2 and I1 remains `candidate_only`. |
+| Known-pointer positive | Existing separate control still requires both passages and both exact citations. It is not blind-choice credit. |
+| Wrong scope | Reused the emitted handle with `browser:not-loaded`; rejected before source access, no evidence returned. |
+| Already-complete I2 | A separate fresh chooser stopped; original 2/2 passage coverage is preserved, with no follow-up. |
+
+The missing row was `c_2a97cc4cbf7fee73`, `api/Loader.md`,
+`.manager : LoadingManager`. It was not highlighted or accompanied by a
+passage body, score, source URL, requirement label or expected answer.
+The chooser instead wanted the LoadingManager constructor's callback
+information. Its choice was recorded before grading. The failure is at
+**choice**, not menu truncation or absence from the original pool.
+
+Each chooser started with `fork_turns=none` and was directed to read one
+assigned file only. The explicit payload was `query`, `checked_scope`,
+unchanged `selected_context`, and `menu`. The expected fixture and previous
+recovery receipts were withheld. This was procedural isolation, not an OS
+sandbox. No chooser was retried or shown a grade.
+
+### Cost and execution boundary
+
+| I1 payload | UTF-8 bytes, compact JSON plus LF |
+| --- | ---: |
+| Menu array | 4,630 |
+| Menu contribution inside the chooser-input envelope | 4,637 |
+| Complete chooser input, including original context | 7,910 |
+| Recorded chooser decision | 325 |
+| Passage fetch request / response | 0 / 0 |
+| Menu array + fetched response | 4,630 |
+| Complete chooser input + decision | 8,235 |
+
+I2's menu is 4,719 bytes; its complete input is 9,524 bytes and decision is
+294 bytes. It performs no follow-up. These are visible serialized payload
+counts, not model-token measurements or hidden ChatGPT context accounting.
+
+Cold menu production reads the 323,656-byte comparison and 3,190,389-byte
+frozen corpus pack: **2 evidence-file reads / 3,514,045 bytes**. Both menus
+reuse that reconstruction. Explicit source verification also reads 45 core
+and resolver files (163,311 bytes), compiler configuration (518 bytes), the
+lab helper (8,156 bytes) and the fixed rule (1,004 bytes). Choosers then read
+their respective input files. Passage-fetch source reads are zero. Compiler
+and module-loader internals, test/grader setup, OS/cache behavior and hidden
+connector traffic are outside these counts.
+
+The producer rebuilt record metadata with the unchanged pinned importer and
+reference resolver, verified canonical scalar spans, checked the full
+eligible-ID hash against the original receipt, and used the captured ordered
+candidate IDs. Search entry points were guarded to throw if called; the
+recorded search count is zero. TypeScript 5.9.3 compilation/typechecking passed
+on Node v24.22.3. No Worker execution or answer generation ran; the two chooser
+decisions themselves used models.
+
+For reference, the earlier blind re-search returned 748,387 bytes and still
+failed; its complete counted JSON exchange was 752,132 bytes. The current
+8,235-byte exchange also fails the frozen task and ends at an earlier stage.
+This is not an equal-quality token-saving result. The known-pointer positive
+remains a separate 4,232-byte delivery control.
+
+The raw capture SHA-256 is
+`6d7745799e458a180970dff2fe5103e1bbbf36b24f79ecfdbf59d43e4f94298a`.
+Menus and choices were recorded before stage grading. Removing the later
+wrong-scope control entry from this final capture reproduces the pre-grade
+snapshot SHA-256
+`4635c94eaaee208a9f4d6866fd9af102431f8bef2e4af1b6621155214c16fd92`.
+Neither snapshot contains an answer key. Regrade the retained outcome and
+run the helper's boundary checks with:
+
+```sh
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+Fresh verification passed **76/76 focused tests**: the previous 59, twelve
+synthetic helper-boundary tests, and five retained-capture regressions. The
+known-pointer positive remains passing in its separate lane. The new helper's
+fetch/citation guards passed synthetic checks; the blind trial itself never
+entered the passage fetch or final citation/support stage.
+
+No second search, second choice, ranking change, budget change, frozen-fixture
+change, Worker-contract change, or other-repository change follows this miss.
