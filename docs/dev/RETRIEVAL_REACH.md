@@ -1128,7 +1128,7 @@ It binds the preceding Worker capture SHA-256
 Selected text and the existing 1,242-token estimate are unchanged by parity;
 no model-token or performance claim is made.
 
-**Smallest fix worth testing, not implemented:** an opt-in lab route for an
+**Next experiment at that trace checkpoint (tested in the following section):** an opt-in lab route for an
 explicit qualified symbol such as `LoadingManager.onProgress`. After existing
 scope/authority filtering, match the owner from the existing path and the member
 from the existing heading before broad keyword admission. Use the matching
@@ -1137,3 +1137,133 @@ no new indexed metadata or model. Require the exact passage to reach selected
 context; candidate admission alone would not qualify the experiment. Keep the
 frozen v2/default route as the control and require held-out qualified-symbol and
 existing D1/I1/I2 checks before considering reusable behavior.
+
+## Exact qualified lookup (lab only)
+
+**Tested from draft head `8d6326792efa40cb28584a6ed42e7c957ade21aa`.** The live
+branch was unchanged and the owner's standing confirmation that no other worker
+owned it remained applicable. The frozen rule/controls are in
+[`retrieval-qualified-lookup.json`](../../modules/browser-rag-ts/tests/fixtures/retrieval-qualified-lookup.json),
+SHA-256 `ef650b711206ff538ffcb4866178b1bad783bd2aed72eb9068318a1b738863dd`.
+They were written before any query in this experiment. The original Three.js
+pack remains pinned to `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`, SHA-256
+`226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c`:
+921 documents, 10,967 imported records. No frozen query, expectation, production
+source, schema, saved index, ranker, cap or consumer was changed.
+
+### Opt-in rule and execution boundary
+
+The lab parses one whole, case-sensitive ASCII `Owner.member` pair. Owner is the
+existing source path's complete `.md` basename; member is the complete identifier
+after the heading's leading dot, followed by a property colon or method opening
+parenthesis. Constructors, identifier substrings, path substrings and longer
+identifier chains do not match. Repeated identical pairs are allowed; distinct
+pairs are ambiguous. Matching sees only records already admitted by the real
+scope and authority filters. There is no added metadata store or model.
+
+**A unique exact match replaces the broad keyword pool with that one existing
+scored candidate.** This is an explicit lookup-only route, not a reserved extra
+slot in a mixed pool. No match or multiple eligible matching records produce an
+empty pool plus a lab `no_match`/`ambiguous` decision. Unqualified queries delegate
+unchanged. The original `candidatePool` and `selectResults` run afterward; scores
+are not boosted and no result is inserted after selection. The primary's actual
+score stays `214285` before and after the pool call.
+
+Execution used the actual Worker implementation under Node v24.22.3, TypeScript
+5.9.3, with temporary wrappers around the emitted `referenceSignals` observation
+point and `candidatePool`. All 44 compiled production source files matched the
+existing implementation manifest. Expansion remains on and unchanged; its
+post-eligibility observation point is a requirement of this lab wrapper. The
+Worker protocol has no new field and the production/default path is unchanged.
+This is fresh Worker-under-Node execution, not connector search or browser
+transport proof.
+
+One corpus load served five frozen requests, once per arm: **10 search calls and
+10 get-context calls**, no retries. All requests, candidate order, selected IDs,
+delivered text and lookup decisions were saved in the
+[raw capture](retrieval-qualified-lookup.raw.json) before constructing evaluator
+requirements. Only the full eligible-ID list is compacted to count/hash. The
+independent existing reach evaluator then checked frozen source bytes, exact
+passages, candidate/selection membership and actual context. Source span links
+in the [graded receipt](retrieval-qualified-lookup.json) bind delivered bytes;
+they are diagnostic sidecars, not added Worker response fields.
+
+### Results and displacement
+
+All requests use `keyword_only`, expansion on, semantic off, k8, a 1,800-token
+estimate budget and the unchanged 48-candidate durable cap. The checked scope is
+`browser:local`, except the explicit wrong-scope control.
+
+| Request | Baseline → lab stage | Candidates / selected, baseline → lab | Body bytes, baseline → lab | Framed context bytes, baseline → lab |
+| --- | --- | --- | ---: | ---: |
+| What is the default LoadingManager.onProgress value? | `eligible_only` → `selected` | 48 / 8 → 1 / 1 | 3,922 → 109 | 5,610 → 381 |
+| What is the default Object3D.visible value? | `eligible_only` → `selected` | 48 / 8 → 1 / 1 | 5,954 → 92 | 7,556 → 333 |
+| What is the default Material.visible value? | `eligible_only` → `selected` | 48 / 7 → 1 / 1 | 6,260 → 103 | 7,749 → 344 |
+| Primary query, scope `browser:not-loaded` | checked, no eligible evidence in either arm | 0 / 0 → 0 / 0 | 0 → 0 | 59 → 59 |
+| TextureLoader manager | complete observation/text parity; original I1 remains `candidate_only` | 48 / 8 → 48 / 8 | 1,004 → 1,004 | 2,851 → 2,851 |
+
+The property requirement score is **0/3 baseline → 3/3 lab**, with no receipt
+errors. Both controls pass. The primary baseline reproduces the retained
+48-candidate order, eight selected chunks and complete observation exactly.
+Its selected source is now
+[`LoadingManager.md:52–56`](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56):
+
+```markdown
+### .onProgress : function | undefined
+
+Executes when single items have been loaded.
+
+Default is `undefined`.
+```
+
+The held-out source is
+[`Object3D.md:179–183`](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L179-L183);
+the same-member/other-owner source is
+[`Material.md:327–331`](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Material.md#L327-L331).
+Both document `true`, so their controls require the owner-specific ID, exact
+text and pinned span rather than the answer value alone.
+
+For each qualified request, **all 48 broad candidates are displaced and one
+exact candidate is added**. The primary and held-out case remove eight selected
+records; the Material case removes seven. Each adds one selected exact record.
+The receipt retains every removed/added ID. Wrong-scope and unqualified arms
+have zero displacement. This experiment does not establish completeness for
+multi-passage or linked-caveat questions; the pool substitution could omit
+necessary surrounding evidence for those tasks.
+
+Byte counts use actual UTF-8 serialization, including the existing context
+packet framing. Get-context JSON response bytes, baseline → lab, are
+6,133 → 556; 8,189 → 509; 8,338 → 521; 204 → 204; and 3,271 → 3,271 respectively.
+The query-only empty packet is 59 bytes, not evidence. Recorded cold fixture
+reads are 4,423 rule/control bytes, 3,190,389 pack bytes and 323,656 implementation
+receipt bytes; this is **not total process I/O** and excludes compiler,
+implementation-verification, vendor and grading reads. No measured model-token,
+latency, answer-quality or broad performance claim is made.
+
+### Commands and limits
+
+Executed from the repo root:
+
+```sh
+node --test --test-name-pattern='^rule:' modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs
+node modules/browser-rag-ts/scripts/retrieval-qualified-lookup-run.mjs --output docs/dev/retrieval-qualified-lookup
+node --test modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The output command refuses to overwrite the retained capture. To reproduce,
+choose a new output prefix; rule/query/options overrides are rejected.
+**125/125 focused checks pass**: the existing 110 plus 15 new rule/receipt tests.
+These include duplicate-match ambiguity, actual scope/authority gate behavior
+on synthetic records, whole-name/case boundaries, a nonempty exact miss,
+zero-keyword-signal admission, unqualified parity, exact owner-specific source
+binding, displacement and byte accounting. Synthetic cases do not mutate the
+frozen pack or constitute additional native Worker queries. Existing D1/I1/I2
+regressions regrade retained evidence; they are not new searches in this pass.
+
+Raw capture: 135,202 bytes, SHA-256
+`40d554375aa1d29fb3a36f300b7dde6f9f090c7eb29b10b1dbad96ff7a388e67`.
+Graded receipt: 35,079 bytes, SHA-256
+`4542fc804e2851b1734e187c81cffc889a0582772b175b6d1baf6d5631b81b4c`.
+Browser transport, answer-model use and the full repository suite were not run.
+The result qualifies only this opt-in Alpha lab route; no production/default
+change, reusable promotion, release or consumer pin change follows from it.

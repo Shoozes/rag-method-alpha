@@ -1,0 +1,794 @@
+{
+  "inspection_ref": "8d6326792efa40cb28584a6ed42e7c957ade21aa",
+  "lane": "fresh-worker-under-node-with-opt-in-lab-emission-wrapper",
+  "fixture_sha256": "ef650b711206ff538ffcb4866178b1bad783bd2aed72eb9068318a1b738863dd",
+  "raw_capture_sha256": "40d554375aa1d29fb3a36f300b7dde6f9f090c7eb29b10b1dbad96ff7a388e67",
+  "raw_capture_bytes": 135202,
+  "capture_before_grading": true,
+  "source_stable": true,
+  "baseline_retained_observation_parity": true,
+  "baseline_retained_selected_text_parity": true,
+  "retained_baseline_sha256": "c815371db704b9b2f70c122a4bbf0bb1cf9a4464e6808deaf5195b4b27cf57fb",
+  "search_calls": 10,
+  "corpus_loads": 1,
+  "evaluations": {
+    "baseline": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/LoadingManager.md",
+          "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        },
+        {
+          "path": "api/Material.md",
+          "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 3,
+        "passed": 0,
+        "failed": 3
+      },
+      "results": [
+        {
+          "id": "property",
+          "query": "What is the default LoadingManager.onProgress value?",
+          "query_id": "qualified-3",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "property-exact-property"
+          ],
+          "passages": [
+            {
+              "id": "property-exact-property",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        },
+        {
+          "id": "held-out",
+          "query": "What is the default Object3D.visible value?",
+          "query_id": "qualified-7",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "held-out-exact-property"
+          ],
+          "passages": [
+            {
+              "id": "held-out-exact-property",
+              "path": "api/Object3D.md",
+              "start_line": 179,
+              "end_line": 183,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "d135adf1ed40b1330a237d89420e1944a03e80ae36e5f60813016666c7afa672",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "eligible_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        },
+        {
+          "id": "other-owner",
+          "query": "What is the default Material.visible value?",
+          "query_id": "qualified-11",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "other-owner-exact-property"
+          ],
+          "passages": [
+            {
+              "id": "other-owner-exact-property",
+              "path": "api/Material.md",
+              "start_line": 327,
+              "end_line": 331,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "4b8b4734bf31316677a18cfba154802b754cfa3f078fd166317ad6bf08ff2e7e",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "eligible_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        }
+      ]
+    },
+    "qualified_lookup": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/LoadingManager.md",
+          "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        },
+        {
+          "path": "api/Material.md",
+          "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 3,
+        "passed": 3,
+        "failed": 0
+      },
+      "results": [
+        {
+          "id": "property",
+          "query": "What is the default LoadingManager.onProgress value?",
+          "query_id": "qualified-5",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "property-exact-property",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": true,
+              "context_chunk_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "selected_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "held-out",
+          "query": "What is the default Object3D.visible value?",
+          "query_id": "qualified-9",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "held-out-exact-property",
+              "path": "api/Object3D.md",
+              "start_line": 179,
+              "end_line": 183,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "d135adf1ed40b1330a237d89420e1944a03e80ae36e5f60813016666c7afa672",
+              "matched": true,
+              "context_chunk_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "indexed_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "eligible_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "candidate_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "selected_record_ids": [
+                "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "other-owner",
+          "query": "What is the default Material.visible value?",
+          "query_id": "qualified-13",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "other-owner-exact-property",
+              "path": "api/Material.md",
+              "start_line": 327,
+              "end_line": 331,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "4b8b4734bf31316677a18cfba154802b754cfa3f078fd166317ad6bf08ff2e7e",
+              "matched": true,
+              "context_chunk_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "indexed_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "eligible_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "candidate_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "selected_record_ids": [
+                "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "property",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "source": {
+        "record_id": "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c",
+        "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+        "start_line": 52,
+        "end_line": 56,
+        "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+        "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56"
+      },
+      "control_passed": null,
+      "arms": [
+        {
+          "arm": "baseline",
+          "decision": {
+            "status": "disabled",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "eligible_only",
+          "evidence_passed": false,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1242,
+          "bytes": {
+            "selected_bodies_utf8": 3922,
+            "context_packet_utf8": 5610,
+            "get_context_response_json_utf8": 6133
+          }
+        },
+        {
+          "arm": "qualified_lookup",
+          "decision": {
+            "status": "unique",
+            "symbols": [
+              {
+                "owner": "LoadingManager",
+                "member": "onProgress"
+              }
+            ],
+            "eligible_match_ids": [
+              "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+            ]
+          },
+          "stage": "selected",
+          "evidence_passed": true,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "estimated_tokens": 61,
+          "bytes": {
+            "selected_bodies_utf8": 109,
+            "context_packet_utf8": 381,
+            "get_context_response_json_utf8": 556
+          }
+        }
+      ],
+      "displacement": {
+        "removed_candidate_ids": [
+          "062567d5df59ba2bb560232b848f42e9dec9b25e7242324d7f15166457edd5c9",
+          "1ff318561ea9a274571ea7ac955e5c7bd8b09f5d7107eb584e3efb43659dc5c2",
+          "422cf9eb6d96d8a9055c557dd45313b74204e1683da9e19fbf8636a2e93b189f",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "ef257a30ac4b24a8606f448d8eb88a2f60dd34bce6eecbd809ca4d282cf0f3d7",
+          "8f20ad38fe42a364736e7a3a6587bced868ea5c71ab11f134d95144ade369e38",
+          "89513cc7cbc785436bf21dd812a2fd56008d78ee46d825d14f9ed5bd681e682a",
+          "bbe8f94579e71db2d0820c8d54691873eec7b4aae2c64588b1da286089180ea2",
+          "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+          "cc243feb91a8191a9fbee667e75904b039bd421ac4d8a7470577ffc8718e9d16",
+          "a7893e6f7d2f385be59513841bedc6c3a57ca965186a6a47e574c1ca6d4da829",
+          "21a754c22478c13bb9d061a67e20af3cdb8ce7ef2b441faef32b047306fccf10",
+          "9ebe8a0d8a8322a1fa72cac067d504f9a303c21521682a3254838a3381e3f111",
+          "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782",
+          "34f7a1686e35ac0f60842eb21d1476340ce908a85c3c77f3ece9d6dc540c9bc3",
+          "66d9152f855627149624968871b117dbd11d8219921725bd95aac173ee0c2a84",
+          "b938c56a0b5c55ecb9f7b058dca59def4c30e0a00c989642355231b61727381b",
+          "a06c16bf840162782645064d195e8a3ec76a4961d0eea510322434d3ff6ae8d1",
+          "84b6de5dda9fe23f083370f8f5f0c79b5a296e61c554476733c7d702bb4ea3ff",
+          "ee853b9b3f1336cc06288361a682ef64e2568b68e4c59d077b5632f0616aa69e",
+          "5968429f4fcd5471125d34b7d663ab90a82aa08df91b5731c4e8b970541a2e6c",
+          "4ef22ca4df746f52a4c1519d2e403b5b0f4f491764c369fbc692e44fec439f5d",
+          "2ce5537c373dbdbb946fd61e2845b949227d0ac7389cdf1b64e0317c484fa4c8",
+          "6a439cf75ddc0d4ba667bc1ea1f4d2b8a13801041e0c8c0e69bac1f859c8b4e7",
+          "8c8df4fe16773db203288dfa7a8e163f8fb1a9689b7c994487c67db8b24a157f",
+          "f5676e427d2f494d039c53ab18e41582a5f9a6389aa26135f7fe70f6ef4c8572",
+          "a7ab572fa3a01ddd23f24498a10672fb3c7be4b37ab1138bd6189c66f4154cff",
+          "3f153dc74101ccb6120488edec86c9fddd950fb58aaa9e2c5ed22c1ae778adf2",
+          "bb624b6d9366974b0bca898d04a76b7785eb0f00dd27faf7b262a3d616540cb2",
+          "46cf0b0564d81ade4b1820ebcb2314a465e7092622f90b553d9673772d1cb40a",
+          "ec50813b68db9592867a0c3a595c622a816683d0278882fa3735dbf7f8dde1e5",
+          "7c736116f7e805b38410f1af51c8d79c4ffb75262af371c0e1336c478a36bc8e",
+          "d9ccdbc2edaaa1e4b491eb977c03e312d23d095d229418d82ab68a067a3a1759",
+          "4325fb12a07c87798e519edef96d6d66f704bc23b6308d0cd1e5874f81ab2739",
+          "40c503d0eb876ecaff4751ef52342267d7371468975ea8eb6f00b151676e87e9",
+          "b4d8d9cb776414bf8c56e02d03cbc1c007192c42794733e95f276d1507a6a795",
+          "43af6d031ffea487b5d82d64086ab38a8958b26900b01e19b6976ab4255b355c",
+          "ea1e7fadcd3bac6eac15747de84ebfae14ee96af5ca42e6b136e512e340479c0",
+          "2515207053b584cca2faf4ed1a0362b58d6cd39c069dd5ad08a9fafcb5591213",
+          "bfd2de22c84a9afa621b81363cd763da056d1feb2d0e49973ee22eafb11eeb44",
+          "9daed7dcdc42b01efc0102903ae3a8f21c92d85444453b01b7e7d6b306d9f6f3",
+          "cb736c3e0cd314db8fe0914573fc2101652a04a97eae4f237d2c6e738a054391",
+          "2556b85f9879b359c8d40d0a3de962f2e673185396cc209e1eb4ff53ccf7eb13",
+          "fa755194a2a90d068554dd7b4b0b94b613654e19caa58cd56ca467393ce1369b",
+          "66e3989eaa7eb938a355b5f0ea5275dcfca61aa18e6b11afe23a6514bd446dc0",
+          "d56905ccddaa2cddecc8ac73579a8b952df5ab00817b0a8b18d4057f2343b842",
+          "2623a71f53c6f3958993c21297ea0254ca91205f4eef4c58daac876ab9d8481b",
+          "2becc3830784968362ae936cbe26650007206ad9abbdcdff83808f39cf672cc5"
+        ],
+        "added_candidate_ids": [
+          "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+        ],
+        "removed_selected_ids": [
+          "422cf9eb6d96d8a9055c557dd45313b74204e1683da9e19fbf8636a2e93b189f",
+          "1ff318561ea9a274571ea7ac955e5c7bd8b09f5d7107eb584e3efb43659dc5c2",
+          "062567d5df59ba2bb560232b848f42e9dec9b25e7242324d7f15166457edd5c9",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+          "3f153dc74101ccb6120488edec86c9fddd950fb58aaa9e2c5ed22c1ae778adf2",
+          "2becc3830784968362ae936cbe26650007206ad9abbdcdff83808f39cf672cc5",
+          "fa755194a2a90d068554dd7b4b0b94b613654e19caa58cd56ca467393ce1369b"
+        ],
+        "added_selected_ids": [
+          "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+        ]
+      }
+    },
+    {
+      "id": "held-out",
+      "query": "What is the default Object3D.visible value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "source": {
+        "record_id": "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634",
+        "text": "### .visible : boolean\n\nWhen set to `true`, the 3D object gets rendered.\n\nDefault is `true`.",
+        "start_line": 179,
+        "end_line": 183,
+        "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+        "text_sha256": "d135adf1ed40b1330a237d89420e1944a03e80ae36e5f60813016666c7afa672",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L179-L183"
+      },
+      "control_passed": null,
+      "arms": [
+        {
+          "arm": "baseline",
+          "decision": {
+            "status": "disabled",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "eligible_only",
+          "evidence_passed": false,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1750,
+          "bytes": {
+            "selected_bodies_utf8": 5954,
+            "context_packet_utf8": 7556,
+            "get_context_response_json_utf8": 8189
+          }
+        },
+        {
+          "arm": "qualified_lookup",
+          "decision": {
+            "status": "unique",
+            "symbols": [
+              {
+                "owner": "Object3D",
+                "member": "visible"
+              }
+            ],
+            "eligible_match_ids": [
+              "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+            ]
+          },
+          "stage": "selected",
+          "evidence_passed": true,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "estimated_tokens": 55,
+          "bytes": {
+            "selected_bodies_utf8": 92,
+            "context_packet_utf8": 333,
+            "get_context_response_json_utf8": 509
+          }
+        }
+      ],
+      "displacement": {
+        "removed_candidate_ids": [
+          "8c8df4fe16773db203288dfa7a8e163f8fb1a9689b7c994487c67db8b24a157f",
+          "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+          "3172a78d3dbd0a25a9d5d5a0048082565f96f6d455b7ff445e3cad0bb5a783da",
+          "0ccd54e283df02401b3f1afbad32052de537bc98645a3351a1fe2945865e56bc",
+          "c444b7b090797bb54133cd91f2ff37eadbac039e899b5c2f5ba4fc1a7ead9b7f",
+          "60fc577cbff2a95df220d0d702b20a47ba419b07161d6bd26e7b9fb270dda4d5",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "19d7ef51965ea7c122bd090dea1e21e8b0e69684b560588d10ce13a3ff7d8537",
+          "012451ea0dc0e831fa5cec93d7c870b51187a8f5dfe1f7d5c8b8452f11a20b45",
+          "ef257a30ac4b24a8606f448d8eb88a2f60dd34bce6eecbd809ca4d282cf0f3d7",
+          "8f20ad38fe42a364736e7a3a6587bced868ea5c71ab11f134d95144ade369e38",
+          "89513cc7cbc785436bf21dd812a2fd56008d78ee46d825d14f9ed5bd681e682a",
+          "bbe8f94579e71db2d0820c8d54691873eec7b4aae2c64588b1da286089180ea2",
+          "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+          "0f9325a129efbb216e1549553d31bac1fded295230d39e029c35f62e54ca7be9",
+          "cc243feb91a8191a9fbee667e75904b039bd421ac4d8a7470577ffc8718e9d16",
+          "81b8e82b83c86c83925eb7a60c4fbbc3c15a171bee7d8b21e6e3779ee6ca26f7",
+          "b56ca907881e38dcc81c97373c27d824263f005d6f0d165cc819ad13f784563e",
+          "a7893e6f7d2f385be59513841bedc6c3a57ca965186a6a47e574c1ca6d4da829",
+          "21a754c22478c13bb9d061a67e20af3cdb8ce7ef2b441faef32b047306fccf10",
+          "9ebe8a0d8a8322a1fa72cac067d504f9a303c21521682a3254838a3381e3f111",
+          "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782",
+          "34f7a1686e35ac0f60842eb21d1476340ce908a85c3c77f3ece9d6dc540c9bc3",
+          "66d9152f855627149624968871b117dbd11d8219921725bd95aac173ee0c2a84",
+          "fd7c4e5740f2dd6182a3aaa65ac63d2fb591d79bf14e05b5e80ee2414a07bcfb",
+          "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+          "b9a3d06fdcee7d72c255a7007d9450048bc895087579123788cbb32110ace80f",
+          "b938c56a0b5c55ecb9f7b058dca59def4c30e0a00c989642355231b61727381b",
+          "a06c16bf840162782645064d195e8a3ec76a4961d0eea510322434d3ff6ae8d1",
+          "84b6de5dda9fe23f083370f8f5f0c79b5a296e61c554476733c7d702bb4ea3ff",
+          "ee853b9b3f1336cc06288361a682ef64e2568b68e4c59d077b5632f0616aa69e",
+          "5968429f4fcd5471125d34b7d663ab90a82aa08df91b5731c4e8b970541a2e6c",
+          "4ef22ca4df746f52a4c1519d2e403b5b0f4f491764c369fbc692e44fec439f5d",
+          "2ce5537c373dbdbb946fd61e2845b949227d0ac7389cdf1b64e0317c484fa4c8",
+          "6a439cf75ddc0d4ba667bc1ea1f4d2b8a13801041e0c8c0e69bac1f859c8b4e7",
+          "f5676e427d2f494d039c53ab18e41582a5f9a6389aa26135f7fe70f6ef4c8572",
+          "a7ab572fa3a01ddd23f24498a10672fb3c7be4b37ab1138bd6189c66f4154cff",
+          "3f153dc74101ccb6120488edec86c9fddd950fb58aaa9e2c5ed22c1ae778adf2",
+          "bb624b6d9366974b0bca898d04a76b7785eb0f00dd27faf7b262a3d616540cb2",
+          "46cf0b0564d81ade4b1820ebcb2314a465e7092622f90b553d9673772d1cb40a",
+          "ec50813b68db9592867a0c3a595c622a816683d0278882fa3735dbf7f8dde1e5",
+          "70ef8d5969a84c5c8f93ea8168272bf7f49d86b86d4152399ded2a7ac27997ae",
+          "7c736116f7e805b38410f1af51c8d79c4ffb75262af371c0e1336c478a36bc8e",
+          "d9ccdbc2edaaa1e4b491eb977c03e312d23d095d229418d82ab68a067a3a1759",
+          "4325fb12a07c87798e519edef96d6d66f704bc23b6308d0cd1e5874f81ab2739",
+          "40c503d0eb876ecaff4751ef52342267d7371468975ea8eb6f00b151676e87e9",
+          "b4d8d9cb776414bf8c56e02d03cbc1c007192c42794733e95f276d1507a6a795",
+          "43af6d031ffea487b5d82d64086ab38a8958b26900b01e19b6976ab4255b355c"
+        ],
+        "added_candidate_ids": [
+          "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+        ],
+        "removed_selected_ids": [
+          "60fc577cbff2a95df220d0d702b20a47ba419b07161d6bd26e7b9fb270dda4d5",
+          "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "8c8df4fe16773db203288dfa7a8e163f8fb1a9689b7c994487c67db8b24a157f",
+          "c444b7b090797bb54133cd91f2ff37eadbac039e899b5c2f5ba4fc1a7ead9b7f",
+          "0ccd54e283df02401b3f1afbad32052de537bc98645a3351a1fe2945865e56bc",
+          "3172a78d3dbd0a25a9d5d5a0048082565f96f6d455b7ff445e3cad0bb5a783da",
+          "19d7ef51965ea7c122bd090dea1e21e8b0e69684b560588d10ce13a3ff7d8537"
+        ],
+        "added_selected_ids": [
+          "878b4a48965b9402564f8c3276b9ccabac251d524faab1999a59acf268975634"
+        ]
+      }
+    },
+    {
+      "id": "other-owner",
+      "query": "What is the default Material.visible value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "source": {
+        "record_id": "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4",
+        "text": "### .visible : boolean\n\nDefines whether 3D objects using this material are visible.\n\nDefault is `true`.",
+        "start_line": 327,
+        "end_line": 331,
+        "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+        "text_sha256": "4b8b4734bf31316677a18cfba154802b754cfa3f078fd166317ad6bf08ff2e7e",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Material.md#L327-L331"
+      },
+      "control_passed": null,
+      "arms": [
+        {
+          "arm": "baseline",
+          "decision": {
+            "status": "disabled",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "eligible_only",
+          "evidence_passed": false,
+          "candidate_count": 48,
+          "selected_count": 7,
+          "estimated_tokens": 1796,
+          "bytes": {
+            "selected_bodies_utf8": 6260,
+            "context_packet_utf8": 7749,
+            "get_context_response_json_utf8": 8338
+          }
+        },
+        {
+          "arm": "qualified_lookup",
+          "decision": {
+            "status": "unique",
+            "symbols": [
+              {
+                "owner": "Material",
+                "member": "visible"
+              }
+            ],
+            "eligible_match_ids": [
+              "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+            ]
+          },
+          "stage": "selected",
+          "evidence_passed": true,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "estimated_tokens": 58,
+          "bytes": {
+            "selected_bodies_utf8": 103,
+            "context_packet_utf8": 344,
+            "get_context_response_json_utf8": 521
+          }
+        }
+      ],
+      "displacement": {
+        "removed_candidate_ids": [
+          "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782",
+          "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+          "0ccd54e283df02401b3f1afbad32052de537bc98645a3351a1fe2945865e56bc",
+          "2bae52b03ae4b64389f5d5a239c701156238d9524b86503337ea233ca3e2fcd2",
+          "9ff9e75135e5a52932b28ab9f2b3dda61a96a054f37f8ed5f8e519dc14d04dfd",
+          "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47",
+          "15429c5d3680edf7c54cd96c519f7cbbe55ba3bdf9af191b0555941c5b027cc3",
+          "33f5264eeabc7608f12e26d063881241fce0be9dd16b102d3296432175481c72",
+          "640dba52763e80c8ef45957deee98f2aec9885233cc55a1b9894f97a10f2cac9",
+          "9f4bb5eac4d0072cdbc28441789588c9c62d54be0ca505c78f80754536b97775",
+          "a8346c6aa6d8de502c734bb4682bf6ace7b6cf05cb53776f91d7ec4fab81112b",
+          "307cb6864f92d7f9fa4fe56a9cae15dcb4297d09fd2637b4255cf20b52f08b36",
+          "8dc1f0e67405c4c5725c2348042dbfe347d9e4b67e7ad6d8700987d2887dbd9e",
+          "a6d4867a58d38ea473a1ee8fdc3b170c2e2595fc9966f78239d8d371adeaa83e",
+          "d353baff4cf59bca57c4dd5f3bcccde4b85b23316c0b8c2dca7c688be9107471",
+          "f3bb38a7bc66ff011b8b2c7043750dff44f28fe8b8047c6ddb18fe93d909fd93",
+          "af4f0c0fdc58a633adaf5043fcac5ad9efd66cb9e46f8a13f7015d6160765e68",
+          "a423cdbb1f1b90508fee31c23ae839eb4cd10a3ab9fc1969033e636bfae8f820",
+          "e9077d09d8d66eafd274202f8a6dd14bd82facc72788127894d5b79f6dfdea6a",
+          "f6dbe93836ae67291188446f4936da3a3884454308fd69785b572608ea5da3eb",
+          "3692a4ba9f28c979a365319aaa83dae4dc707625af4dd62dd7e858f22cd4700d",
+          "dfd16f28fd7c4c0488babd79be20334ca94d4d7c2b8ec5af94bfd9cdbc5bcdb7",
+          "e54a78f8196a6a09835822b03817a28c46859f9b81e1875f07d882fbfaac089f",
+          "1531c5abbd0105ff02f6bbed10cde787b7e1e7a791372c01ad3d11e0c4d69871",
+          "637bf92d8e609c4932f0922e61e4d9c07acb5980d23eeb7010d49ff381025b06",
+          "bda7144ee2a4d013c35f8bd8c24def71ce6ed2ad7d23e0f02999d4178393170c",
+          "0197c8a2d451ad65643a09de7aad7326dc4e65649f38e41cdd08615bed46750f",
+          "cee6997d4f39a1cf5ac815fc4f22d6f2844ecc54c76315bfd5fedff3d7355ce8",
+          "9473c29d21c079e14492a39450f1254e29a43c6a4a413ba505ac6f787d8855de",
+          "dc12e95181027b5066c66180c2fee125411c2a46f46b7376ec0016e84258e2af",
+          "7d17e33074ab7b9a35e2c98041347f79a6b42bcafaeb111d9c36e1d57d3e684f",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "9d0b2a4d9845401307f918c02d680da2c063ea390b9bba20aecbe855ad887b9f",
+          "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+          "5134aa64e61032ae32d553f47e20e9fdaeb2ccb0c0b74928891c36fbe4405620",
+          "8518a8b7b1401861b3220056d49ce236533e61c115e792d56e36ebd1b8c59e17",
+          "d54cb046e1af484456204477a2d47e0f611eecfca86879c91b4c10c5a26760c6",
+          "5a186b7656a43fa80e9a4dcac29bed6ebf6c0998349c0b670feeb8fa4280e5a8",
+          "541f90d12ab0e9c8769bc8aaad1827e6a8c4f635f0c4de7716382f8a2311d5ff",
+          "19d7ef51965ea7c122bd090dea1e21e8b0e69684b560588d10ce13a3ff7d8537",
+          "012451ea0dc0e831fa5cec93d7c870b51187a8f5dfe1f7d5c8b8452f11a20b45",
+          "ef257a30ac4b24a8606f448d8eb88a2f60dd34bce6eecbd809ca4d282cf0f3d7",
+          "8f20ad38fe42a364736e7a3a6587bced868ea5c71ab11f134d95144ade369e38",
+          "89513cc7cbc785436bf21dd812a2fd56008d78ee46d825d14f9ed5bd681e682a",
+          "bbe8f94579e71db2d0820c8d54691873eec7b4aae2c64588b1da286089180ea2",
+          "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+          "cc243feb91a8191a9fbee667e75904b039bd421ac4d8a7470577ffc8718e9d16",
+          "b56ca907881e38dcc81c97373c27d824263f005d6f0d165cc819ad13f784563e"
+        ],
+        "added_candidate_ids": [
+          "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+        ],
+        "removed_selected_ids": [
+          "af4f0c0fdc58a633adaf5043fcac5ad9efd66cb9e46f8a13f7015d6160765e68",
+          "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+          "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+          "541f90d12ab0e9c8769bc8aaad1827e6a8c4f635f0c4de7716382f8a2311d5ff",
+          "dc12e95181027b5066c66180c2fee125411c2a46f46b7376ec0016e84258e2af",
+          "a423cdbb1f1b90508fee31c23ae839eb4cd10a3ab9fc1969033e636bfae8f820",
+          "9ff9e75135e5a52932b28ab9f2b3dda61a96a054f37f8ed5f8e519dc14d04dfd"
+        ],
+        "added_selected_ids": [
+          "0c3ea1378bdb8d1fa62f580a41577e7f8f5db729896ebc9170e327e8024517c4"
+        ]
+      }
+    },
+    {
+      "id": "wrong-scope",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "source": null,
+      "control_passed": true,
+      "arms": [
+        {
+          "arm": "baseline",
+          "decision": {
+            "status": "disabled",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "checked_no_eligible_evidence",
+          "evidence_passed": null,
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "get_context_response_json_utf8": 204
+          }
+        },
+        {
+          "arm": "qualified_lookup",
+          "decision": {
+            "status": "no_match",
+            "symbols": [
+              {
+                "owner": "LoadingManager",
+                "member": "onProgress"
+              }
+            ],
+            "eligible_match_ids": []
+          },
+          "stage": "checked_no_eligible_evidence",
+          "evidence_passed": null,
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "get_context_response_json_utf8": 204
+          }
+        }
+      ],
+      "displacement": {
+        "removed_candidate_ids": [],
+        "added_candidate_ids": [],
+        "removed_selected_ids": [],
+        "added_selected_ids": []
+      }
+    },
+    {
+      "id": "unqualified",
+      "query": "TextureLoader manager",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "source": null,
+      "control_passed": true,
+      "arms": [
+        {
+          "arm": "baseline",
+          "decision": {
+            "status": "disabled",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "unchanged",
+          "evidence_passed": null,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 521,
+          "bytes": {
+            "selected_bodies_utf8": 1004,
+            "context_packet_utf8": 2851,
+            "get_context_response_json_utf8": 3271
+          }
+        },
+        {
+          "arm": "qualified_lookup",
+          "decision": {
+            "status": "unqualified",
+            "symbols": [],
+            "eligible_match_ids": []
+          },
+          "stage": "unchanged",
+          "evidence_passed": null,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 521,
+          "bytes": {
+            "selected_bodies_utf8": 1004,
+            "context_packet_utf8": 2851,
+            "get_context_response_json_utf8": 3271
+          }
+        }
+      ],
+      "displacement": {
+        "removed_candidate_ids": [],
+        "added_candidate_ids": [],
+        "removed_selected_ids": [],
+        "added_selected_ids": []
+      }
+    }
+  ],
+  "limits": [
+    "Lookup-only pool for a unique qualified symbol; broad pool displacement is explicit.",
+    "Actual Worker implementation under Node, using temporary emitted lab wrappers; browser transport untested.",
+    "Token estimates are not measured model tokens. No answer model, persistent index, metadata store or production API change.",
+    "The post-eligibility hook requires expansion on. Ambiguity and access-edge controls are synthetic unit checks, not corpus mutations."
+  ]
+}

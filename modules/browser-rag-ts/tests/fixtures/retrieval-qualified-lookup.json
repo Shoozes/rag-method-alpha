@@ -1,0 +1,102 @@
+{
+  "schema": "alpha-lab-qualified-lookup-v1",
+  "inspection_ref": "8d6326792efa40cb28584a6ed42e7c957ade21aa",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "rule": {
+    "opt_in": "lab driver only; no Worker request field or production default change",
+    "query": "case-sensitive ASCII identifier chains; exactly two whole identifiers separated by one dot; repeated identical pair allowed; distinct pairs ambiguous; chains longer than two and path substrings do not match",
+    "owner": "complete source path basename without the exact .md suffix",
+    "member": "complete anchored member after the heading leading dot, followed by colon or opening parenthesis; constructors excluded",
+    "eligibility": "use only records already admitted by the real scope and authority gates; before uniqueness",
+    "admission": "one eligible exact match replaces the broad keyword pool with that one unchanged scored candidate; zero matches or ambiguity gives an empty pool; unqualified delegates unchanged",
+    "selection": "existing candidatePool and selectResults; no score edits, reserves, or post-selection insertion",
+    "limits": "durable candidate cap 48; k8; 1800 estimated tokens; expansion on; semantic retrieval off"
+  },
+  "options": {
+    "mode": "keyword_only",
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "expand": true
+  },
+  "cases": [
+    {
+      "id": "property",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "required_passage": {
+        "id": "property-exact-property",
+        "path": "api/LoadingManager.md",
+        "start_line": 52,
+        "end_line": 56,
+        "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+        "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+        "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6"
+      }
+    },
+    {
+      "id": "held-out",
+      "query": "What is the default Object3D.visible value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "required_passage": {
+        "id": "held-out-exact-property",
+        "path": "api/Object3D.md",
+        "start_line": 179,
+        "end_line": 183,
+        "text": "### .visible : boolean\n\nWhen set to `true`, the 3D object gets rendered.\n\nDefault is `true`.",
+        "text_sha256": "d135adf1ed40b1330a237d89420e1944a03e80ae36e5f60813016666c7afa672",
+        "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+      }
+    },
+    {
+      "id": "other-owner",
+      "query": "What is the default Material.visible value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "required_passage": {
+        "id": "other-owner-exact-property",
+        "path": "api/Material.md",
+        "start_line": 327,
+        "end_line": 331,
+        "text": "### .visible : boolean\n\nDefines whether 3D objects using this material are visible.\n\nDefault is `true`.",
+        "text_sha256": "4b8b4734bf31316677a18cfba154802b754cfa3f078fd166317ad6bf08ff2e7e",
+        "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec"
+      }
+    },
+    {
+      "id": "wrong-scope",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "control": "checked_scope_has_no_eligible_records"
+    },
+    {
+      "id": "unqualified",
+      "query": "TextureLoader manager",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "control": "complete_observation_and_selected_text_parity"
+    }
+  ],
+  "synthetic_controls": [
+    "whole identifiers and case",
+    "constructor mention does not count",
+    "multiple eligible exact records are ambiguous",
+    "excluded same-symbol record does not affect uniqueness",
+    "authority-excluded same-symbol record does not affect uniqueness",
+    "exact zero-keyword-signal record survives ordinary signal filter",
+    "distinct symbols in one query are ambiguous"
+  ]
+}
