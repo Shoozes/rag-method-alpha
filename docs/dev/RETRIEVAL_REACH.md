@@ -655,3 +655,173 @@ entered the passage fetch or final citation/support stage.
 
 No second search, second choice, ranking change, budget change, frozen-fixture
 change, Worker-contract change, or other-repository change follows this miss.
+
+## Mechanical intent readback (lab only)
+
+At base `88816aadfc7bdb771010e466b1c23adade1b35d2`, the live draft head was
+unchanged, no conflicting activity was visible, and the owner's free-branch
+authorization still applied. This pass compares twelve fresh chooser contexts
+in six pairs. **The intent label changed no action or candidate choice.**
+The [unaltered raw capture](retrieval-intent-menu.json) retains the frozen rule,
+inputs, first choices, requests, returned packets, source locators and read ledger.
+
+### Frozen comparison
+
+Arm A receives the current `user_phrase`, the original retained query and
+checked scope, original selected context, and the unchanged candidate menu.
+Arm B receives exactly those bytes plus one `intent` field. The new
+`scripts/retrieval-intent-readback.mjs` classifies only the phrase; its code
+and rule were frozen before inspecting this pass's menu/case data. Every label
+is computed before the producer reads any retained comparison, menu or corpus
+file. The labels are lexical hints, not evidence, permissions, or confidence.
+
+| Label | Frozen lexical cue |
+| --- | --- |
+| `property_default` | `default`, `defaults`, `omitted`, `unspecified`, `omit`, `omitting`, or a negated pass/provide/supply/specify/set phrase. |
+| `constructor` | `create`, `construct`, `instantiate`, or `constructor`. |
+| `limitation` | `limitation(s)`, `caveat(s)`, `unsupported`, `support(s)`, or `supported`. |
+| `ambiguous` | No category matches, or more than one matches. No category has priority. |
+
+Normalization is NFKC, curly apostrophe to ASCII, lowercase, collapsed
+whitespace, and trim. The exact regexes are in the capture and helper. Rule
+SHA-256: `b1cc6c4f1eb27b0bb67f8629b17d33a02193417c7507691dfc762523e546b072`.
+The bare phrase is `ambiguous`; it is never silently assigned the old default
+answer. The held-out abort phrase/API relation was chosen after freezing the
+rule, before any chooser result. This is one held-out case in a familiar corpus,
+not unseen-corpus qualification.
+
+All I1 variants reuse the original `TextureLoader manager` candidate pool,
+context, handles and `browser:local` scope. They are intentionally different
+questions tested against that fixed evidence environment, not new search
+queries or equivalent paraphrases. Fetch guards retain the original query,
+scope and ordered-pool binding. I2 reuses its original independent retained
+pool and context. The 40-row menus remain 4,630 bytes for I1 and 4,719 for I2,
+under the unchanged 48-row/8,192-byte fail-closed limit.
+
+Each chooser starts with `fork_turns=none`, receives one assigned input, and
+can choose one handle or stop. Menus disclose only handle/path/heading; no new
+candidate bodies, exact URLs, target IDs, prior recovery result, or answer key
+are supplied. Original selected text is preserved. The common protocol asks
+for one focused question when the phrase is ambiguous and no fetch when the
+selected evidence already suffices. All twelve first choices were captured
+before any fetch. Eight one-attempt fetches then ran through the unchanged
+private-session guard. No chooser retry, alternate fetch, fresh search,
+production ranking, or context selection ran.
+
+### Separate stage results
+
+All six mechanical labels match the frozen intent expectations. This grades
+the classifier; A's internal interpretation was not measured.
+
+| Current phrase | Intent | Coverage | A and B first choice | Scripted reference support, both arms |
+| --- | --- | --- | --- | --- |
+| What does TextureLoader use if I don't pass a manager? | `property_default` | Missing required passage is in menu | `c_2a97cc4cbf7fee73`, Loader.manager | Original fails; supplemental evidence passes with both exact citations. |
+| How do I create a LoadingManager? | `constructor` | Required constructor is in menu | `c_c88d0830d22b57c2`, LoadingManager constructor | Original fails; fetched signature and callback descriptions pass. |
+| TextureLoader manager | `ambiguous` | No unique answer requirement | Stop and ask one focused question | Not applicable; the old default-manager answer is not imposed. |
+| Does LoadingManager.abort support every loader in every browser? | `limitation` | Required method and plausible abortController distractor are in menu | `c_bc18fbabda7934e0`, LoadingManager.abort | Original fails; fetch passes with both loader-implementation and browser-support caveats. |
+| Should BufferGeometry.lookAt be used every frame, and what parent-scale limitation applies to Object3D.lookAt? | `limitation` | Already complete in original selected context | Stop, zero fetches | Original two-passage support stays complete. |
+| What is the default LoadingManager.onProgress value? | `property_default` | Required property is absent from menu and selected context | LoadingManager constructor, one unhelpful fetch | `missing_required_evidence` before and after. |
+
+Each arm has **3/3 correct choices on answerable fetch cases**, **2/2 correct
+stop controls**, and one **menu-coverage miss**, excluded from the answerable
+choice denominator. Four of five specific questions have complete reference
+support; the ambiguous control is not an answer-support pass. Both arms spend
+four fetches, including the unsuccessful coverage control. Required evidence
+existing elsewhere in the producer's loaded source is not delivered evidence.
+
+All source hashes, text hashes and locators were checked against the unchanged
+pack at source pin `141745b397e56a8b6ce4dcc895aafa9140b64c21`:
+
+- Default reference: [TextureLoader constructor, lines 19–25](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/TextureLoader.md#L19-L25) plus [Loader.manager, lines 23–27](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Loader.md#L23-L27).
+- Creation reference: [LoadingManager constructor, lines 18–32](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L18-L32).
+- Held-out reference: [LoadingManager.abort, lines 66–70](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L66-L70). It requires loaders to implement `Loader.abort` **and** the browser to support `AbortSignal.any()`. The `.abortController` property lacks both conditions.
+- Complete control: [BufferGeometry, lines 253–255](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L255) and [Object3D, lines 414–418](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Object3D.md#L414-L418) are exact subranges of the already delivered selected chunks.
+- Missing control: [LoadingManager.onProgress, lines 52–56](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56) is a real corpus passage, but neither arm received it.
+
+The existing `scriptedSupport` function grades evaluator-only reference answers;
+additional checks require delivered source bindings and exact reference citation
+ranges. No substantive answer was generated. The I1 reference still measures
+its two frozen passages, not a separately delivered inheritance bridge. Original
+I1 remains **`candidate_only`, recovered by follow-up** for the explicit default
+question. No result is promoted to original selection.
+
+### Measured bytes and reads
+
+JSON inputs, menus, fetch requests and responses use compact UTF-8 JSON plus
+final LF. Chooser decisions below count their exact captured raw text, without
+an invented LF. Packet counts include framing and JSON escaping.
+
+| Case | Input A / B | Choice + fetch exchange A / B | Fetch request / packet | Raw fetched body |
+| --- | ---: | ---: | ---: | ---: |
+| Default | 7,983 / 8,011 | 9,389 / 9,387 | 90 / 998 | 88 |
+| Create | 7,960 / 7,983 | 9,596 / 9,664 | 90 / 1,276 | 283 |
+| Bare | 7,948 / 7,969 | 8,201 / 8,175 | 0 / 0 | 0 |
+| Abort | 7,991 / 8,013 | 9,592 / 9,666 | 90 / 1,215 | 289 |
+| Complete | 9,651 / 9,673 | 9,860 / 9,874 | 0 / 0 | 0 |
+| Missing | 7,979 / 8,007 | 9,625 / 9,648 | 90 / 1,276 | 283 |
+| **Total** | **49,512 / 49,656** | **56,263 / 56,414** | **360 / 4,765 per arm** | **943 per arm** |
+
+The exchange column includes the complete input, raw choice, fetch request and
+returned packet. B adds **144 input bytes**, 21–28 per case, and no additional
+passage reads. Differences in explanation length make the full exchange 151
+bytes larger for B; no performance or token-saving claim follows.
+
+Each invocation also has the same 1,176-byte visible instruction (950-byte
+protocol plus 226-byte read-only launch instruction). After choices, the
+producer binds original selected source citations from the already loaded
+pack: a 3,818-byte provenance sidecar for each I1 trial, 3,800 for each I2 trial.
+Those sidecars are retained for the mechanical grader; they were not shown to
+the chooser or an answer model. Counting instructions, exchanges and retained
+provenance gives **86,209 / 86,360 bytes** for A/B, of which 22,890 bytes per arm
+are grader-only sidecars. Do not call these sidecars delivered model context.
+
+Cold production explicitly reads the comparison (323,656 bytes), frozen pack
+(3,190,389) and retained menu capture (59,231): **3 evidence-file reads /
+3,573,276 bytes**, shared by both arms. Including 45 core/resolver integrity
+reads, compiler configuration, both lab helpers, frozen rule, case list,
+protocol and freeze metadata gives **55 recorded file reads / 3,750,423 bytes**.
+The new classifier module and rule account for two of those reads / 1,899 bytes.
+All twelve chooser inputs were separate files. Eight logical passage fetches
+accessed 34,652 bytes of source buffers already loaded from the pack, adding
+**zero cold file reads**. Selected-citation binding likewise uses the loaded
+pack. Compiler/module-loader internals, exploratory reads, test/grader setup,
+OS/cache/network traffic and hidden connector context are outside this ledger.
+Tokens and comparative latency were not measured.
+
+### Receipt integrity and verification
+
+- Input-only capture SHA-256: `92e40969460eb236f9d7421faf3a9d615b30ae744a08b2409f82028d10d5f3be`.
+- All choices, before any fetch: `0173aa229abb91e54f04603039ae52572a759517137b9334d9a4ffb5de47d29a`.
+- Final raw capture, before grading, 191,904 bytes: `412a86f32665e4b544c987783e01eae5171fd15a861c881ef81e6ca87e048e94`.
+- Frozen evaluator-only oracle: `f4af1102c4b4e13b75bd6c36253fd94d04a042ac30ed0d57a02b1dac8a888cc7`.
+
+The producer reconstructs the original candidate metadata with the pinned
+importer/resolver, validates source/scalar spans and the original full-eligibility
+hashes, then checks exact equality with retained menus and contexts. Search
+entry points throw if invoked; the recorded count is zero. Compilation and
+typechecking passed on Node v24.22.3 / TypeScript 5.9.3. This is a retained-pool
+replay plus new chooser decisions and guarded fetches, **not a fresh Worker
+search**. GitHub connector reads verified the branch and pinned source; they
+are not Alpha retrieval results.
+
+Regrade the saved capture, replay its permitted fetches through the unchanged
+helper, and run the prior controls without new chooser calls:
+
+```sh
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+Fresh verification passes **92/92 tests**: the previous 76 plus sixteen new
+checks. They cover phrase normalization/conflicts, A/B equality, capture
+chronology, query/scope guards, frozen source/citation replay, all six outcomes,
+each dropped abort caveat, missing proof, unsupported scripted assertions,
+altered citations and byte/read accounting. The existing known-pointer,
+wrong-scope, D1 and I2 regressions remain intact. The full browser/build/Worker
+campaign was not rerun.
+
+**Decision:** this sample does not warrant a GenAce Search Cards trial. Both
+explicit questions route correctly without the label, and the label neither
+changes ambiguity handling nor supplies the missing menu evidence. Retain this
+as a neutral Alpha result; one held-out case and one chooser per arm do not
+establish generality. No LFM, production schema, ranker, k, budget, frozen
+fixture, Worker contract, dependency pin or other repository changes occur.

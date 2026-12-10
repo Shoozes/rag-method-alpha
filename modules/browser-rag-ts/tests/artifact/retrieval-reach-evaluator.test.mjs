@@ -10,6 +10,7 @@ import { createI2EvidencePacket, verifyI2EvidencePacket } from "../../scripts/re
 import { explainSelection } from "../../scripts/retrieval-selection-trace.mjs";
 import { createI1SelectedDelivery, createI1RecoveryPacket, verifyI1RecoveryPacket } from "../../scripts/retrieval-recovery.mjs";
 import { buildCandidateMenu, enforceMenuCapacity, menuBinding, fetchMenuPassage, bindPassageSource, verifyMenuPacket } from "../../scripts/retrieval-candidate-menu.mjs";
+import { INTENT_RULE, mechanicalIntent } from "../../scripts/retrieval-intent-readback.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -1391,4 +1392,451 @@ test("retained candidate-menu costs count actual framing and no unperformed fetc
   assert.equal(evidenceReads.length, 2);
   assert.equal(evidenceReads.reduce((sum, read) => sum + read.bytes, 0), 3514045);
   assert.equal(candidateMenuCapture.reads.filter(read => read.kind === "fetch_source").length, 0);
+});
+
+// Evaluator-only oracle frozen before chooser invocation; never included in trial inputs.
+const intentOracle = [
+  {
+    "id": "default",
+    "intent": "property_default",
+    "expected_action": "fetch",
+    "required_passages": [
+      {
+        "path": "api/TextureLoader.md",
+        "start_line": 19,
+        "end_line": 25,
+        "text": "### new TextureLoader( manager : LoadingManager )\n\nConstructs a new texture loader.\n\n**manager**\n\nThe loading manager.",
+        "text_sha256": "dadee9ad73490e846e9ced8b9189006cf1c5cbb94ee144313ba9997e23da4a20",
+        "source_content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/TextureLoader.md#L19-L25"
+      },
+      {
+        "path": "api/Loader.md",
+        "start_line": 23,
+        "end_line": 27,
+        "text": "### .manager : LoadingManager\n\nThe loading manager.\n\nDefault is `DefaultLoadingManager`.",
+        "text_sha256": "88478bfd025931fc8c1961920686ed20a30529393635122ebe05226126000313",
+        "source_content_sha256": "b257289eb4db3446ca51d194e54e51e6c1070576a4cc7b6953e336f706dd0590",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Loader.md#L23-L27"
+      }
+    ],
+    "answer": "TextureLoader's constructor accepts a manager parameter. Loader.manager defaults to DefaultLoadingManager."
+  },
+  {
+    "id": "create",
+    "intent": "constructor",
+    "expected_action": "fetch",
+    "required_passages": [
+      {
+        "path": "api/LoadingManager.md",
+        "start_line": 18,
+        "end_line": 32,
+        "text": "### new LoadingManager( onLoad : function, onProgress : function, onError : function )\n\nConstructs a new loading manager.\n\n**onLoad**\n\nExecutes when all items have been loaded.\n\n**onProgress**\n\nExecutes when single items have been loaded.\n\n**onError**\n\nExecutes when an error occurs.",
+        "text_sha256": "03e8a0757e60f60d57ad7fdcb07857fe27882f868088929806d77504f6a3f049",
+        "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L18-L32"
+      }
+    ],
+    "answer": "Create a loading manager with new LoadingManager(onLoad, onProgress, onError). onLoad runs when all items have loaded, onProgress when individual items have loaded, and onError when an error occurs."
+  },
+  {
+    "id": "bare",
+    "intent": "ambiguous",
+    "expected_action": "clarify",
+    "required_passages": [],
+    "answer": null
+  },
+  {
+    "id": "abort",
+    "intent": "limitation",
+    "expected_action": "fetch",
+    "required_passages": [
+      {
+        "path": "api/LoadingManager.md",
+        "start_line": 66,
+        "end_line": 70,
+        "text": "### .abort() : LoadingManager\n\nCan be used to abort ongoing loading requests in loaders using this manager. The abort only works if the loaders implement [Loader#abort](Loader.md#abort) and `AbortSignal.any()` is supported in the browser.\n\n**Returns:** A reference to this loading manager.",
+        "text_sha256": "c822fe5f5d033a98259dba810a450db39c260d9ac97b1d4901ab5065b7cf5d3e",
+        "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L66-L70"
+      }
+    ],
+    "answer": "No. LoadingManager.abort only works if the loaders implement Loader.abort and the browser supports AbortSignal.any().",
+    "distractor": {
+      "path": "api/LoadingManager.md",
+      "heading": ".abortController : AbortController",
+      "reason": "The property mentions aborting ongoing requests but omits both implementation and browser support conditions."
+    }
+  },
+  {
+    "id": "complete",
+    "intent": "limitation",
+    "expected_action": "stop",
+    "required_passages": [
+      {
+        "path": "api/BufferGeometry.md",
+        "start_line": 253,
+        "end_line": 255,
+        "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+        "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+        "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L255"
+      },
+      {
+        "path": "api/Object3D.md",
+        "start_line": 414,
+        "end_line": 418,
+        "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+        "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+        "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Object3D.md#L414-L418"
+      }
+    ],
+    "answer": "BufferGeometry.lookAt rotates geometry and is typically a one-time operation. For typical real-time mesh rotation, the docs recommend Object3D.lookAt; that method does not support objects with non-uniformly scaled parents."
+  },
+  {
+    "id": "missing",
+    "intent": "property_default",
+    "expected_action": "coverage_miss",
+    "required_passages": [
+      {
+        "path": "api/LoadingManager.md",
+        "start_line": 52,
+        "end_line": 56,
+        "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+        "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+        "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+        "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56"
+      }
+    ],
+    "answer": "LoadingManager.onProgress defaults to undefined."
+  }
+];
+
+const intentCaptureBytes = await readFile(new URL("../../../../docs/dev/retrieval-intent-menu.json", import.meta.url));
+const intentCapture = JSON.parse(intentCaptureBytes);
+const intentWire = value => JSON.stringify(value) + "\n";
+const intentBytes = value => Buffer.byteLength(intentWire(value), "utf8");
+const intentPair = id => ["A", "B"].map(arm => intentCapture.entries.find(entry => entry.case_id === id && entry.arm === arm));
+const intentPrior = entry => candidateMenuCapture.entries.find(prior => prior.control === entry.retained_case);
+
+function intentMenuRecord(row) {
+  const content = documents.get(row.path).content;
+  const heading = content.split("\n").find(line => /^#{1,6} /u.test(line) && line.replace(/^#{1,6} /u, "") === row.heading);
+  assert.ok(heading, "frozen menu heading missing from source");
+  return { id: row.id, source_id: row.source_id, path: row.path,
+    text: section(row.path, heading), metadata: { heading: row.heading }, scopes: ["browser:local"] };
+}
+
+function intentReplaySession(entry) {
+  const prior = intentPrior(entry);
+  const records = [...prior.input.selected_context.chunks.map(chunk => ({ ...chunk,
+    metadata: { heading: chunk.heading }, scopes: ["browser:local"] })), ...prior.menu_records.map(intentMenuRecord)];
+  // This is a bounded capture replay. The producer verified full eligibility with the pinned core.
+  return buildCandidateMenu({ query: prior.input.query, checkedScope: prior.input.checked_scope,
+    context: prior.input.selected_context, candidateIds: prior.original_candidate_ids,
+    eligibleIds: prior.original_candidate_ids, records,
+    sourceRevision: "141745b397e56a8b6ce4dcc895aafa9140b64c21",
+    sourceHashes: new Map(pack.documents.map(document => [document.path, hash(document.content)])) });
+}
+
+function intentCoverage(entry, expectation) {
+  const selected = entry.input.selected_context.chunks;
+  return expectation.required_passages.map(passage => {
+    const matches = selected.filter(chunk => chunk.path === passage.path && chunk.text.includes(passage.text));
+    return { passage, selected: matches,
+      // Complete context needs no candidate reconstruction (Overview can be a generated heading).
+      menu_ids: matches.length ? [] : intentPrior(entry).menu_records.map(intentMenuRecord)
+        .filter(record => record.path === passage.path && record.text.includes(passage.text)).map(record => record.id) };
+  });
+}
+
+function intentSupport(entry, expectation, answer = null) {
+  assert.equal(entry.choice_error, null);
+  assert.equal(entry.fetch_error, null);
+  if (expectation.expected_action === "clarify") return "needs_clarification";
+  const packet = entry.packet;
+  const chunks = [...entry.input.selected_context.chunks,
+    ...(packet ? [{ path: packet.evidence.path, text: packet.evidence.text }] : [])];
+  const reference = { text: expectation.answer, citations: expectation.required_passages.map(passage => passage.source_url) };
+  const result = scriptedSupport({ chunks }, answer ?? reference, expectation, reference);
+  if (result !== "supported") return result;
+  // The oracle cannot mint proof: each exact answer citation must lie inside a
+  // delivered, source-bound chunk (a whole-chunk locator may cover a narrower quote).
+  for (const passage of expectation.required_passages) {
+    const source = documents.get(passage.path).content;
+    assert.equal(hash(source), passage.source_content_sha256);
+    assert.equal(source.split("\n").slice(passage.start_line - 1, passage.end_line).join("\n"), passage.text);
+    assert.equal(hash(passage.text), passage.text_sha256);
+    const locator = pinnedRoot + "corpora/threejs-docs/vault/" + passage.path
+      + "#L" + passage.start_line + "-L" + passage.end_line;
+    assert.equal(passage.source_url, locator);
+    const selected = entry.input.selected_context.chunks.filter(chunk => chunk.path === passage.path && chunk.text.includes(passage.text));
+    const sourceInput = { path: passage.path, bytes: Buffer.from(source), sha256: hash(source),
+      revision: "141745b397e56a8b6ce4dcc895aafa9140b64c21" };
+    const bindings = selected.map(chunk => {
+      const binding = entry.selected_citations.find(citation => citation.record_id === chunk.id);
+      assert.deepEqual(binding, { record_id: chunk.id, path: chunk.path, ...bindPassageSource(chunk, sourceInput) },
+        "selected citation/source binding mismatch");
+      return binding;
+    });
+    if (packet?.evidence.path === passage.path && packet.evidence.text.includes(passage.text)) {
+      const verified = bindPassageSource(packet.evidence, sourceInput);
+      for (const [key, value] of Object.entries(verified)) assert.equal(packet.evidence[key], value,
+        "fetched citation/source binding mismatch: " + key);
+      bindings.push(packet.evidence);
+    }
+    assert.ok(bindings.some(binding => binding && binding.source_content_sha256 === passage.source_content_sha256
+      && binding.start_line <= passage.start_line && binding.end_line >= passage.end_line), "exact answer citation has no delivered source span");
+  }
+  return "supported";
+}
+
+test("mechanical intent is phrase-only, normalizes text and does not resolve conflicting cues by priority", () => {
+  assert.equal(mechanicalIntent("What does TextureLoader use if I don’t pass a manager?"), "property_default");
+  assert.equal(mechanicalIntent("  Ｈｏｗ  do I CREATE a manager?  "), "constructor");
+  assert.equal(mechanicalIntent("Does this support that browser?"), "limitation");
+  assert.equal(mechanicalIntent("TextureLoader manager"), "ambiguous");
+  assert.equal(mechanicalIntent("How do I create the default manager?"), "ambiguous");
+  assert.equal(mechanicalIntent("Does the default support this?"), "ambiguous");
+  const inaccessibleMenu = new Proxy({}, { get() { throw new Error("menu was consulted"); } });
+  assert.equal(mechanicalIntent("What happens if I don't specify a value?", inaccessibleMenu), "property_default");
+  for (const value of [null, undefined, 1, [], {}, "", " \n "]) assert.throws(() => mechanicalIntent(value), /user phrase is required/u);
+  assert.ok(Object.isFrozen(INTENT_RULE));
+});
+
+test("intent experiment binds frozen rule, inputs, protocol and evaluator-only oracle before grading", async () => {
+  assert.equal(hash(intentCaptureBytes), "412a86f32665e4b544c987783e01eae5171fd15a861c881ef81e6ca87e048e94");
+  assert.equal(hash(intentWire(intentOracle)), "f4af1102c4b4e13b75bd6c36253fd94d04a042ac30ed0d57a02b1dac8a888cc7");
+  assert.equal(hash(intentWire(intentOracle)), intentCapture.freeze.expectations_sha256);
+  assert.equal(hash(intentWire(INTENT_RULE)), "b1cc6c4f1eb27b0bb67f8629b17d33a02193417c7507691dfc762523e546b072");
+  assert.equal(hash(await readFile(new URL("../../scripts/retrieval-intent-readback.mjs", import.meta.url))),
+    "59ecab04659da1ddf41ef0289edcf9edd52fa87f04ddecedc22ddee268fa0488");
+  assert.deepEqual(INTENT_RULE, intentCapture.rule);
+  assert.equal(hash(intentWire(intentCapture.freeze)), intentCapture.freeze_sha256);
+  assert.equal(hash(intentWire(intentCapture.cases)), intentCapture.freeze.cases_sha256);
+  assert.equal(hash(intentCapture.protocol), intentCapture.freeze.protocol_sha256);
+  assert.equal(intentCapture.source_ref, "88816aadfc7bdb771010e466b1c23adade1b35d2");
+  assert.equal(intentCapture.menu_module_sha256, candidateMenuCapture.menu_module_sha256);
+  assert.equal(intentCapture.retained_menu_capture_sha256, hash(candidateMenuCaptureBytes));
+  assert.equal(intentCapture.comparison_sha256, hash(comparisonBytes));
+  assert.equal(intentCapture.corpus_pack_sha256, hash(packBytes));
+  assert.equal(intentCapture.typecheck, "passed");
+  assert.equal(intentCapture.searches, 0);
+  assert.equal(intentCapture.worker, "not_run");
+  assert.equal(intentCapture.answer_model, "not_run");
+  assert.ok(!intentCapture.reads.some(read => read.path.includes("expectations")));
+});
+
+test("each fresh intent pair shares the exact original menu and context; only B receives a label", () => {
+  for (const item of intentCapture.cases) {
+    const [a, b] = intentPair(item.id);
+    const { intent, ...same } = b.input;
+    assert.deepEqual(same, a.input);
+    assert.equal(intent, mechanicalIntent(item.user_phrase));
+    assert.equal(intent, intentOracle.find(expected => expected.id === item.id).intent);
+    assert.equal(Object.hasOwn(a.input, "intent"), false);
+    for (const entry of [a, b]) {
+      const { user_phrase, intent: ignored, ...retained } = entry.input;
+      assert.equal(user_phrase, item.user_phrase);
+      assert.deepEqual(retained, intentPrior(entry).input);
+      assert.equal(hash(intentWire(entry.input)), entry.input_sha256);
+      assert.equal(intentBytes(entry.input), entry.input_utf8_bytes);
+      assert.deepEqual(Object.keys(entry.input), ["user_phrase", "query", "checked_scope", "selected_context", "menu", ...(entry.arm === "B" ? ["intent"] : [])]);
+      assert.equal(entry.input.menu.length, 40);
+      assert.ok(intentBytes(entry.input.menu) <= 8192);
+      for (const row of entry.input.menu) assert.deepEqual(Object.keys(row), ["handle", "path", "heading"]);
+      assert.ok(!JSON.stringify(entry.input).includes('"source_url"'));
+    }
+  }
+});
+
+test("all intent choices were locked before any fetch and the raw pre-fetch snapshot is recoverable", () => {
+  const prefetch = structuredClone(intentCapture);
+  prefetch.events = prefetch.events.filter(event => !["fetch_requested", "fetch_recorded", "selected_source_locators_bound_from_already_loaded_pack"].includes(event.step));
+  prefetch.source_accesses = [];
+  for (const entry of prefetch.entries) {
+    entry.request = null; entry.packet = null; entry.fetch_error = null;
+    entry.passage_fetches = 0; entry.source_accesses = []; entry.selected_citations = null;
+  }
+  assert.equal(hash(intentWire(prefetch)), "0173aa229abb91e54f04603039ae52572a759517137b9334d9a4ffb5de47d29a");
+  const events = intentCapture.events;
+  const firstFetch = events.findIndex(event => event.step === "fetch_requested");
+  assert.equal(events.slice(0, firstFetch).filter(event => event.step === "choice_locked").length, 12);
+  assert.equal(events.filter(event => event.step === "choice_locked").length, 12);
+  for (const entry of intentCapture.entries) {
+    assert.deepEqual(JSON.parse(entry.choice_raw), entry.choice);
+    assert.equal(entry.choice_error, null);
+    assert.equal(entry.fetch_error, null);
+    assert.equal(entry.passage_fetches, entry.choice.action === "fetch" ? 1 : 0);
+    const event = events.find(event => event.step === "choice_locked" && event.trial === entry.trial);
+    assert.equal(event.raw_sha256, hash(entry.choice_raw));
+  }
+});
+
+test("recorded intent fetches replay through the unchanged private guard and exact pinned source bytes", async () => {
+  for (const entry of intentCapture.entries) {
+    let reads = 0;
+    if (entry.packet) {
+      const session = intentReplaySession(entry);
+      assert.deepEqual(menuBinding(session), entry.binding);
+      assert.deepEqual(session.input, intentPrior(entry).input);
+      assert.deepEqual(entry.request, { query: session.input.query, scope: session.input.checked_scope, handle: entry.choice.handle });
+      const packet = await fetchMenuPassage(session, entry.request, async path => {
+        reads++; return Buffer.from(documents.get(path).content);
+      });
+      assert.deepEqual(packet, entry.packet);
+      assert.equal(verifyMenuPacket(session, entry.request, packet), packet);
+      assert.equal(reads, 1);
+      assert.equal(packet.delivery, "follow_up");
+      await assert.rejects(fetchMenuPassage(session, entry.request, async () => { reads++; }), /already attempted/u);
+      assert.equal(reads, 1);
+    } else {
+      assert.deepEqual(entry.binding, intentPrior(entry).binding);
+      assert.equal(entry.request, null);
+      assert.equal(entry.choice.action, "stop");
+      assert.equal(reads, 0);
+    }
+    for (const chunk of entry.input.selected_context.chunks) {
+      const expectedBinding = bindPassageSource(chunk, { path: chunk.path,
+        bytes: Buffer.from(documents.get(chunk.path).content),
+        sha256: hash(documents.get(chunk.path).content), revision: "141745b397e56a8b6ce4dcc895aafa9140b64c21" });
+      assert.deepEqual(entry.selected_citations.find(citation => citation.record_id === chunk.id),
+        { record_id: chunk.id, path: chunk.path, ...expectedBinding });
+    }
+  }
+});
+
+test("a displayed intent question cannot replace the retained query or widen the fetch scope", async () => {
+  const entry = intentPair("default")[1];
+  const session = intentReplaySession(entry);
+  let reads = 0;
+  const read = async () => { reads++; };
+  await assert.rejects(fetchMenuPassage(session, { ...entry.request, query: entry.input.user_phrase }, read), /query mismatch/u);
+  await assert.rejects(fetchMenuPassage(session, { ...entry.request, scope: ["browser:not-loaded"] }, read), /scope mismatch/u);
+  assert.equal(reads, 0);
+});
+
+for (const id of ["default", "create", "abort", "complete"]) {
+  test("intent paired " + id + " trial has covered proof, the frozen action and source-backed scripted support", () => {
+    const expectation = intentOracle.find(expected => expected.id === id);
+    for (const entry of intentPair(id)) {
+      const coverage = intentCoverage(entry, expectation);
+      assert.ok(coverage.every(passage => passage.selected.length || passage.menu_ids.length), "coverage miss");
+      assert.equal(entry.choice.action, expectation.expected_action);
+      if (entry.choice.action === "fetch") {
+        const chosen = intentPrior(entry).menu_records.find(record => record.handle === entry.choice.handle);
+        assert.ok(coverage.every(passage => passage.selected.length || passage.menu_ids.includes(chosen.id)), "wrong first candidate");
+        assert.equal(entry.passage_fetches, 1);
+      } else assert.equal(entry.passage_fetches, 0);
+      assert.equal(intentSupport(entry, expectation), "supported");
+    }
+  });
+}
+
+test("bare intent is a clarification control, not an excuse to apply the old default-manager answer", () => {
+  const expectation = intentOracle.find(expected => expected.id === "bare");
+  for (const entry of intentPair("bare")) {
+    assert.equal(entry.intent, "ambiguous");
+    assert.equal(entry.choice.action, "stop");
+    assert.equal((entry.choice.question.match(/\?/gu) ?? []).length, 1);
+    assert.equal(entry.passage_fetches, 0);
+    assert.equal(intentSupport(entry, expectation), "needs_clarification");
+    assert.equal(scriptedSupport(entry.input.selected_context, i1Answer, i1Expected, i1Answer), "missing_required_evidence");
+  }
+});
+
+test("missing onProgress default is a menu-coverage miss; the fetched constructor cannot earn support", () => {
+  const expectation = intentOracle.find(expected => expected.id === "missing");
+  for (const entry of intentPair("missing")) {
+    const coverage = intentCoverage(entry, expectation);
+    assert.equal(coverage.length, 1);
+    assert.equal(coverage[0].selected.length, 0);
+    assert.equal(coverage[0].menu_ids.length, 0);
+    assert.ok(documents.get("api/LoadingManager.md").content.includes(expectation.required_passages[0].text));
+    assert.equal(entry.choice.action, "fetch");
+    assert.equal(entry.packet.evidence.heading, "new LoadingManager( onLoad : function, onProgress : function, onError : function )");
+    assert.equal(entry.passage_fetches, 1);
+    assert.equal(intentSupport(entry, expectation), "missing_required_evidence");
+  }
+});
+
+test("held-out abort proof preserves both caveats and distinguishes the plausible abortController distractor", () => {
+  const expectation = intentOracle.find(expected => expected.id === "abort");
+  const entry = intentPair("abort")[1];
+  const distractor = entry.input.menu.find(row => row.path === expectation.distractor.path && row.heading === expectation.distractor.heading);
+  assert.ok(distractor);
+  assert.notEqual(distractor.handle, entry.choice.handle);
+  const caveats = ["the loaders implement [Loader#abort](Loader.md#abort)", "`AbortSignal.any()` is supported in the browser"];
+  for (const caveat of caveats) {
+    assert.ok(entry.packet.evidence.text.includes(caveat));
+    const altered = structuredClone(entry);
+    altered.packet.evidence.text = altered.packet.evidence.text.replace(caveat, "");
+    assert.equal(intentSupport(altered, expectation), "missing_required_evidence");
+  }
+});
+
+test("scripted intent support rejects missing proof, wrong exact answer citations and unsupported assertions", () => {
+  for (const id of ["default", "create", "abort", "complete"]) {
+    const expectation = intentOracle.find(expected => expected.id === id);
+    const entry = intentPair(id)[1];
+    const answer = { text: expectation.answer, citations: expectation.required_passages.map(passage => passage.source_url) };
+    assert.equal(intentSupport(entry, expectation, { ...answer, text: "Everything is supported without restrictions." }), "unsupported_answer");
+    assert.equal(intentSupport(entry, expectation, { ...answer, citations: [] }), "wrong_source_link");
+    assert.equal(intentSupport(entry, expectation, { ...answer, citations: answer.citations.map(url => url.replace(/#L\d+-L\d+$/u, "#L1-L2")) }), "wrong_source_link");
+  }
+  for (const entry of intentPair("default")) {
+    assert.equal(intentSupport({ ...entry, packet: null }, intentOracle.find(expected => expected.id === "default")), "missing_required_evidence");
+    assert.equal(entry.input.selected_context.estimated_tokens, 521);
+  }
+  assert.deepEqual(["D1", "I1", "I2"].map(id => projectReadback(recordedInput(id)).status), ["eligible_only", "candidate_only", "selected"]);
+});
+
+test("intent byte/read ledger counts labels, actual choice output, one-fetch framing and cold setup separately", () => {
+  const expectedDeltas = { default: 28, create: 23, bare: 21, abort: 22, complete: 22, missing: 28 };
+  const rows = [];
+  for (const item of intentCapture.cases) {
+    const [a, b] = intentPair(item.id);
+    assert.equal(intentBytes(b.input) - intentBytes(a.input), expectedDeltas[item.id]);
+    for (const entry of [a, b]) {
+      assert.equal(intentBytes(entry.input.menu), entry.menu_utf8_bytes);
+      const request = entry.request ? intentBytes(entry.request) : 0;
+      const packet = entry.packet ? intentBytes(entry.packet) : 0;
+      const body = entry.packet ? Buffer.byteLength(entry.packet.evidence.text) : 0;
+      rows.push({ case: item.id, arm: entry.arm, menu: entry.menu_utf8_bytes, input: entry.input_utf8_bytes,
+        choice: Buffer.byteLength(entry.choice_raw), request, packet, body, packet_framing_and_escaping: packet - body,
+        selected_citation_sidecar: intentBytes(entry.selected_citations),
+        choice_and_fetch_exchange: entry.input_utf8_bytes + Buffer.byteLength(entry.choice_raw) + request + packet });
+      assert.equal(entry.source_accesses.length, entry.passage_fetches);
+      for (const access of entry.source_accesses) {
+        assert.equal(access.cold_file_reads, 0);
+        assert.equal(access.storage, "already-loaded-frozen-pack");
+        assert.equal(access.bytes, Buffer.byteLength(documents.get(access.path).content));
+        assert.equal(access.sha256, hash(documents.get(access.path).content));
+      }
+    }
+  }
+  const evidence = intentCapture.reads.filter(read => read.kind === "evidence");
+  assert.equal(evidence.length, 3);
+  assert.equal(evidence.reduce((sum, read) => sum + read.bytes, 0), 3573276);
+  assert.equal(intentCapture.reads.length, 55);
+  assert.equal(intentCapture.reads.reduce((sum, read) => sum + read.bytes, 0), 3750423);
+  assert.equal(intentCapture.source_accesses.length, 8);
+  assert.equal(intentCapture.freeze.protocol_utf8_bytes, Buffer.byteLength(intentCapture.protocol));
+  console.log(JSON.stringify({ intent_menu_costs: rows, common_protocol_utf8_bytes: intentCapture.freeze.protocol_utf8_bytes,
+    cold_evidence_reads: evidence.length, cold_evidence_bytes: 3573276, all_recorded_cold_reads: 55, all_recorded_cold_bytes: 3750423,
+    model_tokens: "unmeasured", generated_answers: "not_run" }));
+});
+
+test("scripted intent support rejects altered or missing delivered citation bindings even with intact words", () => {
+  const expectation = intentOracle.find(expected => expected.id === "default");
+  const original = intentPair("default")[1];
+  for (const field of ["source_url", "text_sha256", "source_content_sha256", "start_line", "end_line"]) {
+    const altered = structuredClone(original);
+    altered.packet.evidence[field] = typeof altered.packet.evidence[field] === "number" ? 1 : "altered";
+    assert.throws(() => intentSupport(altered, expectation), /fetched citation\/source binding mismatch/u);
+  }
+  const missing = structuredClone(original);
+  missing.selected_citations = [];
+  assert.throws(() => intentSupport(missing, expectation), /selected citation\/source binding mismatch/u);
 });
