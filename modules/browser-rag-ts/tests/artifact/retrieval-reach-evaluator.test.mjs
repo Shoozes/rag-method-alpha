@@ -6,6 +6,7 @@ import { fileURLToPath } from "node:url";
 import test from "node:test";
 import { evaluateRetrievalReach, validateRetrievalReachFixtures } from "../../scripts/retrieval-reach-evaluator.mjs";
 import { projectReadback, readRecordedCase } from "../../scripts/retrieval-readback.mjs";
+import { createI2EvidencePacket, verifyI2EvidencePacket } from "../../scripts/retrieval-evidence.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -435,4 +436,167 @@ test("readback CLI emits the compact view and refuses invalid requests", () => {
     assert.equal(invalid.stdout, "");
   }
 });
+
+const narrowSpans = [
+  { path: "api/BufferGeometry.md", start_line: 253, end_line: 255 },
+  { path: "api/Object3D.md", start_line: 414, end_line: 418 },
+];
+
+function narrowInput() {
+  return { comparisonBytes, requestedQuery: "BufferGeometry lookAt", requestedScope: ["browser:local"],
+    evidencePointer: evidencePointers.I2,
+    sources: Object.fromEntries(narrowSpans.map(({ path }) => [path, documents.get(path).content])) };
+}
+
+function directRangeFrames() {
+  return narrowSpans.map(({ path, start_line, end_line }) => JSON.stringify({
+    source_url: pinnedRoot + "corpora/threejs-docs/vault/" + path + "#L" + start_line + "-L" + end_line,
+    text: documents.get(path).content.split("\n").slice(start_line - 1, end_line).join("\n"),
+  }) + "\n");
+}
+
+function retainedContextPointer(id) {
+  const ref = readRecordedCase(comparison, id).row.context_ref;
+  const lines = comparisonBytes.toString("utf8").split("\n");
+  const start = lines.indexOf('    "' + ref + '": {');
+  assert.ok(start >= 0);
+  let end = start + 1;
+  while (!/^    },?$/.test(lines[end])) end += 1;
+  return pinnedRoot + "docs/dev/retrieval-reach-pilot.json#L" + (start + 1) + "-L" + (end + 1);
+}
+
+test("narrow I2 packet contains only two source-bound excerpts of selected chunks", () => {
+  const input = narrowInput();
+  const packet = createI2EvidencePacket(input);
+  assert.equal(verifyI2EvidencePacket(packet, input), packet);
+  assert.equal(packet.query, "BufferGeometry lookAt");
+  assert.equal(packet.query_id, "reach-13");
+  assert.deepEqual(packet.scope, ["browser:local"]);
+  assert.equal(packet.context_sha256, recordedInput("I2").row.context_ref);
+  assert.deepEqual(packet.excerpts.map((item) => Buffer.byteLength(item.text, "utf8")), [249, 188]);
+  assert.deepEqual(packet.excerpts.map(({ path, start_line, end_line }) => ({ path, start_line, end_line })), narrowSpans);
+  assert.deepEqual(packet.excerpts.map((item) => item.source_url), answerLinks);
+  for (const item of packet.excerpts) {
+    const chunk = recordedInput("I2").context.chunks.find((entry) => entry.id === item.chunk_id);
+    assert.equal(chunk.path, item.path);
+    assert.ok(chunk.text.includes(item.text));
+  }
+});
+
+test("narrow fetch rejects valid-looking pointers for the wrong query or source span", () => {
+  const input = narrowInput();
+  assert.throws(() => createI2EvidencePacket({ ...input, evidencePointer: retainedContextPointer("I1") }), /pointer query\/span mismatch/u);
+  assert.throws(() => createI2EvidencePacket({ ...input, evidencePointer: evidencePointers.I2.replace("#L4643", "#L4644") }), /pointer query\/span mismatch/u);
+  assert.throws(() => createI2EvidencePacket({ ...input, evidencePointer: answerLinks[1].replace("-L418", "-L417") }), /pointer query\/span mismatch/u);
+  assert.throws(() => createI2EvidencePacket({ ...input, requestedQuery: "TextureLoader manager" }), /query mismatch/u);
+  assert.throws(() => createI2EvidencePacket({ ...input, requestedScope: ["browser:not-loaded"] }), /scope mismatch/u);
+});
+
+test("packet verification rejects changed bindings, text, citations and extra excerpts", () => {
+  const input = narrowInput();
+  const original = createI2EvidencePacket(input);
+  const mutations = [
+    (packet) => { packet.query = "TextureLoader manager"; },
+    (packet) => { packet.query_id = "reach-9"; },
+    (packet) => { packet.scope = ["browser:not-loaded"]; },
+    (packet) => { packet.context_sha256 = recordedInput("I1").row.context_ref; },
+    (packet) => { packet.excerpts[0].chunk_id = recordedInput("I2").context.chunks[1].id; },
+    (packet) => { packet.excerpts[0].path = "api/Object3D.md"; },
+    (packet) => { packet.excerpts[1].end_line = 417; },
+    (packet) => { packet.excerpts[1].source_url = answerLinks[1].replace("-L418", "-L417"); },
+    (packet) => { packet.excerpts[1].text = packet.excerpts[1].text.replace(caveat, ""); },
+    (packet) => { packet.excerpts.pop(); },
+    (packet) => { packet.excerpts.push(packet.excerpts[0]); },
+    (packet) => { packet.answer = scriptedAnswer; },
+  ];
+  for (const mutate of mutations) {
+    const changed = structuredClone(original);
+    mutate(changed);
+    assert.throws(() => verifyI2EvidencePacket(changed, input), /packet query\/scope\/chunk\/source-span\/text mismatch/u);
+  }
+});
+
+test("narrow extraction rejects stale comparison and source bytes before returning evidence", () => {
+  const input = narrowInput();
+  assert.throws(() => createI2EvidencePacket({ ...input, comparisonBytes: Buffer.concat([comparisonBytes, Buffer.from(" ")]) }), /comparison hash mismatch/u);
+  const changed = { ...input, sources: { ...input.sources, "api/Object3D.md": "\n" + input.sources["api/Object3D.md"] } };
+  assert.throws(() => createI2EvidencePacket(changed), /source hash mismatch/u);
+});
+
+test("A full context, B narrow packet and C known direct ranges pass the same support grader", () => {
+  const input = narrowInput();
+  const packet = verifyI2EvidencePacket(createI2EvidencePacket(input), input);
+  const direct = directRangeFrames().map((frame, index) => ({ path: narrowSpans[index].path, ...JSON.parse(frame) }));
+  const views = [recordedInput("I2").context, { chunks: packet.excerpts }, { chunks: direct }];
+  for (const view of views) {
+    assert.equal(scriptedSupport(view, scriptedAnswer), "supported");
+    assert.equal(scriptedSupport(view, { ...scriptedAnswer, text: "Geometry and object lookAt have no distinction or parent-scale limit." }), "unsupported_answer");
+    assert.equal(scriptedSupport(view, { ...scriptedAnswer, citations: [answerLinks[0]] }), "wrong_source_link");
+    const dropped = structuredClone(view);
+    dropped.chunks.find((item) => item.path === "api/Object3D.md").text =
+      dropped.chunks.find((item) => item.path === "api/Object3D.md").text.replace(caveat, "");
+    assert.equal(scriptedSupport(dropped, scriptedAnswer), "missing_required_evidence");
+  }
+});
+
+test("narrow delivery counts all framing and separates repeated cold producer reads", () => {
+  const input = narrowInput();
+  const packet = createI2EvidencePacket(input);
+  const readbackBytes = Buffer.byteLength(JSON.stringify(projectReadback(recordedInput("I2"))) + "\n", "utf8");
+  const packetBytes = Buffer.byteLength(JSON.stringify(packet) + "\n", "utf8");
+  const directFrames = directRangeFrames();
+  const directBytes = directFrames.reduce((sum, frame) => sum + Buffer.byteLength(frame, "utf8"), 0);
+  const bodyBytes = packet.excerpts.reduce((sum, item) => sum + Buffer.byteLength(item.text, "utf8"), 0);
+  const sourceBytes = Object.values(input.sources).reduce((sum, source) => sum + Buffer.byteLength(source, "utf8"), 0);
+  assert.equal(bodyBytes, 437);
+  assert.equal(readbackBytes, 256);
+  assert.equal(packetBytes, 1244);
+  assert.equal(sourceBytes, 33307);
+  assert.equal(comparisonBytes.length, 323656);
+  assert.ok(readbackBytes + packetBytes < 5450);
+  console.log(JSON.stringify({ lab_narrow_cost: {
+    lane: "retained-evidence-delivery-serialization",
+    A: { delivered_payloads: 1, utf8_bytes: 5450 },
+    B: { delivered_payloads: 2, readback_utf8_bytes: readbackBytes, packet_utf8_bytes: packetBytes,
+      excerpt_body_utf8_bytes: bodyBytes, packet_framing_utf8_bytes: packetBytes - bodyBytes,
+      total_utf8_bytes: readbackBytes + packetBytes,
+      cold_data_file_reads: 4, cold_data_file_bytes: 2 * comparisonBytes.length + sourceBytes },
+    C: { delivered_payloads: 2, excerpt_body_utf8_bytes: bodyBytes,
+      framed_utf8_bytes: directBytes, framing_utf8_bytes: directBytes - bodyBytes,
+      connector_internal_reads: "unknown" },
+    model_tokens: null, answer_model: "not_run", fresh_worker: "not_run" } }));
+});
+
+test("narrow I2 fetch does not mutate or promote D1 and I1 reach", () => {
+  const before = ["D1", "I1"].map((id) => JSON.stringify(projectReadback(recordedInput(id))));
+  const input = narrowInput();
+  createI2EvidencePacket(input);
+  verifyI2EvidencePacket(createI2EvidencePacket(input), input);
+  assert.deepEqual(["D1", "I1"].map((id) => JSON.stringify(projectReadback(recordedInput(id)))), before);
+  assert.equal(projectReadback(recordedInput("D1")).status, "eligible_only");
+  assert.equal(projectReadback(recordedInput("I1")).status, "candidate_only");
+});
+
+test("narrow CLI follows the existing readback once and refuses invalid selectors", () => {
+  const script = fileURLToPath(new URL("../../scripts/retrieval-evidence.mjs", import.meta.url));
+  const invoke = (...args) => spawnSync(process.execPath, [script, ...args], { encoding: "utf8" });
+  const readback = projectReadback(recordedInput("I2"));
+  const output = invoke("--pointer", readback.evidence_pointer, "--query", "BufferGeometry lookAt", "--scope", "browser:local");
+  assert.equal(output.status, 0, output.stderr);
+  assert.equal(Buffer.byteLength(output.stdout, "utf8"), 1244);
+  assert.deepEqual(JSON.parse(output.stdout), createI2EvidencePacket(narrowInput()));
+  for (const args of [
+    [], ["--pointer"], ["--pointer", retainedContextPointer("I1")],
+    ["--pointer", evidencePointers.I2.replace("#L4643", "#L4644")],
+    ["--pointer", evidencePointers.I2, "--query", "TextureLoader manager"],
+    ["--pointer", evidencePointers.I2, "--scope", "browser:not-loaded"],
+    ["--pointer", evidencePointers.I2, "--pointer", evidencePointers.I2],
+    ["--unknown", "value"],
+  ]) {
+    const invalid = invoke(...args);
+    assert.notEqual(invalid.status, 0);
+    assert.equal(invalid.stdout, "");
+  }
+});
+
 

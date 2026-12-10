@@ -159,3 +159,89 @@ Fresh Node v24.22.3 checks passed all 30 evaluator/readback tests: the existing
 missing-query control were not run because the module's TypeScript toolchain
 was not prepared. The original reach gate remains incomplete for D1/I1.
 
+## Narrow I2 evidence fetch (lab only)
+
+This follow-up keeps the readback unchanged and adds
+`modules/browser-rag-ts/scripts/retrieval-evidence.mjs`. The new CLI accepts
+the existing I2 pointer as a selector for a source-verified projection of the
+recorded selected chunks. Opening that URL directly still returns the full
+context block; this is a lab fetch command, not a new GitHub endpoint or Worker
+response. It supports only the retained `BufferGeometry lookAt` query in
+`browser:local`, corrected k8 with expansion.
+
+Run from the repository root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-readback.mjs --case I2
+node modules/browser-rag-ts/scripts/retrieval-evidence.mjs --pointer 'https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/docs/dev/retrieval-reach-pilot.json#L4643-L4705' --query 'BufferGeometry lookAt' --scope browser:local
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The producer verifies the same pinned comparison SHA-256 as the readback,
+its query/scope binding and referenced tables, selected chunk membership, and
+the full frozen source hashes. It locates each selected chunk uniquely in its
+source, derives the excerpt from that chunk, and checks its absolute source
+lines and passage hash. The packet carries query ID `reach-13`, query, scope,
+context hash, and exactly these two excerpts with chunk IDs and citations:
+
+| Source at `141745b397e56a8b6ce4dcc895aafa9140b64c21` | Selected chunk ID | Excerpt UTF-8 bytes |
+| --- | --- | ---: |
+| [BufferGeometry.md:253–255](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L255) | `24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7` | 249 |
+| [Object3D.md:414–418](https://github.com/Shoozes/rag-method-alpha/blob/141745b397e56a8b6ce4dcc895aafa9140b64c21/corpora/threejs-docs/vault/api/Object3D.md#L414-L418) | `9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d` | 188 |
+
+The full source SHA-256 values are respectively
+`1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095`
+and `24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110`.
+The query-bound context hash is
+`11cb4ccdf2dc59f5ffed8834f9b7a771b9a52ac1cca7e7706f6c70520c0e2d76`.
+
+### Measured delivery and producer costs
+
+| Route | Visible delivery reads | Body bytes | Framing/readback bytes | Delivered UTF-8 bytes |
+| --- | --- | ---: | ---: | ---: |
+| A: full I2 context block | 1 GitHub connector range read | 2,530 | 2,920 JSON | 5,450 |
+| B: unchanged readback, then narrow packet | 1 local readback + 1 local evidence fetch | 437 | 807 packet JSON + 256 readback | 1,500 |
+| C: two already-known pinned source ranges | 2 GitHub connector range reads | 437 | 352 lab citation/JSON framing | 789 |
+
+A and C were actually read through the GitHub connector. Their returned text
+matched the retained selected chunks and the narrow packet. C frames each
+range as compact `{source_url,text}` JSON plus LF; its 789 bytes include that
+explicit delivery format, not hidden connector/network envelopes. B includes
+both CLI newlines and all binding metadata. No answer text is included in any
+delivery count.
+
+The two B commands were also executed in separate Node processes with
+evidence-file reads observed at the `readFile` boundary. The readback consumed
+the 323,656-byte comparison once. The packet producer consumed it again plus
+the 12,251-byte BufferGeometry and 21,056-byte Object3D source files:
+three reads / 356,963 bytes for the fetch, or **four reads / 680,619 bytes**
+for B end to end. Those cold producer inputs are separate from the 1,500
+delivered bytes. Module loading and OS/network overhead are not included;
+connector-internal reads and physical disk/cache behavior are unknown.
+
+The packet output (compact JSON plus LF) hashes to
+`093682625ffaa1f4ec6f748432137418f171d73519b503b5ee4c3141d4f97b5e`;
+the unchanged readback output hashes to
+`46518d2543a6fe1298ba4a708e64b3306b991894f20cf5ffb61978abbff0c9ec`.
+
+### Verification and limits
+
+All **38 focused evaluator/readback tests passed** on Node v24.22.3: the
+existing 30 plus eight narrow-fetch tests. The unchanged scripted support
+grader accepts A, B and C for the same geometry-versus-object distinction,
+non-uniform parent-scale caveat, and both exact citations. Dropping the caveat,
+changing the reference answer or omitting a citation fails the appropriate
+check. Valid-looking pointers for I1 or an altered I2 range, a wrong query or
+scope, stale comparison/source bytes, altered chunk/span/citation fields and
+extra excerpts are rejected.
+
+This proves a smaller delivered representation of already-selected evidence:
+B saves 3,950 delivered bytes relative to A while retaining the required
+support. It does not show a smaller producer workload. C is a connector
+shortcut with known locators, not evidence of Alpha retrieval. D1 stays
+`eligible_only`, I1 stays `candidate_only`, and I2 stays `selected`;
+a fallback or projection does not promote a case. No fresh Worker retrieval,
+answer-model run, token measurement, latency benchmark, ranking change or
+frozen fixture/schema change was performed.
+
+
