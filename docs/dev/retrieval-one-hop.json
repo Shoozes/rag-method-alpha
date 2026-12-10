@@ -1,0 +1,1936 @@
+{
+  "inspection_ref": "d5336ddd3183d2a8d4a27058a86c4772d92ccaf3",
+  "fixture_sha256": "bec532d541517e4e71c048a2a6b99e7f84fd06a8df2cd061ac26a732f4218751",
+  "raw_capture_sha256": "0264e00caf089c1bdbf15321637652020d303be192cfda3692a468d920711890",
+  "raw_capture_bytes": 384157,
+  "capture_before_grading": true,
+  "production_sources_stable": true,
+  "exact_symbol_experiment_unchanged": true,
+  "known_I2_no_expansion_and_current_observation_and_text_parity": true,
+  "searches": {
+    "worker": 3,
+    "core": 24
+  },
+  "original_I2_evaluations": {
+    "no_expansion": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "passed": 0,
+        "failed": 1
+      },
+      "results": [
+        {
+          "id": "I2",
+          "query": "BufferGeometry lookAt",
+          "query_id": "onehop-3",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "object3d-lookat-parent-scale-limitation"
+          ],
+          "passages": [
+            {
+              "id": "buffergeometry-lookat-recommendation",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 255,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            },
+            {
+              "id": "object3d-lookat-parent-scale-limitation",
+              "path": "api/Object3D.md",
+              "start_line": 414,
+              "end_line": 418,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "eligible_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        }
+      ]
+    },
+    "current_expansion": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "results": [
+        {
+          "id": "I2",
+          "query": "BufferGeometry lookAt",
+          "query_id": "onehop-5",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "buffergeometry-lookat-recommendation",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 255,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            },
+            {
+              "id": "object3d-lookat-parent-scale-limitation",
+              "path": "api/Object3D.md",
+              "start_line": 414,
+              "end_line": 418,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+              "matched": true,
+              "context_chunk_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "indexed_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "eligible_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "candidate_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "selected_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    },
+    "precise_one_hop": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 1,
+        "passed": 1,
+        "failed": 0
+      },
+      "results": [
+        {
+          "id": "I2",
+          "query": "BufferGeometry lookAt",
+          "query_id": "onehop-7",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "buffergeometry-lookat-recommendation",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 255,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            },
+            {
+              "id": "object3d-lookat-parent-scale-limitation",
+              "path": "api/Object3D.md",
+              "start_line": 414,
+              "end_line": 418,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+              "matched": true,
+              "context_chunk_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "indexed_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "eligible_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "candidate_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "selected_record_ids": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "scope": [
+        "browser:local"
+      ],
+      "syntax": "markdown",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "worker-implementation-under-node",
+          "evidence": {
+            "passed": false,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "id": "buffergeometry-lookat-recommendation",
+                "path": "api/BufferGeometry.md",
+                "start_line": 253,
+                "end_line": 255,
+                "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+                "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+                "indexed_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "candidate_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "selected_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "matched": true
+              },
+              {
+                "id": "object3d-lookat-parent-scale-limitation",
+                "path": "api/Object3D.md",
+                "start_line": 414,
+                "end_line": 418,
+                "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+                "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+                "indexed_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "candidate_ids": [],
+                "selected_ids": [],
+                "matched": false
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": null,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "context_tokens_estimate": 725,
+          "bytes": {
+            "selected_bodies_utf8": 1827,
+            "context_packet_utf8": 3532,
+            "citation_frame_utf8": 3829,
+            "delivered_utf8": 7363
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "worker-implementation-under-node",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "id": "buffergeometry-lookat-recommendation",
+                "path": "api/BufferGeometry.md",
+                "start_line": 253,
+                "end_line": 255,
+                "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+                "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+                "indexed_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "candidate_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "selected_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "matched": true
+              },
+              {
+                "id": "object3d-lookat-parent-scale-limitation",
+                "path": "api/Object3D.md",
+                "start_line": 414,
+                "end_line": 418,
+                "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+                "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+                "indexed_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "candidate_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "selected_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": null,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "context_tokens_estimate": 898,
+          "bytes": {
+            "selected_bodies_utf8": 2530,
+            "context_packet_utf8": 4331,
+            "citation_frame_utf8": 3811,
+            "delivered_utf8": 8144
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 46,
+            "accepted_targets": 4,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 8
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [
+                "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1",
+                "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e"
+              ],
+              "added": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d",
+                "67761bc87810686b84477d224a7a13c4e26e1159a862fc18cc270d441d9892cc"
+              ]
+            },
+            "selected": {
+              "removed": [
+                "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e",
+                "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1"
+              ],
+              "added": [
+                "67761bc87810686b84477d224a7a13c4e26e1159a862fc18cc270d441d9892cc",
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "worker-implementation-under-node",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "id": "buffergeometry-lookat-recommendation",
+                "path": "api/BufferGeometry.md",
+                "start_line": 253,
+                "end_line": 255,
+                "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+                "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+                "indexed_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "candidate_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "selected_ids": [
+                  "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+                ],
+                "matched": true
+              },
+              {
+                "id": "object3d-lookat-parent-scale-limitation",
+                "path": "api/Object3D.md",
+                "start_line": 414,
+                "end_line": 418,
+                "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+                "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+                "indexed_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "candidate_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "selected_ids": [
+                  "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": null,
+          "candidate_count": 48,
+          "selected_count": 8,
+          "context_tokens_estimate": 898,
+          "bytes": {
+            "selected_bodies_utf8": 2530,
+            "context_packet_utf8": 4331,
+            "citation_frame_utf8": 3811,
+            "delivered_utf8": 8144
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 48,
+            "accepted_targets": 3,
+            "explicit_link_attempts": 10,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [
+                "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1",
+                "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e"
+              ],
+              "added": [
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d",
+                "67761bc87810686b84477d224a7a13c4e26e1159a862fc18cc270d441d9892cc"
+              ]
+            },
+            "selected": {
+              "removed": [
+                "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e",
+                "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1"
+              ],
+              "added": [
+                "67761bc87810686b84477d224a7a13c4e26e1159a862fc18cc270d441d9892cc",
+                "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wiki",
+      "query": "atlas persistence durable storage rule",
+      "scope": [
+        "lab:wiki"
+      ],
+      "syntax": "wiki",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": false,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "wiki-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "de634466bd142483b6c3b45691658e47b53e1d9477e71150135907f10485605e",
+                "indexed_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "candidate_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "selected_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [],
+                "matched": false
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 427,
+          "bytes": {
+            "selected_bodies_utf8": 625,
+            "context_packet_utf8": 2246,
+            "citation_frame_utf8": 3347,
+            "delivered_utf8": 5595
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "wiki-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "de634466bd142483b6c3b45691658e47b53e1d9477e71150135907f10485605e",
+                "indexed_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "candidate_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "selected_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 498,
+          "bytes": {
+            "selected_bodies_utf8": 874,
+            "context_packet_utf8": 2501,
+            "citation_frame_utf8": 3389,
+            "delivered_utf8": 5892
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 14,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [
+                "09f31bb7d83b20c25fcff52f353a87294a79704212007be109f6d347abc1ea33"
+              ],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "wiki-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "de634466bd142483b6c3b45691658e47b53e1d9477e71150135907f10485605e",
+                "indexed_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "candidate_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "selected_ids": [
+                  "e5e780cc3c9924c2611645d810bc032a03b1d46c5dcf9d0c4c6c1fbd6d339ae0"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 498,
+          "bytes": {
+            "selected_bodies_utf8": 874,
+            "context_packet_utf8": 2501,
+            "citation_frame_utf8": 3389,
+            "delivered_utf8": 5892
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 14,
+            "accepted_targets": 1,
+            "explicit_link_attempts": 2,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [
+                "09f31bb7d83b20c25fcff52f353a87294a79704212007be109f6d347abc1ea33"
+              ],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "markdown",
+      "query": "atlas persistence durable storage rule",
+      "scope": [
+        "lab:markdown"
+      ],
+      "syntax": "markdown",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": false,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "markdown-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "39b352e367e996220bae37469b0fbfa2880a58468e5e0b19acaff9d18c65fc93",
+                "indexed_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "candidate_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "selected_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [],
+                "matched": false
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 432,
+          "bytes": {
+            "selected_bodies_utf8": 636,
+            "context_packet_utf8": 2261,
+            "citation_frame_utf8": 3355,
+            "delivered_utf8": 5618
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "markdown-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "39b352e367e996220bae37469b0fbfa2880a58468e5e0b19acaff9d18c65fc93",
+                "indexed_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "candidate_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "selected_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 503,
+          "bytes": {
+            "selected_bodies_utf8": 885,
+            "context_packet_utf8": 2516,
+            "citation_frame_utf8": 3397,
+            "delivered_utf8": 5915
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 14,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [
+                "09f31bb7d83b20c25fcff52f353a87294a79704212007be109f6d347abc1ea33"
+              ],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": {
+            "passed": true,
+            "receipt_errors": [],
+            "passages": [
+              {
+                "path": "markdown-anchor.md",
+                "start_line": 1,
+                "end_line": 3,
+                "text_sha256": "39b352e367e996220bae37469b0fbfa2880a58468e5e0b19acaff9d18c65fc93",
+                "indexed_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "candidate_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "selected_ids": [
+                  "697aa258659aed17c841ed0495ad9e0ceedbff125583e9d2c9dcc76c1435c789"
+                ],
+                "matched": true
+              },
+              {
+                "path": "decision-log.md",
+                "start_line": 3,
+                "end_line": 9,
+                "text_sha256": "5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8",
+                "indexed_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "candidate_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "selected_ids": [
+                  "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+                ],
+                "matched": true
+              }
+            ]
+          },
+          "receipt_errors": [],
+          "control": null,
+          "high_backlink_distractor": {
+            "target_ids": [
+              "4bc3b28b3763c72a48d4bc68d4c4f50346e51ca7830d00e06c9b044c5cc1bcad"
+            ],
+            "incoming_eligible_record_count": 12,
+            "candidate": false,
+            "selected": false,
+            "signalled": false,
+            "passed": true
+          },
+          "candidate_count": 14,
+          "selected_count": 8,
+          "context_tokens_estimate": 503,
+          "bytes": {
+            "selected_bodies_utf8": 885,
+            "context_packet_utf8": 2516,
+            "citation_frame_utf8": 3397,
+            "delivered_utf8": 5915
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 14,
+            "accepted_targets": 1,
+            "explicit_link_attempts": 2,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [
+                "09f31bb7d83b20c25fcff52f353a87294a79704212007be109f6d347abc1ea33"
+              ],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "wrong-scope",
+      "query": "restricted sentinel",
+      "scope": [
+        "lab:wrong-scope"
+      ],
+      "syntax": "wiki",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "deny_target",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": null,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 56,
+          "bytes": {
+            "selected_bodies_utf8": 86,
+            "context_packet_utf8": 310,
+            "citation_frame_utf8": 449,
+            "delivered_utf8": 761
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "deny_target",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 56,
+          "bytes": {
+            "selected_bodies_utf8": 86,
+            "context_packet_utf8": 310,
+            "citation_frame_utf8": 449,
+            "delivered_utf8": 761
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "deny_target",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [
+              "not_eligible_or_missing_document"
+            ],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 56,
+          "bytes": {
+            "selected_bodies_utf8": 86,
+            "context_packet_utf8": 310,
+            "citation_frame_utf8": 449,
+            "delivered_utf8": 761
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 1,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-wiki",
+      "query": "missing sentinel",
+      "scope": [
+        "lab:missing-wiki"
+      ],
+      "syntax": "wiki",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": null,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 51,
+          "bytes": {
+            "selected_bodies_utf8": 60,
+            "context_packet_utf8": 279,
+            "citation_frame_utf8": 451,
+            "delivered_utf8": 732
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [
+              "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+            ],
+            "target_signals": [
+              {
+                "target_id": "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929",
+                "anchor_id": "58ddb358a796e713e0d345048550a3579a5287c343501f434b7f8f83a9f6bacc"
+              }
+            ],
+            "precise_statuses": [],
+            "context_gate_passed": false,
+            "resolution_gate_passed": false,
+            "passed": false
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 2,
+          "selected_count": 2,
+          "context_tokens_estimate": 175,
+          "bytes": {
+            "selected_bodies_utf8": 384,
+            "context_packet_utf8": 807,
+            "citation_frame_utf8": 909,
+            "delivered_utf8": 1718
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            },
+            "selected": {
+              "removed": [],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [
+              "missing_heading"
+            ],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 51,
+          "bytes": {
+            "selected_bodies_utf8": 60,
+            "context_packet_utf8": 279,
+            "citation_frame_utf8": 451,
+            "delivered_utf8": 732
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 1,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "missing-markdown",
+      "query": "missing sentinel",
+      "scope": [
+        "lab:missing-markdown"
+      ],
+      "syntax": "markdown",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": null,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 56,
+          "bytes": {
+            "selected_bodies_utf8": 75,
+            "context_packet_utf8": 298,
+            "citation_frame_utf8": 459,
+            "delivered_utf8": 759
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [
+              "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+            ],
+            "target_signals": [
+              {
+                "target_id": "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929",
+                "anchor_id": "1a911cdcc4550767c77c2cde6f0fbf3be7f330582301d7976ef579d9cbe222c4"
+              }
+            ],
+            "precise_statuses": [],
+            "context_gate_passed": false,
+            "resolution_gate_passed": false,
+            "passed": false
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 2,
+          "selected_count": 2,
+          "context_tokens_estimate": 180,
+          "bytes": {
+            "selected_bodies_utf8": 399,
+            "context_packet_utf8": 826,
+            "citation_frame_utf8": 917,
+            "delivered_utf8": 1745
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            },
+            "selected": {
+              "removed": [],
+              "added": [
+                "a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_missing_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [
+              "missing_heading"
+            ],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 56,
+          "bytes": {
+            "selected_bodies_utf8": 75,
+            "context_packet_utf8": 298,
+            "citation_frame_utf8": 459,
+            "delivered_utf8": 759
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 1,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-wiki",
+      "query": "ambiguous sentinel",
+      "scope": [
+        "lab:ambiguous-wiki"
+      ],
+      "syntax": "wiki",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": null,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 48,
+          "bytes": {
+            "selected_bodies_utf8": 46,
+            "context_packet_utf8": 271,
+            "citation_frame_utf8": 455,
+            "delivered_utf8": 728
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [
+              "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+            ],
+            "target_signals": [
+              {
+                "target_id": "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07",
+                "anchor_id": "cd96d00c8897007a89cbf1470127137acbf5d4af928308d6afdb997f40eaa27a"
+              }
+            ],
+            "precise_statuses": [],
+            "context_gate_passed": false,
+            "resolution_gate_passed": false,
+            "passed": false
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 2,
+          "selected_count": 2,
+          "context_tokens_estimate": 93,
+          "bytes": {
+            "selected_bodies_utf8": 70,
+            "context_packet_utf8": 467,
+            "citation_frame_utf8": 871,
+            "delivered_utf8": 1340
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": [
+                "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+              ]
+            },
+            "selected": {
+              "removed": [],
+              "added": [
+                "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [
+              "ambiguous_heading"
+            ],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 48,
+          "bytes": {
+            "selected_bodies_utf8": 46,
+            "context_packet_utf8": 271,
+            "citation_frame_utf8": 455,
+            "delivered_utf8": 728
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 1,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "ambiguous-markdown",
+      "query": "ambiguous sentinel",
+      "scope": [
+        "lab:ambiguous-markdown"
+      ],
+      "syntax": "markdown",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [],
+            "context_gate_passed": true,
+            "resolution_gate_passed": null,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 54,
+          "bytes": {
+            "selected_bodies_utf8": 60,
+            "context_packet_utf8": 289,
+            "citation_frame_utf8": 463,
+            "delivered_utf8": 754
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [
+              "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+            ],
+            "target_signals": [
+              {
+                "target_id": "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07",
+                "anchor_id": "d4556e9af427931583b2d0330cd38ec16b60116816b0c9427784c1c5ac234fff"
+              }
+            ],
+            "precise_statuses": [],
+            "context_gate_passed": false,
+            "resolution_gate_passed": false,
+            "passed": false
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 2,
+          "selected_count": 2,
+          "context_tokens_estimate": 99,
+          "bytes": {
+            "selected_bodies_utf8": 84,
+            "context_packet_utf8": 485,
+            "citation_frame_utf8": 879,
+            "delivered_utf8": 1366
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 1,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 1
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": [
+                "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+              ]
+            },
+            "selected": {
+              "removed": [],
+              "added": [
+                "32cb461d19aa5b190e73fbc01a66de0cd7f2c403584fbcf6eda575509e7a2a07"
+              ]
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "reject_ambiguous_heading",
+            "anchor_selected": true,
+            "target_selected_ids": [],
+            "target_signals": [],
+            "precise_statuses": [
+              "ambiguous_heading"
+            ],
+            "context_gate_passed": true,
+            "resolution_gate_passed": true,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 54,
+          "bytes": {
+            "selected_bodies_utf8": 60,
+            "context_packet_utf8": 289,
+            "citation_frame_utf8": 463,
+            "delivered_utf8": 754
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 1,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    },
+    {
+      "id": "no-link",
+      "query": "unlinked sentinel",
+      "scope": [
+        "lab:no-link"
+      ],
+      "syntax": "none",
+      "arms": [
+        {
+          "arm": "no_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "no_link_parity",
+            "complete_observation_parity": true,
+            "selected_text_parity": true,
+            "target_signals": 0,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 44,
+          "bytes": {
+            "selected_bodies_utf8": 49,
+            "context_packet_utf8": 258,
+            "citation_frame_utf8": 427,
+            "delivered_utf8": 687
+          },
+          "expansion": {
+            "calls": 0,
+            "anchors_examined": 0,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "current_expansion",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "no_link_parity",
+            "complete_observation_parity": true,
+            "selected_text_parity": true,
+            "target_signals": 0,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 44,
+          "bytes": {
+            "selected_bodies_utf8": 49,
+            "context_packet_utf8": 258,
+            "citation_frame_utf8": 427,
+            "delivered_utf8": 687
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": null,
+            "current_target_map_lookups": 0
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        },
+        {
+          "arm": "precise_one_hop",
+          "lane": "real-core-under-node-selected-context-projection",
+          "evidence": null,
+          "receipt_errors": [],
+          "control": {
+            "gate": "no_link_parity",
+            "complete_observation_parity": true,
+            "selected_text_parity": true,
+            "target_signals": 0,
+            "passed": true
+          },
+          "high_backlink_distractor": null,
+          "candidate_count": 1,
+          "selected_count": 1,
+          "context_tokens_estimate": 44,
+          "bytes": {
+            "selected_bodies_utf8": 49,
+            "context_packet_utf8": 258,
+            "citation_frame_utf8": 427,
+            "delivered_utf8": 687
+          },
+          "expansion": {
+            "calls": 1,
+            "anchors_examined": 1,
+            "accepted_targets": 0,
+            "explicit_link_attempts": 0,
+            "current_target_map_lookups": null
+          },
+          "displacement_from_no_expansion": {
+            "candidates": {
+              "removed": [],
+              "added": []
+            },
+            "selected": {
+              "removed": [],
+              "added": []
+            }
+          }
+        }
+      ]
+    }
+  ],
+  "limits": [
+    "Three.js pack and exact-symbol experiment unchanged; supplemental sources are a distinct frozen lab corpus.",
+    "Only I2 uses the Worker implementation; per-document-scope supplemental cases use the real core under Node.",
+    "Precise expansion scans at most 48 original positive-signal anchors and 48 explicit links, accepting at most four one-hop targets.",
+    "The high-backlink control tests degree alone: backlink notes have no query signal. It does not test many relevant competing links.",
+    "The held-out storage note has one populated section after import; it tests linked reach/caveat preservation, not choosing between populated sections. Missing/duplicate-heading controls test rejection separately.",
+    "Citation framing and producer input bytes are separate. In-memory record access is not an external source fetch.",
+    "No browser transport, answer model, measured model tokens, persistent index, ranker change or consumer rollout."
+  ]
+}

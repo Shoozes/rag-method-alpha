@@ -1267,3 +1267,211 @@ Graded receipt: 35,079 bytes, SHA-256
 Browser transport, answer-model use and the full repository suite were not run.
 The result qualifies only this opt-in Alpha lab route; no production/default
 change, reusable promotion, release or consumer pin change follows from it.
+
+## Precise one-hop document links (lab only)
+
+**Inspection base:** draft PR #1 at
+`d5336ddd3183d2a8d4a27058a86c4772d92ccaf3`. The live branch was unchanged;
+the owner's standing branch-availability confirmation remained applicable.
+The exact-symbol helper, runner, fixture, tests and retained outputs are
+unchanged. This experiment does not activate its pool-substitution hook.
+
+**Measured result:** current and precise expansion both deliver all three
+positive requirements, with identical complete observations, selected text,
+source citations and bytes. The precise arm rejects four missing/ambiguous
+heading targets that current expansion delivers. Its measured gain is rejection
+precision; positive-case delivery size is unchanged.
+
+### Frozen inputs and runtime
+
+The [new lab fixture](../../modules/browser-rag-ts/tests/fixtures/retrieval-one-hop.json)
+is 16,272 bytes, SHA-256
+`bec532d541517e4e71c048a2a6b99e7f84fd06a8df2cd061ac26a732f4218751`.
+Rules, requests, scopes, source bytes and expected spans were frozen before
+retrieval. A preflight wording correction made normalization explicit as NFKC
+plus lowercase, not full Unicode case folding; it changed no case or outcome.
+All observations were retained before passage/control grading.
+
+There are two separate source sets:
+
+- **Known positive I2:** the complete unchanged 921-document Three.js pack at
+  `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`, pack SHA-256
+  `226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c`.
+  Three fresh requests use the real Worker implementation under Node, including
+  query/selected-ID-bound `get-context`. Both ordinary arms reproduce the
+  retained corrected-k8 observations and selected text exactly.
+- **Supplemental fixture:** 36 documents / 39 imported records, with synthetic
+  link anchors, fixed pressure rows and backlink controls. It reuses unchanged
+  [decision-log.md](https://github.com/Shoozes/rag-method-alpha/blob/d5336ddd3183d2a8d4a27058a86c4772d92ccaf3/examples/visual-rag-demo/decision-log.md)
+  and the duplicate-heading content from the existing indexing fixture. It is
+  not appended to or substituted into the Three.js pack. Eight cases run three
+  times each through the real core under Node; the Worker loader has no
+  per-document scope input and hardcodes `browser:local`. Core-selected context
+  projection is therefore labeled separately from Worker delivery.
+
+The frozen Three.js pack contains no Wiki links. The Wiki positive is a
+controlled synthetic link to an unchanged repository source, not a naturally
+occurring headed Wiki-link corpus. The storage note has one populated section
+after import: the positive tests linked reach and caveat preservation under
+selection pressure, while duplicate-heading controls test ambiguity separately.
+
+Every case holds its scope fixed across the three arms. All use `keyword_only`,
+semantic retrieval off, k8, the 1,800-token estimate budget and the unchanged
+48-record durable candidate cap. The run made **3 Worker searches plus 24 core
+searches**, without retries, extra queries, model calls or persistent indexing.
+Node v24.22.3 / TypeScript 5.9.3 compiled 44 source dependencies, all matching the
+existing implementation manifest. Browser transport was not exercised.
+
+### Three arms and precise rule
+
+| Arm | Expansion | Mechanism |
+| --- | --- | --- |
+| A | Off | Existing engine with `expand:false`. |
+| B | Current | Existing resolver references and unchanged `referenceSignals`; lab proxies record actual anchor/reference-map access. |
+| C | Precise | Temporary emitted wrapper returns the same target-to-anchor map type, resolving supported explicit links against already-eligible records. |
+
+Only the temporary emitted `core/retrieval/references.js` entry is wrapped.
+Production sources, scoring weights, candidate pooling and selection remain
+unchanged. C considers at most **48 original positive-signal anchors**, in the
+existing deterministic order, **48 link attempts**, and **four unique targets**.
+It never enqueues reached targets as new anchors. The existing cross-reference
+contribution remains 50,000 micro-score; inbound link count contributes nothing.
+
+C requires one eligible document and one matching heading chunk. Wiki headings
+use complete NFKC-normalized/lowercased text. Markdown uses the existing complete
+heading slug and, if no complete heading matches, its existing whole method-name
+alias. Missing or ambiguous headings do not fall back. Code/image links and
+document links without an explicit fragment are outside this lab grammar.
+Ordinary inline Wiki and Markdown links are supported; this is not a full
+CommonMark parser. Typed-property short aliases such as `#rotation`, `#scale`
+and `#position` remain unresolved by these rules, even though the corresponding
+properties exist. No general resolver promotion is justified by this run.
+
+### Delivered evidence and bytes
+
+A/B/C below are no expansion/current/precise. Each byte cell is **body bytes /
+total lab-export bytes**. The total is the unchanged context packet plus a
+source-bound citation frame and two separating LF bytes. Citation frames are
+lab output; the production Worker response schema is unchanged.
+
+| Case | Evidence/control outcome A / B / C | A bytes | B bytes | C bytes |
+| --- | --- | ---: | ---: | ---: |
+| I2 `BufferGeometry lookAt` | fail / pass / pass | 1,827 / 7,363 | 2,530 / 8,144 | 2,530 / 8,144 |
+| Held-out Wiki storage rule | fail / pass / pass | 625 / 5,595 | 874 / 5,892 | 874 / 5,892 |
+| Markdown mirror | fail / pass / pass | 636 / 5,618 | 885 / 5,915 | 885 / 5,915 |
+| Existing target outside checked scope | pass / pass / pass | 86 / 761 | 86 / 761 | 86 / 761 |
+| Missing Wiki heading | no target / fail / pass | 60 / 732 | 384 / 1,718 | 60 / 732 |
+| Missing Markdown heading | no target / fail / pass | 75 / 759 | 399 / 1,745 | 75 / 759 |
+| Ambiguous Wiki heading | no target / fail / pass | 46 / 728 | 70 / 1,340 | 46 / 728 |
+| Ambiguous Markdown heading | no target / fail / pass | 60 / 754 | 84 / 1,366 | 60 / 754 |
+| No-link scope | exact parity / exact parity / exact parity | 49 / 687 | 49 / 687 | 49 / 687 |
+
+The three positive passage gates score **0/3, 3/3, 3/3**. For I2, B/C preserve
+the required passages at
+[`BufferGeometry.md:253–255`](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L255)
+and
+[`Object3D.md:414–418`](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L414-L418),
+including the geometry-versus-object distinction and non-uniform-parent-scale
+caveat. The actual selected chunks/citations cover full spans 253–261 and
+414–430; these are not the earlier narrow two-excerpt packet.
+
+Both storage positives deliver the exact
+[`decision-log.md:3–9`](https://github.com/Shoozes/rag-method-alpha/blob/d5336ddd3183d2a8d4a27058a86c4772d92ccaf3/examples/visual-rag-demo/decision-log.md#L3-L9)
+section: bounded local files with deterministic identities, and the prohibition
+on a required cloud database or hosted vector dependency for the default
+example. Whole-source SHA-256 is
+`7f86956f1e64431161560fd600396349d9130a59fc94773c7b2a776b653dcfe2`;
+delivered section SHA-256 is
+`5bbcbdb4296075c4f8caa73da1cbda894c60b6ecc7ba2cfdb206e79acf743fd8`.
+Synthetic source citations use fixture-content-addressed URIs rather than
+pretending those sources existed at the prior Git commit.
+
+For I2, context packet/citation frame bytes are A 3,532/3,829 and B=C
+4,331/3,811. Wiki storage has A 2,246/3,347 and B=C 2,501/3,389; Markdown has
+A 2,261/3,355 and B=C 2,516/3,397. Complete counters for every arm are retained.
+Across the nine cases B delivers 27,568 bytes and C 24,372: **3,196 fewer bytes**,
+entirely from rejecting the four invalid fragment expansions. A delivers 22,997
+bytes but fails every positive evidence case. No model-token saving is inferred.
+
+### Candidate displacement and one failure trace
+
+- I2: B/C each replace two candidate IDs and two selected chunks relative to A.
+  `Object3D.lookAt` reaches candidate position 2 and selected position 3. B and C
+  have identical full observations and delivered text.
+- Wiki/Markdown positives: candidate membership remains 14 IDs. The decision
+  moves from candidate position 14 to 2 and selected position 2, replacing
+  `crowd-07.md`. B and C have identical ordering, scores and delivery.
+- Each missing/ambiguous case: B adds one candidate and one selected target.
+  C accepts no target and exactly matches A's observation, selected text and
+  delivery. The query anchor remains selected in every arm.
+
+For the missing Wiki heading, the eligible anchor contains:
+
+```markdown
+Follow [[decision-log#No such heading]].
+```
+
+B's stored edge points to record
+`a124933b2cece661f394dbb9e4791d6a86d16dcd7e409f3aa80d8d6f29071929`, heading
+`D-014 — Local durable storage`. Its actual target-map lookup succeeds, it gets
+an expansion signal, and its 324-byte section enters context. The requested
+heading does not exist. C records `missing_heading`, returns no target IDs,
+and delivers only the 60-byte anchor. Total export falls from 1,718 to 732 bytes.
+
+Wiki and Markdown results remain separate even where the output matches. Wiki
+resolution strips the fragment before document resolution. Markdown missing
+fragments use first-record fallback; duplicated Markdown headings use the first
+matching record. For `#Two`, both current arms choose the **second source
+occurrence**, `## Two\nSecond duplicate.` (24 bytes), according to record order.
+C identifies both eligible matches and returns `ambiguous_heading`.
+
+### Boundary controls and limits
+
+The wrong-scope source exists, while its query anchor is eligible. All arms keep
+the target out of candidate and selected evidence. B's trace shows one in-memory
+target-map access with `eligible:false` before rejection; C resolves only inside
+the already-eligible set and reports `not_eligible_or_missing_document`. These
+are already-loaded fixture records, not proof of a remote document ACL.
+
+The popular hub has **12 eligible inbound backlink records** in each positive
+scope. It is absent from candidates, selected context and accepted signals in
+all arms. Those backlink notes have no query signal, so this tests degree alone;
+it does not test many relevant competing linked anchors. No-link observations,
+selected chunks and exports are identical across all three arms, with no target
+signals or target lookups/attempts.
+
+I2 C accepts three targets versus B's four, removing an irrelevant `.removed`
+fallback signal. This changes no delivered evidence or bytes. B examines 46
+anchors and makes eight target-map lookups; C examines 48 anchors and ten link
+attempts. C reaches its anchor cap. These are different work units and provide
+no speed or latency result. Named cold input bytes are 3,190,389 for the pack,
+16,272 for the supplemental fixture, 323,656 for the retained comparison, and
+576 for the original query fixture. This subtotal excludes compiler, vendor,
+source-verification, prior-experiment and grading reads.
+
+### Commands, checks and retained receipt
+
+Executed from the repository root:
+
+```sh
+node --test modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs
+node modules/browser-rag-ts/scripts/retrieval-one-hop-run.mjs --output docs/dev/retrieval-one-hop
+node --test modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The runner refuses query/scope/rule overrides and overwriting retained output;
+reproduction requires a new output prefix. **155/155 focused checks pass**:
+the previous 125 plus 19 pure one-hop/grader controls and 11 retained-receipt
+checks. No extra retrieval is performed by the artifact suites. All 27 receipt
+integrity checks pass; source spans, candidate/selected membership, citations,
+request bindings and bytes are checked independently of expansion success.
+
+- [Raw capture](retrieval-one-hop.raw.json): 384,157 bytes; SHA-256
+  `0264e00caf089c1bdbf15321637652020d303be192cfda3692a468d920711890`.
+- [Graded receipt](retrieval-one-hop.json): 67,748 bytes; SHA-256
+  `6341c50d52e9f9d95f38af46375a8ca29297a9b61f000e0bf4c2036102fa114f`.
+
+Browser transport, answer-model use, repeated latency testing and the full
+repository suite were not run. No production/default resolver, frozen contract,
+ranker, index, external repository or consumer pin changed. This is one Alpha
+lab benchmark checkpoint, with no merge, release or rollout.

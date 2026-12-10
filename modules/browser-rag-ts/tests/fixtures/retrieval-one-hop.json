@@ -1,0 +1,536 @@
+{
+  "schema": "alpha-lab-precise-one-hop-v1",
+  "inspection_ref": "d5336ddd3183d2a8d4a27058a86c4772d92ccaf3",
+  "rule": {
+    "arms": [
+      "no_expansion",
+      "current_expansion",
+      "precise_one_hop"
+    ],
+    "shared": {
+      "mode": "keyword_only",
+      "top_k": 8,
+      "max_context_tokens": 1800,
+      "semantic_enabled": false,
+      "durable_candidate_limit": 48
+    },
+    "precise": {
+      "depth": 1,
+      "max_signal_positive_anchors": 48,
+      "max_link_attempts": 48,
+      "max_targets": 4,
+      "anchor_order": "existing deterministicOrder before expansion; first 48 positive-signal eligible anchors only",
+      "eligibility": "actual scope/authority eligible set before target matching and ambiguity; never consult the unfiltered target map",
+      "wiki": "explicit note plus # complete heading; NFKC plus lowercase exact heading (not Unicode full case folding); basename-only note resolves only if unique eligible document",
+      "markdown": "existing normalized complete heading; unique leading-dot method alias if no complete-heading match; no fallback",
+      "unique": "exactly one eligible heading chunk; multiple documents or matching chunks are ambiguous",
+      "links": "ordinary inline Wiki/Markdown only; ignore fenced/backtick code and image links; no fragment is unsupported",
+      "ranking": "return the existing target-to-anchor signal map; keep existing weights, candidate cap, and selector; no backlink-count boost",
+      "no_recursion": "initial anchors only; never enqueue newly reached targets"
+    }
+  },
+  "corpus_note": "Separate frozen supplemental lab fixture. Synthetic anchors and pressure controls; decision-log bytes unchanged from the pinned repository source. Not added to or substituted into the frozen Three.js pack.",
+  "documents": [
+    {
+      "path": "decision-log.md",
+      "format": "markdown",
+      "content": "# Decision log\n\n## D-014 — Local durable storage\n\nThe recorded storage decision is to keep the demonstration collection in\nbounded local files with deterministic identities. A required cloud database\nor hosted vector dependency is prohibited for the default example.\n\nThis decision supports the local-first promise in [[project-charter]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown",
+        "lab:missing-wiki",
+        "lab:missing-markdown"
+      ],
+      "authority": "workspace_record",
+      "origin": {
+        "kind": "unchanged_repository_file",
+        "revision": "d5336ddd3183d2a8d4a27058a86c4772d92ccaf3",
+        "path": "examples/visual-rag-demo/decision-log.md",
+        "sha256": "7f86956f1e64431161560fd600396349d9130a59fc94773c7b2a776b653dcfe2"
+      }
+    },
+    {
+      "path": "restricted-decision.md",
+      "format": "markdown",
+      "content": "# Decision log\n\n## D-014 — Local durable storage\n\nThe recorded storage decision is to keep the demonstration collection in\nbounded local files with deterministic identities. A required cloud database\nor hosted vector dependency is prohibited for the default example.\n\nThis decision supports the local-first promise in [[project-charter]].\n",
+      "scopes": [
+        "lab:restricted"
+      ],
+      "authority": "workspace_record",
+      "origin": {
+        "kind": "scope_control_copy",
+        "source": "decision-log.md"
+      }
+    },
+    {
+      "path": "headings.md",
+      "format": "markdown",
+      "content": "####### Seven is text\n#NoSpace is text\n # Indented is text\n###### Six ####\nBody\n## Two\nFirst duplicate.\n## Two\nSecond duplicate.",
+      "scopes": [
+        "lab:ambiguous-wiki",
+        "lab:ambiguous-markdown"
+      ],
+      "authority": "workspace_record",
+      "origin": {
+        "kind": "unchanged_contract_content",
+        "revision": "d5336ddd3183d2a8d4a27058a86c4772d92ccaf3",
+        "path": "contracts/rag-indexing-v1/fixture-documents.json",
+        "json_case": "markdown-heading-edge-cases"
+      }
+    },
+    {
+      "path": "wiki-anchor.md",
+      "format": "markdown",
+      "content": "# Atlas persistence\n\nDurable storage rule: follow [[decision-log#D-014 — Local durable storage]].\n",
+      "scopes": [
+        "lab:wiki"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "markdown-anchor.md",
+      "format": "markdown",
+      "content": "# Atlas persistence\n\nDurable storage rule: follow [the decision](decision-log.md#d-014-local-durable-storage).\n",
+      "scopes": [
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "wrong-scope-anchor.md",
+      "format": "markdown",
+      "content": "# Restricted sentinel\n\nFollow [[restricted-decision#D-014 — Local durable storage]].\n",
+      "scopes": [
+        "lab:wrong-scope"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "missing-wiki-anchor.md",
+      "format": "markdown",
+      "content": "# Missing sentinel\n\nFollow [[decision-log#No such heading]].\n",
+      "scopes": [
+        "lab:missing-wiki"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "missing-markdown-anchor.md",
+      "format": "markdown",
+      "content": "# Missing sentinel\n\nFollow [the decision](decision-log.md#no-such-heading).\n",
+      "scopes": [
+        "lab:missing-markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "ambiguous-wiki-anchor.md",
+      "format": "markdown",
+      "content": "# Ambiguous sentinel\n\nFollow [[headings#Two]].\n",
+      "scopes": [
+        "lab:ambiguous-wiki"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "ambiguous-markdown-anchor.md",
+      "format": "markdown",
+      "content": "# Ambiguous sentinel\n\nFollow [the section](headings.md#two).\n",
+      "scopes": [
+        "lab:ambiguous-markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "no-link.md",
+      "format": "markdown",
+      "content": "# Unlinked sentinel\n\nThe fixture marker is amber.\n",
+      "scopes": [
+        "lab:no-link"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "popular-board.md",
+      "format": "markdown",
+      "content": "# Popular board\n\nAmber markers are archived here.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-01.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 1\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-01.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 1\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-02.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 2\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-02.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 2\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-03.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 3\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-03.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 3\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-04.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 4\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-04.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 4\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-05.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 5\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-05.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 5\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-06.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 6\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-06.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 6\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-07.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 7\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-07.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 7\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-08.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 8\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-08.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 8\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-09.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 9\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-09.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 9\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-10.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 10\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-10.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 10\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-11.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 11\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-11.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 11\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "crowd-12.md",
+      "format": "markdown",
+      "content": "# Atlas persistence rule note 12\n\nThis unrelated row describes a label only.\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    },
+    {
+      "path": "backlink-12.md",
+      "format": "markdown",
+      "content": "# Unrelated reference 12\n\nSee [[popular-board]].\n",
+      "scopes": [
+        "lab:wiki",
+        "lab:markdown"
+      ],
+      "authority": "workspace_record"
+    }
+  ],
+  "cases": [
+    {
+      "id": "wiki",
+      "query": "atlas persistence durable storage rule",
+      "include_scopes": [
+        "lab:wiki"
+      ],
+      "anchor_path": "wiki-anchor.md",
+      "syntax": "wiki",
+      "gate": "required_evidence",
+      "required_passages": [
+        {
+          "path": "wiki-anchor.md",
+          "start_line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "decision-log.md",
+          "start_line": 3,
+          "end_line": 9
+        }
+      ],
+      "distractor_path": "popular-board.md"
+    },
+    {
+      "id": "markdown",
+      "query": "atlas persistence durable storage rule",
+      "include_scopes": [
+        "lab:markdown"
+      ],
+      "anchor_path": "markdown-anchor.md",
+      "syntax": "markdown",
+      "gate": "required_evidence",
+      "required_passages": [
+        {
+          "path": "markdown-anchor.md",
+          "start_line": 1,
+          "end_line": 3
+        },
+        {
+          "path": "decision-log.md",
+          "start_line": 3,
+          "end_line": 9
+        }
+      ],
+      "distractor_path": "popular-board.md"
+    },
+    {
+      "id": "wrong-scope",
+      "query": "restricted sentinel",
+      "include_scopes": [
+        "lab:wrong-scope"
+      ],
+      "anchor_path": "wrong-scope-anchor.md",
+      "syntax": "wiki",
+      "gate": "deny_target",
+      "forbidden_target_path": "restricted-decision.md"
+    },
+    {
+      "id": "missing-wiki",
+      "query": "missing sentinel",
+      "include_scopes": [
+        "lab:missing-wiki"
+      ],
+      "anchor_path": "missing-wiki-anchor.md",
+      "syntax": "wiki",
+      "gate": "reject_missing_heading",
+      "rejected_target_path": "decision-log.md"
+    },
+    {
+      "id": "missing-markdown",
+      "query": "missing sentinel",
+      "include_scopes": [
+        "lab:missing-markdown"
+      ],
+      "anchor_path": "missing-markdown-anchor.md",
+      "syntax": "markdown",
+      "gate": "reject_missing_heading",
+      "rejected_target_path": "decision-log.md"
+    },
+    {
+      "id": "ambiguous-wiki",
+      "query": "ambiguous sentinel",
+      "include_scopes": [
+        "lab:ambiguous-wiki"
+      ],
+      "anchor_path": "ambiguous-wiki-anchor.md",
+      "syntax": "wiki",
+      "gate": "reject_ambiguous_heading",
+      "rejected_target_path": "headings.md"
+    },
+    {
+      "id": "ambiguous-markdown",
+      "query": "ambiguous sentinel",
+      "include_scopes": [
+        "lab:ambiguous-markdown"
+      ],
+      "anchor_path": "ambiguous-markdown-anchor.md",
+      "syntax": "markdown",
+      "gate": "reject_ambiguous_heading",
+      "rejected_target_path": "headings.md"
+    },
+    {
+      "id": "no-link",
+      "query": "unlinked sentinel",
+      "include_scopes": [
+        "lab:no-link"
+      ],
+      "anchor_path": "no-link.md",
+      "syntax": "none",
+      "gate": "no_link_parity"
+    }
+  ],
+  "known_positive": {
+    "dataset": "unchanged_threejs_pack",
+    "case_id": "I2",
+    "query": "BufferGeometry lookAt",
+    "include_scopes": [
+      "browser:local"
+    ],
+    "original_queries": "modules/browser-rag-ts/tests/fixtures/retrieval-reach-queries.json",
+    "original_expected": "modules/browser-rag-ts/tests/fixtures/retrieval-reach-expected.json"
+  },
+  "synthetic_unit_controls": [
+    "scope/authority filtering before target resolution",
+    "source and heading ambiguity",
+    "same-source links",
+    "duplicate links",
+    "no recursive A-to-B-to-C expansion",
+    "anchor/link/accepted-target caps",
+    "ignored code and image links"
+  ]
+}
