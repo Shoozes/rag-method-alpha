@@ -1,0 +1,150 @@
+{
+  "schema": "alpha-lab-retrieval-combination-scale-v1",
+  "inspection_ref": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+  "combination_fixture_path": "tests/fixtures/retrieval-combination.json",
+  "combination_fixture_sha256": "eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff",
+  "fixed_arm": "E",
+  "fixed_arm_settings": {
+    "lexical": "bm25_binary",
+    "selector": "without_unseen_veto",
+    "expansion": "precise_one_hop",
+    "qualified_route": true
+  },
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "small": {
+    "document_count": 64,
+    "paths_sha256": "1e59cd88e479b4bfa28279b47fd7fcad6808d2d9305963e3debf0925c6df08c5",
+    "identity_sha256": "e08ba9727594385aaae7c6249dfa1020fde071f36b17eb95846a077f0bcefb83",
+    "source_utf8_bytes": 357553
+  },
+  "query_order": [
+    "H7",
+    "I2",
+    "F6",
+    "S0"
+  ],
+  "cases": [
+    {
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "options": {
+        "mode": "keyword_only",
+        "include_scopes": [
+          "browser:local"
+        ],
+        "top_k": 8,
+        "max_context_tokens": 1800,
+        "semantic_enabled": false,
+        "authority_policy": "all",
+        "expand": true
+      }
+    },
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "options": {
+        "mode": "keyword_only",
+        "include_scopes": [
+          "browser:local"
+        ],
+        "top_k": 8,
+        "max_context_tokens": 1800,
+        "semantic_enabled": false,
+        "authority_policy": "all",
+        "expand": true
+      }
+    },
+    {
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "options": {
+        "mode": "keyword_only",
+        "include_scopes": [
+          "browser:local"
+        ],
+        "top_k": 8,
+        "max_context_tokens": 1800,
+        "semantic_enabled": false,
+        "authority_policy": "all",
+        "expand": true
+      }
+    },
+    {
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "options": {
+        "mode": "keyword_only",
+        "include_scopes": [
+          "browser:not-loaded"
+        ],
+        "top_k": 8,
+        "max_context_tokens": 1800,
+        "semantic_enabled": false,
+        "authority_policy": "all",
+        "expand": true
+      }
+    }
+  ],
+  "size_order": [
+    "small",
+    "full",
+    "large_denied",
+    "large_admitted"
+  ],
+  "phase_order": [
+    "uncached",
+    "cached_cold",
+    "cached_warm_1",
+    "cached_warm_2",
+    "cached_warm_3"
+  ],
+  "maximum_core_searches": 80,
+  "retries": 0,
+  "warmups": 0,
+  "large": {
+    "record_count": 50000,
+    "original_record_count": 10967,
+    "replica_count": 39033,
+    "ordering": "Cycle full original engine.records in their existing stable order; do not inspect expected answers.",
+    "identity": "SHA256 of alpha-combination-scale-v1, kind, parent pack SHA256, replica index and template ID joined by newline.",
+    "path": "__alpha_scale__/<six-digit replica index>/<template path>",
+    "source_name": "same synthetic path",
+    "references": [],
+    "denied_scopes": [
+      "alpha:stress-private"
+    ],
+    "admitted_scopes": [
+      "browser:local"
+    ],
+    "scope_effect": "Original records are preserved. Denied replicas must not contribute to eligible IDs, DF, route decisions, candidates or delivered context. Admitted replicas may alter statistics, selection and qualified-symbol uniqueness.",
+    "citations": "Synthetic records use fixture://alpha-combination-scale-v1/<replica index> plus template record ID and text SHA256; never a forged GitHub source span."
+  },
+  "cache": {
+    "identity": "Immutable record-set stream SHA256 plus original/emitted engine and pinned lab implementation hashes. Each group supplies the current generation explicitly.",
+    "fresh_per_size_query": true,
+    "max_scoped_views": 2,
+    "scopes_before_statistics": true,
+    "closed_and_stale_generation_controls_per_group": true
+  },
+  "parity": {
+    "cached_vs_uncached": "Same size/query: compact admission observation, candidate and selected order, all numeric score fields, exact context text, citations, framing, lexical row/stat hashes and route trace.",
+    "large_denied_vs_full": "For each same query and phase, compare the same evidence/ranking projection. Filtering scans more total records; its extra elapsed time is allowed.",
+    "wrong_scope": "Every S0 phase has zero eligible records, zero candidates, zero selected chunks and BM25 N=0.",
+    "synthetic_admitted": "Compare cached/uncached parity only. Do not award original source-evidence credit to synthetic replicas.",
+    "grading_order": "Append each request and response before validation; retain complete raw capture before equivalence/pass-fail grading."
+  },
+  "measurements": {
+    "runtime": "Real RagEngine.search under Node using the fixed E lab method; no Worker requests or browser transport.",
+    "setup": "TypeScript compilation; real source import; synthetic generation; engine construction; generation digest; cache identity construction, each separately timed.",
+    "query": "One uncached search, one cold cached search and three exact warm repeats per group. Fixed order, no discarded warmup or adaptation.",
+    "memory": "process.memoryUsage heapUsed and rss snapshots before/after setup and each search; not peaks or cache-only resident memory.",
+    "bytes": "Selected bodies, core context JSON, application packet, citation framing and serialized term/stat cache payload separately; no model tokens.",
+    "limits": "Single uncached/cold samples and three warm samples are instrumented observations, not p95 or production latency claims. Small/full sizes are one real Three.js source family; large sizes are synthetic core stress only."
+  },
+  "stop": "No query/parameter/size tuning, retry, cap increase, ranking default change, production index, model call or consumer change. Failed or partial invocation remains retained."
+}

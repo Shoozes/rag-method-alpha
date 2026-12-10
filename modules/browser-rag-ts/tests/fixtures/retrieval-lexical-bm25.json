@@ -1,0 +1,135 @@
+{
+  "schema": "alpha-lab-lexical-bm25-v1",
+  "inspection_ref": "fbeafff71d931d43a006ed3a8b461226e211340b",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "rule": {
+    "arms": [
+      "overlap",
+      "bm25_binary"
+    ],
+    "fields": [
+      "record.text"
+    ],
+    "tokenizer": "unchanged core scoring.tokens(canonicalQueryText(text)); sorted distinct Unicode alphanumeric tokens; no stopwords, stemming, or metadata injection",
+    "baseline": "unchanged keywordScoreTerms: floor(1000000 * unique term overlap / unique query terms)",
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "term_frequency": "binary presence, tf=1 for a matching unique term",
+      "document_length": "number of distinct tokens returned by the existing tokenizer",
+      "N": "all records admitted by real scope and authority gates, including zero-token records",
+      "df": "number of admitted records containing the term",
+      "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+      "raw_score": "sum over distinct matching query terms: idf * (k1 + 1) / (1 + k1 * (1 - b + b * dl / avgdl))",
+      "normalization": "floor(1000000 * raw_score / (1 + raw_score))",
+      "normalization_scale": 1,
+      "zero_cases": "empty admitted set, empty query, empty document or no overlap returns zero",
+      "stats_lifetime": "fresh ephemeral table for each BM25 search, built only after real admission; no cache or persisted index"
+    },
+    "selection": "unchanged totalScore weights, signal gate, durable cap 48, candidatePool, selectResults, source diversity and per-source limit",
+    "disabled": [
+      "link expansion",
+      "semantic retrieval and vectors",
+      "exact-symbol override",
+      "one-hop override"
+    ],
+    "measurements": "single counterbalanced paired search per case; Worker elapsed, measured scoped stats setup and their difference reported separately; no speed inference; serialize stats only after timing",
+    "grading": "only verbatim selected chunks with verified source spans and exact pinned lab citations can pass; candidate presence is not a pass; no answer model"
+  },
+  "options": {
+    "mode": "keyword_only",
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "expand": false,
+    "authority_policy": "all"
+  },
+  "cases": [
+    {
+      "id": "K1",
+      "kind": "known_miss",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "H1",
+      "kind": "held_out_natural",
+      "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ]
+    },
+    {
+      "id": "H2",
+      "kind": "held_out_natural",
+      "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "N1",
+      "kind": "misleading_near_match",
+      "query": "Does TextureLoader report download progress through onProgress?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ]
+    },
+    {
+      "id": "P1",
+      "kind": "already_delivered_direct_facet",
+      "query": "BufferGeometry lookAt",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "S0",
+      "kind": "wrong_scope",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ],
+      "control": "no eligible, candidate or selected evidence; BM25 stats N=0"
+    }
+  ],
+  "controls": {
+    "P1_limit": "Direct BufferGeometry facet only. Original multi-passage I2 is not redefined or reported as complete.",
+    "retained_P1": "docs/dev/retrieval-one-hop.raw.json I2/no_expansion selected BufferGeometry:253-261; baseline complete observation must match",
+    "N1_exclusion": "Generic Loader callback or LoadingManager.onProgress default is insufficient for TextureLoader progress support",
+    "held_out": "H1/H2 chosen from source semantics without retrieval or score probes"
+  },
+  "primary_source": "https://lucene.apache.org/core/10_3_1/core/org/apache/lucene/search/similarities/BM25Similarity.html",
+  "primary_source_limit": "Reference for k1,b and positive IDF only; binary tf, unique-token length and score normalization are this lab design, not Lucene parity"
+}

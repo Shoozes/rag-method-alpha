@@ -1,0 +1,2874 @@
+{
+  "trial": "alpha-combination-scale-v1",
+  "inspection_ref": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+  "plan_sha256": "88f7ce0f80a76acda35fb85108e1e46e8b32f18ab4b464b91a6cfcd134919a83",
+  "raw_sha256": "e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b",
+  "raw_bytes": 2455507,
+  "passed": true,
+  "checks": {
+    "cache_equivalence": [
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      }
+    ],
+    "source_bindings": [
+      {
+        "query_id": "combination-scale-1",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-2",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-3",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-4",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-5",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-6",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-7",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-8",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-9",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-10",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-11",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-12",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-13",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-14",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-15",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-16",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-17",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-18",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-19",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-20",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-21",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-22",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-23",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-24",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-25",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-26",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-27",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-28",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-29",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-30",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-31",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-32",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-33",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-34",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-35",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-36",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-37",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-38",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-39",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-40",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-41",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-42",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-43",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-44",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-45",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-46",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-47",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-48",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-49",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-50",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-51",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-52",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-53",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-54",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-55",
+        "selected": 1,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-56",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-57",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-58",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-59",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-60",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-61",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-62",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-63",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-64",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-65",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-66",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-67",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-68",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-69",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-70",
+        "selected": 8,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-71",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-72",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-73",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-74",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-75",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-76",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-77",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-78",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-79",
+        "selected": 0,
+        "passed": true
+      },
+      {
+        "query_id": "combination-scale-80",
+        "selected": 0,
+        "passed": true
+      }
+    ],
+    "wrong_scope": [
+      {
+        "size": "small",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "phase": "cached_warm_3",
+        "passed": true
+      }
+    ],
+    "denied_additions": [
+      {
+        "id": "H7",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "id": "H7",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "id": "I2",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "id": "I2",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "id": "F6",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "id": "F6",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "id": "S0",
+        "phase": "uncached",
+        "passed": true
+      },
+      {
+        "id": "S0",
+        "phase": "cached_cold",
+        "passed": true
+      },
+      {
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      }
+    ],
+    "warm_zero_tokenizations": [
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "phase": "cached_warm_3",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_1",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "phase": "cached_warm_3",
+        "passed": true
+      }
+    ],
+    "generation_invalidation": [
+      {
+        "size": "small",
+        "id": "H7",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "I2",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "F6",
+        "passed": true
+      },
+      {
+        "size": "small",
+        "id": "S0",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "H7",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "I2",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "F6",
+        "passed": true
+      },
+      {
+        "size": "full",
+        "id": "S0",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "H7",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "I2",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "F6",
+        "passed": true
+      },
+      {
+        "size": "large_denied",
+        "id": "S0",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "H7",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "I2",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "F6",
+        "passed": true
+      },
+      {
+        "size": "large_admitted",
+        "id": "S0",
+        "passed": true
+      }
+    ]
+  },
+  "rows": [
+    {
+      "size": "small",
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "records": 1576,
+      "eligible": 1576,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 2249,
+        "core_context_json_utf8": 4396,
+        "context_packet_utf8": 4042,
+        "citation_frame_utf8": 4579,
+        "delivered_utf8": 8623
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 4396,
+        "cached_cold": 4396,
+        "cached_warm_1": 4396,
+        "cached_warm_2": 4396,
+        "cached_warm_3": 4396
+      },
+      "uncached_search_ms": 249.12775499999952,
+      "cold_cached_search_ms": 146.2859269999999,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 39.61058299999968,
+        "median": 41.55977499999972,
+        "maximum": 49.226291999999376,
+        "samples": [
+          49.226291999999376,
+          41.55977499999972,
+          39.61058299999968
+        ]
+      },
+      "uncached_iteration_ms": 258.19913499999984,
+      "cold_cached_iteration_ms": 172.79285199999958,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 59.11557999999968,
+        "median": 65.48694599999999,
+        "maximum": 73.46859300000051,
+        "samples": [
+          73.46859300000051,
+          65.48694599999999,
+          59.11557999999968
+        ]
+      },
+      "uncached_stats_setup_ms": 92.61979100000008,
+      "cold_cached_setup_ms": 98.20882999999958,
+      "cold_cached_stats_build_ms": 96.14047600000049,
+      "warm_cached_setup_ms": [
+        1.0409380000000965,
+        1.038394000000153,
+        0.843221000000085
+      ],
+      "cold_cache_identity_setup_ms": 1.1624799999999595,
+      "cache_payload": {
+        "generation": "4457780d798185a457b53043451c2a6099ed8019e5950f55046778eaa8f82abd",
+        "record_count": 1576,
+        "term_record_count": 1576,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 1576,
+        "setup_tokenizations": 1576,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 782875,
+        "serialized_stats_views_utf8_bytes": 173591,
+        "serialized_cache_utf8_bytes": 956565,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "small",
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "records": 1576,
+      "eligible": 1576,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 1204,
+        "core_context_json_utf8": 3131,
+        "context_packet_utf8": 2805,
+        "citation_frame_utf8": 4585,
+        "delivered_utf8": 7392
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 3131,
+        "cached_cold": 3131,
+        "cached_warm_1": 3131,
+        "cached_warm_2": 3131,
+        "cached_warm_3": 3132
+      },
+      "uncached_search_ms": 211.6895029999996,
+      "cold_cached_search_ms": 147.0473230000007,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 54.55153000000064,
+        "median": 56.028761999999915,
+        "maximum": 62.36687499999971,
+        "samples": [
+          62.36687499999971,
+          54.55153000000064,
+          56.028761999999915
+        ]
+      },
+      "uncached_iteration_ms": 217.56025800000043,
+      "cold_cached_iteration_ms": 176.37676600000123,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 73.38040600000022,
+        "median": 76.72675400000116,
+        "maximum": 82.43386400000054,
+        "samples": [
+          82.43386400000054,
+          73.38040600000022,
+          76.72675400000116
+        ]
+      },
+      "uncached_stats_setup_ms": 82.35383499999989,
+      "cold_cached_setup_ms": 87.53348499999993,
+      "cold_cached_stats_build_ms": 86.67060400000082,
+      "warm_cached_setup_ms": [
+        0.8825500000002648,
+        0.9687199999989389,
+        1.2327949999998964
+      ],
+      "cold_cache_identity_setup_ms": 0.6319650000004913,
+      "cache_payload": {
+        "generation": "4457780d798185a457b53043451c2a6099ed8019e5950f55046778eaa8f82abd",
+        "record_count": 1576,
+        "term_record_count": 1576,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 1576,
+        "setup_tokenizations": 1576,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 782875,
+        "serialized_stats_views_utf8_bytes": 173591,
+        "serialized_cache_utf8_bytes": 956565,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "small",
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "records": 1576,
+      "eligible": 1576,
+      "selected_slots": 1,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 202,
+        "core_context_json_utf8": 658,
+        "context_packet_utf8": 554,
+        "citation_frame_utf8": 583,
+        "delivered_utf8": 1139
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 658,
+        "cached_cold": 658,
+        "cached_warm_1": 658,
+        "cached_warm_2": 658,
+        "cached_warm_3": 658
+      },
+      "uncached_search_ms": 195.57085200000074,
+      "cold_cached_search_ms": 131.3847540000006,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 31.933015000000523,
+        "median": 34.37503900000047,
+        "maximum": 37.05028200000015,
+        "samples": [
+          37.05028200000015,
+          34.37503900000047,
+          31.933015000000523
+        ]
+      },
+      "uncached_iteration_ms": 200.87650699999904,
+      "cold_cached_iteration_ms": 162.52466300000015,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 56.071726000000126,
+        "median": 59.944250000000466,
+        "maximum": 70.02090800000042,
+        "samples": [
+          70.02090800000042,
+          59.944250000000466,
+          56.071726000000126
+        ]
+      },
+      "uncached_stats_setup_ms": 83.71291799999926,
+      "cold_cached_setup_ms": 95.76105699999971,
+      "cold_cached_stats_build_ms": 94.45240000000013,
+      "warm_cached_setup_ms": [
+        1.29152299999987,
+        1.2841310000003432,
+        0.8371819999993022
+      ],
+      "cold_cache_identity_setup_ms": 0.5915049999985058,
+      "cache_payload": {
+        "generation": "4457780d798185a457b53043451c2a6099ed8019e5950f55046778eaa8f82abd",
+        "record_count": 1576,
+        "term_record_count": 1576,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 1576,
+        "setup_tokenizations": 1576,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 782875,
+        "serialized_stats_views_utf8_bytes": 173591,
+        "serialized_cache_utf8_bytes": 956565,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "small",
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "records": 1576,
+      "eligible": 0,
+      "selected_slots": 0,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 0,
+        "core_context_json_utf8": 131,
+        "context_packet_utf8": 59,
+        "citation_frame_utf8": 14,
+        "delivered_utf8": 75
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 131,
+        "cached_cold": 131,
+        "cached_warm_1": 131,
+        "cached_warm_2": 131,
+        "cached_warm_3": 131
+      },
+      "uncached_search_ms": 1.0755989999997837,
+      "cold_cached_search_ms": 1.3295099999995728,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 0.33503100000052655,
+        "median": 0.5228129999995872,
+        "maximum": 1.5759089999992284,
+        "samples": [
+          1.5759089999992284,
+          0.5228129999995872,
+          0.33503100000052655
+        ]
+      },
+      "uncached_iteration_ms": 2.0180290000007517,
+      "cold_cached_iteration_ms": 5.963604000000487,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 1.0063459999983024,
+        "median": 1.1296000000002095,
+        "maximum": 2.561243000000104,
+        "samples": [
+          2.561243000000104,
+          1.1296000000002095,
+          1.0063459999983024
+        ]
+      },
+      "uncached_stats_setup_ms": 0.007881999999881373,
+      "cold_cached_setup_ms": 0.15838700000131212,
+      "cold_cached_stats_build_ms": 0.0048969999988912605,
+      "warm_cached_setup_ms": [
+        0.061041999999360996,
+        0.036855000000286964,
+        0.034041000000797794
+      ],
+      "cold_cache_identity_setup_ms": 1.0192950000000565,
+      "cache_payload": {
+        "generation": "4457780d798185a457b53043451c2a6099ed8019e5950f55046778eaa8f82abd",
+        "record_count": 1576,
+        "term_record_count": 0,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 0,
+        "setup_tokenizations": 0,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 2,
+        "serialized_stats_views_utf8_bytes": 140,
+        "serialized_cache_utf8_bytes": 241,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "full",
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "records": 10967,
+      "eligible": 10967,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 2563,
+        "core_context_json_utf8": 4699,
+        "context_packet_utf8": 4325,
+        "citation_frame_utf8": 4643,
+        "delivered_utf8": 8970
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 4699,
+        "cached_cold": 4699,
+        "cached_warm_1": 4699,
+        "cached_warm_2": 4699,
+        "cached_warm_3": 4699
+      },
+      "uncached_search_ms": 1493.6770400000005,
+      "cold_cached_search_ms": 1012.1152250000014,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 330.1149380000006,
+        "median": 340.4827150000001,
+        "maximum": 359.4337080000005,
+        "samples": [
+          340.4827150000001,
+          330.1149380000006,
+          359.4337080000005
+        ]
+      },
+      "uncached_iteration_ms": 1520.8439630000012,
+      "cold_cached_iteration_ms": 1270.5817339999994,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 471.83959700000014,
+        "median": 487.1025759999993,
+        "maximum": 498.17802499999925,
+        "samples": [
+          487.1025759999993,
+          471.83959700000014,
+          498.17802499999925
+        ]
+      },
+      "uncached_stats_setup_ms": 571.9344739999997,
+      "cold_cached_setup_ms": 680.763046,
+      "cold_cached_stats_build_ms": 671.1476279999988,
+      "warm_cached_setup_ms": [
+        10.32980999999927,
+        10.550660999999309,
+        10.901296000000002
+      ],
+      "cold_cache_identity_setup_ms": 4.827244000000064,
+      "cache_payload": {
+        "generation": "21c23ecbfa4d015b50cee50fb38020010e1f897b12f499d1e1f1982677cd2973",
+        "record_count": 10967,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "full",
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "records": 10967,
+      "eligible": 10967,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 1142,
+        "core_context_json_utf8": 3093,
+        "context_packet_utf8": 2764,
+        "citation_frame_utf8": 4580,
+        "delivered_utf8": 7346
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 3093,
+        "cached_cold": 3093,
+        "cached_warm_1": 3093,
+        "cached_warm_2": 3093,
+        "cached_warm_3": 3093
+      },
+      "uncached_search_ms": 1507.737427,
+      "cold_cached_search_ms": 1017.9317680000004,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 384.7455310000005,
+        "median": 385.5455519999996,
+        "maximum": 406.6782459999995,
+        "samples": [
+          406.6782459999995,
+          385.5455519999996,
+          384.7455310000005
+        ]
+      },
+      "uncached_iteration_ms": 1529.240690999999,
+      "cold_cached_iteration_ms": 1211.7025869999998,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 512.969717,
+        "median": 528.3719679999995,
+        "maximum": 529.1761439999973,
+        "samples": [
+          529.1761439999973,
+          512.969717,
+          528.3719679999995
+        ]
+      },
+      "uncached_stats_setup_ms": 586.0422920000001,
+      "cold_cached_setup_ms": 640.6174219999994,
+      "cold_cached_stats_build_ms": 632.0123530000001,
+      "warm_cached_setup_ms": [
+        11.659714000001259,
+        9.198176000001695,
+        9.531693000000814
+      ],
+      "cold_cache_identity_setup_ms": 2.98331700000017,
+      "cache_payload": {
+        "generation": "21c23ecbfa4d015b50cee50fb38020010e1f897b12f499d1e1f1982677cd2973",
+        "record_count": 10967,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "full",
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "records": 10967,
+      "eligible": 10967,
+      "selected_slots": 1,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 202,
+        "core_context_json_utf8": 658,
+        "context_packet_utf8": 554,
+        "citation_frame_utf8": 583,
+        "delivered_utf8": 1139
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 658,
+        "cached_cold": 658,
+        "cached_warm_1": 658,
+        "cached_warm_2": 658,
+        "cached_warm_3": 658
+      },
+      "uncached_search_ms": 1452.1539020000018,
+      "cold_cached_search_ms": 950.9220359999999,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 273.63903199999913,
+        "median": 276.6440610000027,
+        "maximum": 308.9299439999995,
+        "samples": [
+          308.9299439999995,
+          273.63903199999913,
+          276.6440610000027
+        ]
+      },
+      "uncached_iteration_ms": 1481.093745000002,
+      "cold_cached_iteration_ms": 1137.4976639999986,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 402.14749200000006,
+        "median": 412.85472599999775,
+        "maximum": 443.13431299999866,
+        "samples": [
+          443.13431299999866,
+          412.85472599999775,
+          402.14749200000006
+        ]
+      },
+      "uncached_stats_setup_ms": 614.5288,
+      "cold_cached_setup_ms": 656.8168609999993,
+      "cold_cached_stats_build_ms": 646.3551450000014,
+      "warm_cached_setup_ms": [
+        9.086414999997942,
+        8.410633999999845,
+        8.558865999999398
+      ],
+      "cold_cache_identity_setup_ms": 3.6401110000006156,
+      "cache_payload": {
+        "generation": "21c23ecbfa4d015b50cee50fb38020010e1f897b12f499d1e1f1982677cd2973",
+        "record_count": 10967,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "full",
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "records": 10967,
+      "eligible": 0,
+      "selected_slots": 0,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 0,
+        "core_context_json_utf8": 131,
+        "context_packet_utf8": 59,
+        "citation_frame_utf8": 14,
+        "delivered_utf8": 75
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 131,
+        "cached_cold": 131,
+        "cached_warm_1": 131,
+        "cached_warm_2": 131,
+        "cached_warm_3": 131
+      },
+      "uncached_search_ms": 2.765902000002825,
+      "cold_cached_search_ms": 2.923367999999755,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 1.9119229999996605,
+        "median": 2.306173000000854,
+        "maximum": 2.3949159999974654,
+        "samples": [
+          2.3949159999974654,
+          2.306173000000854,
+          1.9119229999996605
+        ]
+      },
+      "uncached_iteration_ms": 3.6951129999979457,
+      "cold_cached_iteration_ms": 12.348750000001019,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 2.8179200000013225,
+        "median": 3.545378000002529,
+        "maximum": 3.9024939999981143,
+        "samples": [
+          3.9024939999981143,
+          3.545378000002529,
+          2.8179200000013225
+        ]
+      },
+      "uncached_stats_setup_ms": 0.006300000000919681,
+      "cold_cached_setup_ms": 0.5791069999977481,
+      "cold_cached_stats_build_ms": 0.0054180000006454065,
+      "warm_cached_setup_ms": [
+        0.37231700000120327,
+        0.31152600000132225,
+        0.20082100000217906
+      ],
+      "cold_cache_identity_setup_ms": 7.57739600000059,
+      "cache_payload": {
+        "generation": "21c23ecbfa4d015b50cee50fb38020010e1f897b12f499d1e1f1982677cd2973",
+        "record_count": 10967,
+        "term_record_count": 0,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 0,
+        "setup_tokenizations": 0,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 2,
+        "serialized_stats_views_utf8_bytes": 140,
+        "serialized_cache_utf8_bytes": 241,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_denied",
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "records": 50000,
+      "eligible": 10967,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 2563,
+        "core_context_json_utf8": 4699,
+        "context_packet_utf8": 4325,
+        "citation_frame_utf8": 4643,
+        "delivered_utf8": 8970
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 4699,
+        "cached_cold": 4699,
+        "cached_warm_1": 4699,
+        "cached_warm_2": 4699,
+        "cached_warm_3": 4699
+      },
+      "uncached_search_ms": 1475.0651949999992,
+      "cold_cached_search_ms": 986.3497950000019,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 338.1530989999992,
+        "median": 342.3540279999979,
+        "maximum": 347.4209630000005,
+        "samples": [
+          347.4209630000005,
+          342.3540279999979,
+          338.1530989999992
+        ]
+      },
+      "uncached_iteration_ms": 1502.1631249999991,
+      "cold_cached_iteration_ms": 1159.386676000002,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 468.7305349999988,
+        "median": 473.17689999999857,
+        "maximum": 474.7080429999987,
+        "samples": [
+          474.7080429999987,
+          473.17689999999857,
+          468.7305349999988
+        ]
+      },
+      "uncached_stats_setup_ms": 584.5882720000009,
+      "cold_cached_setup_ms": 646.6102400000018,
+      "cold_cached_stats_build_ms": 628.4671139999991,
+      "warm_cached_setup_ms": [
+        14.727117000002181,
+        15.664960000001884,
+        14.920967000001838
+      ],
+      "cold_cache_identity_setup_ms": 30.926092000001518,
+      "cache_payload": {
+        "generation": "d92f0a4f2ec5ac3e0e14e5e295a38ed4a3bbe8b043c5393442517d57fc82d32f",
+        "record_count": 50000,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_denied",
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "records": 50000,
+      "eligible": 10967,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 1142,
+        "core_context_json_utf8": 3093,
+        "context_packet_utf8": 2764,
+        "citation_frame_utf8": 4580,
+        "delivered_utf8": 7346
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 3093,
+        "cached_cold": 3093,
+        "cached_warm_1": 3093,
+        "cached_warm_2": 3093,
+        "cached_warm_3": 3093
+      },
+      "uncached_search_ms": 1485.2744249999996,
+      "cold_cached_search_ms": 1018.4743610000005,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 408.2813239999996,
+        "median": 414.53268899999966,
+        "maximum": 474.3642609999988,
+        "samples": [
+          408.2813239999996,
+          474.3642609999988,
+          414.53268899999966
+        ]
+      },
+      "uncached_iteration_ms": 1507.4817010000006,
+      "cold_cached_iteration_ms": 1273.8591899999992,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 548.5343179999982,
+        "median": 559.8295100000032,
+        "maximum": 609.6877660000027,
+        "samples": [
+          548.5343179999982,
+          609.6877660000027,
+          559.8295100000032
+        ]
+      },
+      "uncached_stats_setup_ms": 580.5163490000014,
+      "cold_cached_setup_ms": 624.3176089999979,
+      "cold_cached_stats_build_ms": 608.4521490000006,
+      "warm_cached_setup_ms": [
+        17.58085299999948,
+        19.956758000000264,
+        14.931510999998864
+      ],
+      "cold_cache_identity_setup_ms": 29.118531000000075,
+      "cache_payload": {
+        "generation": "d92f0a4f2ec5ac3e0e14e5e295a38ed4a3bbe8b043c5393442517d57fc82d32f",
+        "record_count": 50000,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_denied",
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "records": 50000,
+      "eligible": 10967,
+      "selected_slots": 1,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 202,
+        "core_context_json_utf8": 658,
+        "context_packet_utf8": 554,
+        "citation_frame_utf8": 583,
+        "delivered_utf8": 1139
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 658,
+        "cached_cold": 658,
+        "cached_warm_1": 658,
+        "cached_warm_2": 658,
+        "cached_warm_3": 658
+      },
+      "uncached_search_ms": 1568.1774809999988,
+      "cold_cached_search_ms": 965.6283859999967,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 306.4764439999999,
+        "median": 310.83391599999595,
+        "maximum": 314.2442850000007,
+        "samples": [
+          314.2442850000007,
+          310.83391599999595,
+          306.4764439999999
+        ]
+      },
+      "uncached_iteration_ms": 1594.225827999995,
+      "cold_cached_iteration_ms": 1129.8765910000002,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 434.25695099999575,
+        "median": 446.07976600000256,
+        "maximum": 446.9283720000021,
+        "samples": [
+          446.07976600000256,
+          434.25695099999575,
+          446.9283720000021
+        ]
+      },
+      "uncached_stats_setup_ms": 627.8782710000014,
+      "cold_cached_setup_ms": 662.8517019999999,
+      "cold_cached_stats_build_ms": 647.6708779999972,
+      "warm_cached_setup_ms": [
+        19.309344000001147,
+        20.332803000004787,
+        17.85367199999746
+      ],
+      "cold_cache_identity_setup_ms": 33.31043800000043,
+      "cache_payload": {
+        "generation": "d92f0a4f2ec5ac3e0e14e5e295a38ed4a3bbe8b043c5393442517d57fc82d32f",
+        "record_count": 50000,
+        "term_record_count": 10967,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 10967,
+        "setup_tokenizations": 10967,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 5651409,
+        "serialized_stats_views_utf8_bytes": 948511,
+        "serialized_cache_utf8_bytes": 6600019,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_denied",
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "records": 50000,
+      "eligible": 0,
+      "selected_slots": 0,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 0,
+        "core_context_json_utf8": 131,
+        "context_packet_utf8": 59,
+        "citation_frame_utf8": 14,
+        "delivered_utf8": 75
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 131,
+        "cached_cold": 131,
+        "cached_warm_1": 131,
+        "cached_warm_2": 131,
+        "cached_warm_3": 131
+      },
+      "uncached_search_ms": 25.399518000005628,
+      "cold_cached_search_ms": 29.272805000000517,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 28.55899700000009,
+        "median": 29.10867000000144,
+        "maximum": 30.23945300000196,
+        "samples": [
+          28.55899700000009,
+          30.23945300000196,
+          29.10867000000144
+        ]
+      },
+      "uncached_iteration_ms": 26.264813999994658,
+      "cold_cached_iteration_ms": 65.89533200000005,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 37.28221399999893,
+        "median": 37.884836000004725,
+        "maximum": 38.52525500000047,
+        "samples": [
+          37.884836000004725,
+          38.52525500000047,
+          37.28221399999893
+        ]
+      },
+      "uncached_stats_setup_ms": 0.006940999999642372,
+      "cold_cached_setup_ms": 4.060878000003868,
+      "cold_cached_stats_build_ms": 0.01070600000093691,
+      "warm_cached_setup_ms": [
+        4.103642999994918,
+        4.002841000001354,
+        5.261576000004425
+      ],
+      "cold_cache_identity_setup_ms": 28.709992999996757,
+      "cache_payload": {
+        "generation": "d92f0a4f2ec5ac3e0e14e5e295a38ed4a3bbe8b043c5393442517d57fc82d32f",
+        "record_count": 50000,
+        "term_record_count": 0,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 0,
+        "setup_tokenizations": 0,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 2,
+        "serialized_stats_views_utf8_bytes": 140,
+        "serialized_cache_utf8_bytes": 241,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_admitted",
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "records": 50000,
+      "eligible": 50000,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 6,
+      "bytes": {
+        "selected_bodies_utf8": 1726,
+        "core_context_json_utf8": 3914,
+        "context_packet_utf8": 3585,
+        "citation_frame_utf8": 4304,
+        "delivered_utf8": 7891
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 3914,
+        "cached_cold": 3914,
+        "cached_warm_1": 3914,
+        "cached_warm_2": 3914,
+        "cached_warm_3": 3914
+      },
+      "uncached_search_ms": 7287.3812439999965,
+      "cold_cached_search_ms": 4846.592342000004,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 1974.9290019999971,
+        "median": 2046.2845540000053,
+        "maximum": 2200.209821999997,
+        "samples": [
+          2046.2845540000053,
+          1974.9290019999971,
+          2200.209821999997
+        ]
+      },
+      "uncached_iteration_ms": 7404.205958999999,
+      "cold_cached_iteration_ms": 5808.227464999996,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 2745.3691949999993,
+        "median": 2856.3499789999987,
+        "maximum": 3006.597885999996,
+        "samples": [
+          2856.3499789999987,
+          2745.3691949999993,
+          3006.597885999996
+        ]
+      },
+      "uncached_stats_setup_ms": 2848.8382009999987,
+      "cold_cached_setup_ms": 2838.4721940000018,
+      "cold_cached_stats_build_ms": 2782.934469,
+      "warm_cached_setup_ms": [
+        66.0636549999981,
+        65.58135100000072,
+        98.48358800000278
+      ],
+      "cold_cache_identity_setup_ms": 35.90675300000294,
+      "cache_payload": {
+        "generation": "cc1639db1d9414366d77804b2387179ae089a757e043c2a45a6d84a6a700b67b",
+        "record_count": 50000,
+        "term_record_count": 50000,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 50000,
+        "setup_tokenizations": 50000,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 25740825,
+        "serialized_stats_views_utf8_bytes": 3568953,
+        "serialized_cache_utf8_bytes": 29309877,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_admitted",
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "records": 50000,
+      "eligible": 50000,
+      "selected_slots": 8,
+      "synthetic_selected_slots": 5,
+      "bytes": {
+        "selected_bodies_utf8": 2352,
+        "core_context_json_utf8": 4599,
+        "context_packet_utf8": 4230,
+        "citation_frame_utf8": 4273,
+        "delivered_utf8": 8505
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 4599,
+        "cached_cold": 4599,
+        "cached_warm_1": 4599,
+        "cached_warm_2": 4599,
+        "cached_warm_3": 4599
+      },
+      "uncached_search_ms": 7085.7962079999925,
+      "cold_cached_search_ms": 4893.981331000003,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 1943.6075710000005,
+        "median": 2007.436962000007,
+        "maximum": 2080.8529139999882,
+        "samples": [
+          2080.8529139999882,
+          1943.6075710000005,
+          2007.436962000007
+        ]
+      },
+      "uncached_iteration_ms": 7211.933031999994,
+      "cold_cached_iteration_ms": 5841.664246,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 2681.676277000006,
+        "median": 2812.12616900001,
+        "maximum": 2903.6373569999996,
+        "samples": [
+          2812.12616900001,
+          2681.676277000006,
+          2903.6373569999996
+        ]
+      },
+      "uncached_stats_setup_ms": 2527.249609999999,
+      "cold_cached_setup_ms": 2841.258189,
+      "cold_cached_stats_build_ms": 2780.283851,
+      "warm_cached_setup_ms": [
+        90.80847000000358,
+        79.8350930000015,
+        61.18333800000255
+      ],
+      "cold_cache_identity_setup_ms": 37.18119299999671,
+      "cache_payload": {
+        "generation": "cc1639db1d9414366d77804b2387179ae089a757e043c2a45a6d84a6a700b67b",
+        "record_count": 50000,
+        "term_record_count": 50000,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 50000,
+        "setup_tokenizations": 50000,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 25740825,
+        "serialized_stats_views_utf8_bytes": 3568953,
+        "serialized_cache_utf8_bytes": 29309877,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_admitted",
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "records": 50000,
+      "eligible": 50000,
+      "selected_slots": 0,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 0,
+        "core_context_json_utf8": 238,
+        "context_packet_utf8": 166,
+        "citation_frame_utf8": 14,
+        "delivered_utf8": 182
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 238,
+        "cached_cold": 238,
+        "cached_warm_1": 238,
+        "cached_warm_2": 238,
+        "cached_warm_3": 238
+      },
+      "uncached_search_ms": 6825.5682030000025,
+      "cold_cached_search_ms": 4887.709787999993,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 1846.3455740000063,
+        "median": 1892.9966140000033,
+        "maximum": 1900.9434920000058,
+        "samples": [
+          1892.9966140000033,
+          1900.9434920000058,
+          1846.3455740000063
+        ]
+      },
+      "uncached_iteration_ms": 6984.935785999987,
+      "cold_cached_iteration_ms": 5959.773737999989,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 2623.288558,
+        "median": 2632.7801739999995,
+        "maximum": 2780.401377999995,
+        "samples": [
+          2780.401377999995,
+          2632.7801739999995,
+          2623.288558
+        ]
+      },
+      "uncached_stats_setup_ms": 2594.3135829999956,
+      "cold_cached_setup_ms": 2985.615645999991,
+      "cold_cached_stats_build_ms": 2915.233594999998,
+      "warm_cached_setup_ms": [
+        84.14218700000492,
+        77.545478,
+        75.7246540000051
+      ],
+      "cold_cache_identity_setup_ms": 51.519333000003826,
+      "cache_payload": {
+        "generation": "cc1639db1d9414366d77804b2387179ae089a757e043c2a45a6d84a6a700b67b",
+        "record_count": 50000,
+        "term_record_count": 50000,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 50000,
+        "setup_tokenizations": 50000,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 25740825,
+        "serialized_stats_views_utf8_bytes": 3568953,
+        "serialized_cache_utf8_bytes": 29309877,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    },
+    {
+      "size": "large_admitted",
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "records": 50000,
+      "eligible": 0,
+      "selected_slots": 0,
+      "synthetic_selected_slots": 0,
+      "bytes": {
+        "selected_bodies_utf8": 0,
+        "core_context_json_utf8": 131,
+        "context_packet_utf8": 59,
+        "citation_frame_utf8": 14,
+        "delivered_utf8": 75
+      },
+      "core_context_json_utf8_by_phase": {
+        "uncached": 131,
+        "cached_cold": 131,
+        "cached_warm_1": 131,
+        "cached_warm_2": 131,
+        "cached_warm_3": 131
+      },
+      "uncached_search_ms": 35.17910499998834,
+      "cold_cached_search_ms": 34.039858999996795,
+      "warm_search_ms": {
+        "count": 3,
+        "minimum": 28.478038000001106,
+        "median": 30.567694000012125,
+        "maximum": 31.572057000012137,
+        "samples": [
+          30.567694000012125,
+          28.478038000001106,
+          31.572057000012137
+        ]
+      },
+      "uncached_iteration_ms": 36.65065599999798,
+      "cold_cached_iteration_ms": 85.30032300000312,
+      "warm_iteration_ms": {
+        "count": 3,
+        "minimum": 35.25994400000491,
+        "median": 39.8137379999971,
+        "maximum": 41.585909000001266,
+        "samples": [
+          39.8137379999971,
+          35.25994400000491,
+          41.585909000001266
+        ]
+      },
+      "uncached_stats_setup_ms": 0.0660889999999199,
+      "cold_cached_setup_ms": 4.4346240000013495,
+      "cold_cached_stats_build_ms": 0.011958000002778135,
+      "warm_cached_setup_ms": [
+        4.27780999999959,
+        4.01080100001127,
+        5.783643000002485
+      ],
+      "cold_cache_identity_setup_ms": 40.358242000002065,
+      "cache_payload": {
+        "generation": "cc1639db1d9414366d77804b2387179ae089a757e043c2a45a6d84a6a700b67b",
+        "record_count": 50000,
+        "term_record_count": 0,
+        "view_count": 1,
+        "max_views": 2,
+        "setup_normalizations": 0,
+        "setup_tokenizations": 0,
+        "query_normalizations": 0,
+        "query_tokenizations": 0,
+        "view_builds": 1,
+        "view_hits": 3,
+        "view_evictions": 0,
+        "serialized_terms_utf8_bytes": 2,
+        "serialized_stats_views_utf8_bytes": 140,
+        "serialized_cache_utf8_bytes": 241,
+        "bytes_note": "Serialized normalized-text/term and admitted-view payload only; excludes source records and JavaScript heap overhead."
+      },
+      "equivalence_passed": true
+    }
+  ],
+  "counts": {
+    "cache_equivalence": {
+      "passed": 64,
+      "total": 64
+    },
+    "source_bindings": {
+      "passed": 80,
+      "total": 80
+    },
+    "wrong_scope": {
+      "passed": 20,
+      "total": 20
+    },
+    "denied_additions": {
+      "passed": 20,
+      "total": 20
+    },
+    "warm_zero_tokenizations": {
+      "passed": 48,
+      "total": 48
+    },
+    "generation_invalidation": {
+      "passed": 16,
+      "total": 16
+    }
+  },
+  "quality_qualification": "not_graded_here",
+  "answer_model": "not_run",
+  "worker_requests": 0,
+  "imports": {
+    "full": {
+      "elapsed_ms": 4017.662311,
+      "documents": 921,
+      "source_utf8_bytes": 2662352,
+      "memory_before": {
+        "heap_used_bytes": 128801136,
+        "heap_total_bytes": 274706432,
+        "rss_bytes": 355414016,
+        "external_bytes": 12151816,
+        "array_buffers_bytes": 4462519
+      },
+      "memory_after": {
+        "heap_used_bytes": 185651176,
+        "heap_total_bytes": 286216192,
+        "rss_bytes": 371847168,
+        "external_bytes": 12421493,
+        "array_buffers_bytes": 4708937
+      },
+      "original_engine_construction_ms": 297.4692379999997
+    },
+    "small": {
+      "elapsed_ms": 706.3376939999998,
+      "documents": 64,
+      "source_utf8_bytes": 357553,
+      "memory_before": {
+        "heap_used_bytes": 170219664,
+        "heap_total_bytes": 300716032,
+        "rss_bytes": 386850816,
+        "external_bytes": 12421493,
+        "array_buffers_bytes": 4708937
+      },
+      "memory_after": {
+        "heap_used_bytes": 183561504,
+        "heap_total_bytes": 301719552,
+        "rss_bytes": 387805184,
+        "external_bytes": 13580454,
+        "array_buffers_bytes": 4788151
+      }
+    }
+  },
+  "corpora": {
+    "small": {
+      "kind": "real_document_core",
+      "records": 1576,
+      "original_records": 1576,
+      "synthetic_records": 0,
+      "generation": "4457780d798185a457b53043451c2a6099ed8019e5950f55046778eaa8f82abd",
+      "record_identity": {
+        "sha256": "139f1d191aebfac24c75f16ab10c1b4af0fe73abb0e9e648d6bc1df83d5c2aa3",
+        "serialized_record_stream_utf8_bytes": 1650048,
+        "encoding": "UTF8 JSON.stringify(record) followed by LF, in actual engine.records order."
+      },
+      "record_text_utf8_bytes": 351920,
+      "synthetic_generation_ms": 0,
+      "engine_construction_ms": 43.64498999999978,
+      "identity_construction_ms": 8.173931999999695,
+      "total_setup_ms": 52.480711999999585,
+      "memory_before": {
+        "heap_used_bytes": 183562184,
+        "heap_total_bytes": 301719552,
+        "rss_bytes": 387805184,
+        "external_bytes": 13580454,
+        "array_buffers_bytes": 4788151
+      },
+      "memory_after": {
+        "heap_used_bytes": 164485184,
+        "heap_total_bytes": 302505984,
+        "rss_bytes": 388591616,
+        "external_bytes": 12500739,
+        "array_buffers_bytes": 4788151
+      }
+    },
+    "full": {
+      "kind": "real_document_core",
+      "records": 10967,
+      "original_records": 10967,
+      "synthetic_records": 0,
+      "generation": "21c23ecbfa4d015b50cee50fb38020010e1f897b12f499d1e1f1982677cd2973",
+      "record_identity": {
+        "sha256": "4485d5f0a6d2733f98ea21ad47ef5ce65ece0fba496a669b8f14fe9bebd59501",
+        "serialized_record_stream_utf8_bytes": 11674746,
+        "encoding": "UTF8 JSON.stringify(record) followed by LF, in actual engine.records order."
+      },
+      "record_text_utf8_bytes": 2608583,
+      "synthetic_generation_ms": 0,
+      "engine_construction_ms": 195.050643999999,
+      "identity_construction_ms": 42.631163000000015,
+      "total_setup_ms": 240.74080400000094,
+      "memory_before": {
+        "heap_used_bytes": 231595672,
+        "heap_total_bytes": 339443712,
+        "rss_bytes": 426151936,
+        "external_bytes": 12763302,
+        "array_buffers_bytes": 5050714
+      },
+      "memory_after": {
+        "heap_used_bytes": 245388576,
+        "heap_total_bytes": 342351872,
+        "rss_bytes": 428498944,
+        "external_bytes": 12762883,
+        "array_buffers_bytes": 5050295
+      }
+    },
+    "large_denied": {
+      "kind": "synthetic_core_stress",
+      "records": 50000,
+      "original_records": 10967,
+      "synthetic_records": 39033,
+      "generation": "d92f0a4f2ec5ac3e0e14e5e295a38ed4a3bbe8b043c5393442517d57fc82d32f",
+      "record_identity": {
+        "sha256": "33e3569cb6555977e095cd8622cc14743bceabf1535d93b2f5f039a7b044ad70",
+        "serialized_record_stream_utf8_bytes": 63084122,
+        "encoding": "UTF8 JSON.stringify(record) followed by LF, in actual engine.records order."
+      },
+      "record_text_utf8_bytes": 11875225,
+      "synthetic_generation_ms": 152.15873400000055,
+      "engine_construction_ms": 1617.9372699999985,
+      "identity_construction_ms": 310.36089899999934,
+      "total_setup_ms": 2105.56639,
+      "memory_before": {
+        "heap_used_bytes": 526234560,
+        "heap_total_bytes": 620908544,
+        "rss_bytes": 740102144,
+        "external_bytes": 13352967,
+        "array_buffers_bytes": 5640379
+      },
+      "memory_after": {
+        "heap_used_bytes": 609415856,
+        "heap_total_bytes": 688709632,
+        "rss_bytes": 807968768,
+        "external_bytes": 13352707,
+        "array_buffers_bytes": 5640119
+      }
+    },
+    "large_admitted": {
+      "kind": "synthetic_core_stress",
+      "records": 50000,
+      "original_records": 10967,
+      "synthetic_records": 39033,
+      "generation": "cc1639db1d9414366d77804b2387179ae089a757e043c2a45a6d84a6a700b67b",
+      "record_identity": {
+        "sha256": "6c04d67c4351afa2adfd764831075c8a0e751960dda9989aafa9ed5f0c4f86c4",
+        "serialized_record_stream_utf8_bytes": 62537660,
+        "encoding": "UTF8 JSON.stringify(record) followed by LF, in actual engine.records order."
+      },
+      "record_text_utf8_bytes": 11875225,
+      "synthetic_generation_ms": 159.89436900000146,
+      "engine_construction_ms": 1454.843458000003,
+      "identity_construction_ms": 325.4212150000021,
+      "total_setup_ms": 1964.9373489999998,
+      "memory_before": {
+        "heap_used_bytes": 318801256,
+        "heap_total_bytes": 461406208,
+        "rss_bytes": 804687872,
+        "external_bytes": 7777272,
+        "array_buffers_bytes": 3814378
+      },
+      "memory_after": {
+        "heap_used_bytes": 422750344,
+        "heap_total_bytes": 556654592,
+        "rss_bytes": 808243200,
+        "external_bytes": 7777012,
+        "array_buffers_bytes": 3814118
+      }
+    }
+  },
+  "proof": {
+    "implementation_manifest_sha256": "28a30a3b35804eb2ffe6524957065a2b425ea6a9a2c6a8adbafab2b70cadcb4f",
+    "compiled_source_files": 44,
+    "typecheck": "passed",
+    "compile_ms": 1862.7946689999999,
+    "lab_files": [
+      {
+        "path": "scripts/retrieval-combination-run.mjs",
+        "sha256": "0efbbeee14d0bdb4cf0a8eeb8f213349978608df811767a5e5e25d759dd7dbb5"
+      },
+      {
+        "path": "scripts/retrieval-combination.mjs",
+        "sha256": "f32a1a921fca488027915a0b88881d737f20c63cdd8d624d0aae7285b76758d5"
+      },
+      {
+        "path": "scripts/retrieval-combination-selection.mjs",
+        "sha256": "5181c1b3add736ac241d6dd37cb4bae6db06e9824f02e71d93825207c5e64c76"
+      },
+      {
+        "path": "scripts/retrieval-combination-cache.mjs",
+        "sha256": "7b9bed0faf0c8b60a17a6504c279966d805b6bc826a246ccaeff98fdc7d0fb12"
+      },
+      {
+        "path": "scripts/retrieval-lexical-bm25.mjs",
+        "sha256": "df18ec4e7f6a290dff8d530bf7a116b69f9c66522a71d0332e958780d88b0602"
+      },
+      {
+        "path": "scripts/retrieval-one-hop.mjs",
+        "sha256": "778a112c3ab56953addcb91324931b75fd9c65a8dacb5cfb4670075ac9c67881"
+      },
+      {
+        "path": "scripts/retrieval-qualified-lookup.mjs",
+        "sha256": "fcb63fac33b36fbfcd70bbe77ef2ef21449172b5e8ba8cfc46a3d0d7614a86c9"
+      }
+    ],
+    "emitted_original_engine_sha256": "0d2d622f751cc2da15a03072c683d0acf2bd4e6de8087f8f4e47546349c98629",
+    "emitted_lab_engine_sha256": "b1dc7c5b1e38d728b688a82e3de06b6b28f311365eb02010629dba18cff774bb",
+    "emitted_original_selection_sha256": "9c6289ae56a5a83714459570b58a242c18e1dc504819457e9fd4a831315972b5",
+    "emitted_lab_selection_sha256": "89f45e5eeb5fa8ebc51e79919761cf8e53f2ff279d5c42917d2336280e60fb66",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "typescript": "5.9.3"
+  },
+  "searches": 80,
+  "journal": {
+    "events": 181,
+    "utf8_bytes": 565544,
+    "sha256": "dbfed4d17cc6aa5746c70344cbc3b41a031cad911d4c2f2364ee80919ff1add5",
+    "counts": {
+      "search": {
+        "attempted": 80,
+        "responded": 80,
+        "succeeded": 80
+      },
+      "get-context": {
+        "attempted": 0,
+        "responded": 0,
+        "succeeded": 0
+      }
+    }
+  },
+  "limits": [
+    "Fixed E regardless of quality results; cache equivalence/performance only, no new evidence-reach qualification.",
+    "Real core small/full measurements are separate from Worker quality captures; no browser transport.",
+    "50,000-record variants are deterministic synthetic stress within the existing frozen core cap; not real large-vault or DB proof.",
+    "One uncached/cold sample and three ordered warm samples; not p95, peak-memory, or production latency claims.",
+    "Iteration wall time includes cache identity/session setup, journal capture, receipt construction, serialization and validation; final archive write/grading and group invalidation controls are excluded.",
+    "Admission still scans all records and scoring scans all admitted records; no postings index or permission shortcut.",
+    "Serialized cache payload excludes source bodies and JavaScript heap overhead. No model-token estimate is a measurement."
+  ]
+}

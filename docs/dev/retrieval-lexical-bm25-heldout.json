@@ -1,0 +1,2895 @@
+{
+  "trial": "heldout-v2",
+  "inspection_ref": "40676f54acdc90d6b8f27471b3eb5bc81d50f025",
+  "lane": "fresh-worker-under-node-with-temporary-lexical-hook",
+  "fixture_sha256": "bf892483c12e5aa90860d2cd091c9b688592242438c8da29699a7fddfa1a0d55",
+  "expected_sha256": "e024de2c9905394b2fce561444dd9f823bcfa30b5e733faf905994ac4ed8181a",
+  "raw_capture_sha256": "316e84e1a5f2d5cf10cf81a8add5d98a6ede483b3d37e01d8e95fa5f6a2ba594",
+  "raw_capture_bytes": 929205,
+  "capture_before_grading": true,
+  "unchanged_production_sources": true,
+  "unchanged_prior_lab_files": true,
+  "equal_admitted_records": true,
+  "overlap_retained_P1_observation_parity": true,
+  "retained_P1_both_arms_parity": {
+    "overlap": true,
+    "bm25_binary": true
+  },
+  "fresh_cases": {
+    "ids": [
+      "H3",
+      "H4",
+      "H5",
+      "H6",
+      "H7",
+      "H8"
+    ],
+    "case_count": 6,
+    "totals": {
+      "overlap": {
+        "evidence_passes": 4,
+        "selected_bodies_utf8": 37743,
+        "delivered_utf8": 62002
+      },
+      "bm25_binary": {
+        "evidence_passes": 4,
+        "selected_bodies_utf8": 15327,
+        "delivered_utf8": 52707
+      }
+    },
+    "gains": [],
+    "regressions": []
+  },
+  "qualification": {
+    "rule": {
+      "denominator": "six new cases only; never omit a miss",
+      "minimum_complete_new_case_gains": 1,
+      "maximum_new_case_evidence_regressions": 0,
+      "retained_P1": "both arms must preserve complete observation and selected text against the first lexical capture",
+      "wrong_scope_S0": "both arms must have zero eligible records, candidates and selected evidence; BM25 N=0",
+      "no_credit": "rank gains, candidate-only evidence, and smaller incomplete contexts earn no success credit",
+      "decision": "passing warrants further lab qualification only; a failed gate stops promotion and reports the boundary; no parameter or query tuning on these cases"
+    },
+    "fresh_case_count": 6,
+    "complete_new_case_gains": 0,
+    "new_case_evidence_regressions": 0,
+    "retained_P1_observation_and_text_parity": {
+      "overlap": true,
+      "bm25_binary": true
+    },
+    "retained_P1_evidence_complete": true,
+    "wrong_scope_S0_empty": true,
+    "passed": false
+  },
+  "search_calls": 16,
+  "corpus_loads": 1,
+  "evaluations": {
+    "overlap": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/PerspectiveCamera.md",
+          "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+          "verified": true
+        },
+        {
+          "path": "api/OrthographicCamera.md",
+          "content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+          "verified": true
+        },
+        {
+          "path": "api/Raycaster.md",
+          "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+          "verified": true
+        },
+        {
+          "path": "api/Texture.md",
+          "content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+          "verified": true
+        },
+        {
+          "path": "api/InstancedMesh.md",
+          "content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+          "verified": true
+        },
+        {
+          "path": "api/BufferAttribute.md",
+          "content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+          "verified": true
+        },
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 7,
+        "passed": 5,
+        "failed": 2
+      },
+      "results": [
+        {
+          "id": "H3",
+          "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+          "query_id": "lexical-3",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H3-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H3-exact-evidence",
+              "path": "api/PerspectiveCamera.md",
+              "start_line": 90,
+              "end_line": 96,
+              "source_content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+              "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "eligible_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "candidate_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H4",
+          "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+          "query_id": "lexical-9",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H4-exact-evidence",
+              "path": "api/OrthographicCamera.md",
+              "start_line": 84,
+              "end_line": 90,
+              "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+              "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+              "matched": true,
+              "context_chunk_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "indexed_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "eligible_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "candidate_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "selected_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H5",
+          "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+          "query_id": "lexical-11",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H5-exact-evidence",
+              "path": "api/Raycaster.md",
+              "start_line": 88,
+              "end_line": 88,
+              "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+              "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f",
+              "matched": true,
+              "context_chunk_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "indexed_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "eligible_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "candidate_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "selected_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H6",
+          "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+          "query_id": "lexical-17",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H6-exact-evidence",
+              "path": "api/Texture.md",
+              "start_line": 209,
+              "end_line": 213,
+              "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+              "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+              "matched": true,
+              "context_chunk_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "indexed_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "eligible_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "candidate_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "selected_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H7",
+          "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+          "query_id": "lexical-19",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H7-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H7-exact-evidence",
+              "path": "api/InstancedMesh.md",
+              "start_line": 137,
+              "end_line": 139,
+              "source_content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+              "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "eligible_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "candidate_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H8",
+          "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+          "query_id": "lexical-25",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H8-exact-evidence",
+              "path": "api/BufferAttribute.md",
+              "start_line": 69,
+              "end_line": 71,
+              "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+              "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+              "matched": true,
+              "context_chunk_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "indexed_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "eligible_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "candidate_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "selected_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "P1",
+          "query": "BufferGeometry lookAt",
+          "query_id": "lexical-27",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    },
+    "bm25_binary": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/PerspectiveCamera.md",
+          "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+          "verified": true
+        },
+        {
+          "path": "api/OrthographicCamera.md",
+          "content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+          "verified": true
+        },
+        {
+          "path": "api/Raycaster.md",
+          "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+          "verified": true
+        },
+        {
+          "path": "api/Texture.md",
+          "content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+          "verified": true
+        },
+        {
+          "path": "api/InstancedMesh.md",
+          "content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+          "verified": true
+        },
+        {
+          "path": "api/BufferAttribute.md",
+          "content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+          "verified": true
+        },
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 7,
+        "passed": 5,
+        "failed": 2
+      },
+      "results": [
+        {
+          "id": "H3",
+          "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+          "query_id": "lexical-5",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H3-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H3-exact-evidence",
+              "path": "api/PerspectiveCamera.md",
+              "start_line": 90,
+              "end_line": 96,
+              "source_content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+              "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "eligible_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "candidate_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H4",
+          "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+          "query_id": "lexical-7",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H4-exact-evidence",
+              "path": "api/OrthographicCamera.md",
+              "start_line": 84,
+              "end_line": 90,
+              "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+              "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+              "matched": true,
+              "context_chunk_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "indexed_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "eligible_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "candidate_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "selected_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H5",
+          "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+          "query_id": "lexical-13",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H5-exact-evidence",
+              "path": "api/Raycaster.md",
+              "start_line": 88,
+              "end_line": 88,
+              "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+              "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f",
+              "matched": true,
+              "context_chunk_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "indexed_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "eligible_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "candidate_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "selected_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H6",
+          "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+          "query_id": "lexical-15",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H6-exact-evidence",
+              "path": "api/Texture.md",
+              "start_line": 209,
+              "end_line": 213,
+              "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+              "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+              "matched": true,
+              "context_chunk_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "indexed_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "eligible_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "candidate_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "selected_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H7",
+          "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+          "query_id": "lexical-21",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H7-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H7-exact-evidence",
+              "path": "api/InstancedMesh.md",
+              "start_line": 137,
+              "end_line": 139,
+              "source_content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+              "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "eligible_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "candidate_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H8",
+          "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+          "query_id": "lexical-23",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H8-exact-evidence",
+              "path": "api/BufferAttribute.md",
+              "start_line": 69,
+              "end_line": 71,
+              "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+              "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+              "matched": true,
+              "context_chunk_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "indexed_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "eligible_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "candidate_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "selected_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "P1",
+          "query": "BufferGeometry lookAt",
+          "query_id": "lexical-29",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H3-exact-evidence",
+              "path": "api/PerspectiveCamera.md",
+              "start_line": 90,
+              "end_line": 96,
+              "source_content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+              "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "eligible_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "candidate_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                27
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 3,
+          "estimated_tokens": 1713,
+          "bytes": {
+            "selected_bodies_utf8": 6455,
+            "context_packet_utf8": 7111,
+            "citation_frame_utf8": 1688,
+            "delivered_utf8": 8801,
+            "get_context_response_json_utf8": 7497
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 933.6179620000003,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 933.6179620000003,
+            "get_context_elapsed_ms": 1.477498000000196
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H3-exact-evidence",
+              "path": "api/PerspectiveCamera.md",
+              "start_line": 90,
+              "end_line": 96,
+              "source_content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d",
+              "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "eligible_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "candidate_record_ids": [
+                "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                4
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 744,
+          "bytes": {
+            "selected_bodies_utf8": 1900,
+            "context_packet_utf8": 3740,
+            "citation_frame_utf8": 4435,
+            "delivered_utf8": 8177,
+            "get_context_response_json_utf8": 4177
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1496.9526240000005,
+            "bm25_stats_setup_ms": 569.5733200000004,
+            "search_excluding_measured_setup_ms": 927.379304,
+            "get_context_elapsed_ms": 1.3895190000002913
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "a",
+                "df": 4316
+              },
+              {
+                "term": "can",
+                "df": 1039
+              },
+              {
+                "term": "clipping",
+                "df": 34
+              },
+              {
+                "term": "i",
+                "df": 53
+              },
+              {
+                "term": "near",
+                "df": 60
+              },
+              {
+                "term": "perspectivecamera",
+                "df": 38
+              },
+              {
+                "term": "plane",
+                "df": 143
+              },
+              {
+                "term": "s",
+                "df": 974
+              },
+              {
+                "term": "set",
+                "df": 721
+              },
+              {
+                "term": "to",
+                "df": 3676
+              },
+              {
+                "term": "zero",
+                "df": 50
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "cd6e9f5e2563287e35cbbc9481c5c819b2cf621e0a7712b86b00930afd20238f",
+            "f06146ceee337fcf87cc121bbf97fc11fe5542abb3878a53874c130a876ef21e",
+            "44a0d3f96940ac3c0d1333a9deb28e2843cc48864b21a14ac8e2dcb17cc4ee80",
+            "89175c474701ca3760a12dfd7ca7eaa018c7ef48f39f783511200f393d5d65e8",
+            "f8fee4d53a05d6c76aa9ac7036a064d3265d47e38edaa835f68747b6af144ce0",
+            "5ef39a122e8781986ab9986c87ffb50792219542ebb2192ff7acb0c0ea6c4bac",
+            "b799b5b8a14f60ed59fd50f2cf5090d0dae806a5f010ce216897f85891dbae86",
+            "257bcd4c6c6207fc9219740163c20895ec1e3e20fa300b53a42af34813b2647a",
+            "fc930b4f70110394d7432330ffd072462bd83e17184fe66cb67d063640b259f7",
+            "d54cb046e1af484456204477a2d47e0f611eecfca86879c91b4c10c5a26760c6",
+            "2bb0ef5cc759331cd19b773756448963d06f1dc9c1293e3d3a7b772f0f77e879",
+            "f12c872ea1aacd9bffe95dd391be6951b6a81f47157ef8c82eb23c1f8b4e0a3f",
+            "6c55fa7240f1455dcc162358e7577e7606d6f12e3f9819d435ae349672413de8",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "07c9563482c4567b3632329ad7482c993ec67a8497a780e8191ed56724946342",
+            "76da4f2b75c667a0865d0f88a5d46a86d6aeac3b684cc2ec4ef94b48b2071b4c",
+            "c61deb01f49025d523b0ee710c6feb0c8adfe756b6bb419d1038f9b66af314d6",
+            "81d4919cb68e14b2914fa914f9ad9612656c63e066174e652499b346edaece1f",
+            "ec664b2da239e9c84de0d65e0fe89eae37213842a713cb5cbd48eec285d349a3",
+            "84c29ca94da06368353923cee9d415dd12d3fa2a7419da7df25336ad9b683970",
+            "06eba4d04900d5908969e1ca07ed077ae9ad307e73d3440ec1c2e6f6761ce7bc",
+            "9473c29d21c079e14492a39450f1254e29a43c6a4a413ba505ac6f787d8855de",
+            "b2c4d9c53f4cb4f96c6b24c2e6681b7bbffafd1c181e8c9692cc30fbec56d3ac",
+            "95ba4b06b107e73bf48775f408b1b85e6aa92fc33f361416dd0bbcde0a3efef0",
+            "5f46e4d9f3bd15f04c2a6ac11b34c367545f3ddaca48732fd6ba05c94f08360f",
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "ce18196e52cea2f4e548747b32190eb895f030d9f50128f41852dc4b96153a53",
+            "975ef4b4c5c3922a8af0ac6ee12fd2f1ddd251677ba127398c392273770cc286",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "9b59e87ebe84376c1722fe74cbdbc9b32cfe34ee1c8b7d367045a3759a9f5f84",
+            "409b78bff189586eea928b7efc2cb294ab28deba41647170d4e3daa779fbab36",
+            "d01bae64aeadccbb6736273ec4d2e6eb8117a99bbe816ddf21d97a6e2b3b2ff0",
+            "16d237088da1998b411954f4faf82e0a00801ff710908f383be6bc462f043000",
+            "894d6ff59e017497762347e79dadaa7a8a246f4fae397a65ae96f37ff94191d1",
+            "b328c0c98ac121e386be4d394781949e0e87e5745583180e46004b01e78b0973",
+            "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+            "18e12df276089802a8f9e38c4224a459d421dca3e7f8c0fe00f481760db725fc",
+            "e86b10365a17e4fbf329d019040cf07b0e7898608bbbe478eb57d2722cb62c52",
+            "5a25302f12188f9b29f352546fe8c2f7bc24a38cd4a5b9697ad6b445d72679f6",
+            "228d53cdc255b98531b9c5a49d32d1dbca2503eaa4a9f3cb5860416454eebb80"
+          ],
+          "added": [
+            "510e8cbc11d9be7a0c5e54b93c9f44ad1dce67239caad63de859bf3efcd99def",
+            "b4c485a329248393f87a7112172119e2c5a98161a72ab3533f3abde68da6d22c",
+            "9ecb09de403afd521eda5f9a1b6c3d98968b9472b80d7979857eb40db798c134",
+            "5b2289864714ab115a9cdef1b306497aa8f617db1fce797cb95e5e1f95aa3248",
+            "da19c9b6ff022687878df6340417fd0d76260d4aca83b81ce2bae629dba29ac8",
+            "28f1ccc619f9cea3666ee55d5be95ce13a0fd658abc7eca281452b3c4c5d49d5",
+            "47f0a7bfa3f66747b350b866f812370bf83e5202f275d575a43119193858a8e8",
+            "1d0c1a31059030184998b95a35a48ffbd98e1ac9fd2504af3ff2531a7f18a97f",
+            "9361f6b39c1800528460bac0302d0672ea14c207626ceffcd9ad3e7c97a3277c",
+            "d78d285e0f75cfbe7b046929714c766b22945537c5ae96076c93c9d70fc7a993",
+            "e2fc68e84df06a5c6b873598e0cac1ac1b576df30a33c0f3f1b6ede3dab12088",
+            "30965c9e6d4e0684d586654f93958d7b2072a18d62ed5bd47f69f8644e49f8ad",
+            "17c22a4366f34fd71cc22d435440e229cb645672b72057e130bdd07a9db2359d",
+            "7841272377e187a8255f3266a2302796a62df309245b07a9cf0acefda207b6e2",
+            "7c91af4fe8e5efe6ffe2a1485f02da6937bbf106c729665abdef84b6385e791e",
+            "e2c733e82a73e3edba1d34db261f19c68f6a9e556f15b30b9d39c5bbab41f448",
+            "255e1c36be55955ff2e43c3c23a57663212a1d19347b39325ba183569755ceff",
+            "8b496ca786a3525b841ff5d33e5c502c8aa2926b3c775f42092c90de9316c051",
+            "17b26f3cbfd93b5d7671063ee62ec1d17d30b898d624bb0bd1559821f838b704",
+            "67a06d8c548abc97cc7cb6b992f74990447b276887466cb20f153bddfff06ac1",
+            "c2414f269c64e03647d594ac335a93796c88b096c3e1763776fc134da31b033d",
+            "fd4e176e1df31a6ed85c8e43acf06e1a40383c6c350ce0c351d29eea2912ea15",
+            "dce5290963c889f5bc0d498f0710e059bad1df8c114f201cc82a77aa32c4ca78",
+            "af8b903ae28ddbd8f2b3a2d5ee1da1c06ab0cfdcf1385dc6c844df397c7a5535",
+            "45204ef6abca4836d84fc4fad73326726d616da07148b77399199e51fa0f5b28",
+            "d507d6628f25fbe2db4bb80abaf45a17b8b5292e2e17e2fd428972677ccd6b80",
+            "43af6d031ffea487b5d82d64086ab38a8958b26900b01e19b6976ab4255b355c",
+            "54675f02098fb9b44c2a72d3b5a42654d9ba0f2fcf0771a6644b64b1f661fd72",
+            "864c610565fe67d8286373f8bd5e9957df31bcd24369dfdf0d2c344ad2c172cf",
+            "1d9309cd6e51962ff09b815da997342410105f842c26b551d807275a05af8e16",
+            "c1158ca960d15f1344bff521600cd799d0bf6f36dc43640c1affad01d8eefc4b",
+            "eb865cf1f6be5452a9335abd359911bb0e8eb5d4f38fcd91495e4f2609ff2075",
+            "31be2a1821da62e78bb5283c5069483a6f8003b040ce9862cab0824bfa502dc4",
+            "1d48ea1173e0107ae9d7053703ab593aba4e7182662538c54bd7793f56e1b4c1",
+            "be6e908332ab8c1e32ae70448b61f23f164f43d013d18f6d8c1b8e5bc710cabe",
+            "8d0e1c429a982bbcc9f493410e5b6d6c4a3bcd227c3f2769b5124c34ebfe657d",
+            "df00cc9e111b9b233d738ba3d90c792e1713d9f5043d1e227e0156ad4db79077",
+            "3397c75fa284a2596e5e6c3605bffb0ce44a95e4061525a3b3089b6d4a626a66",
+            "aecc5db8d5ea20b9e26f5f9e6e9a187f2ac670310207f3cd9ed4132e0955419a",
+            "b60a05b490b11bb8e882974daed5b229cdedf940cc7831a3b76692eaa14abb47",
+            "474bf74c89a2b72ee7fb61e8878c67c9f6e3bcf40b11aa06c692f430ed85a79b"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "cd6e9f5e2563287e35cbbc9481c5c819b2cf621e0a7712b86b00930afd20238f",
+            "fc930b4f70110394d7432330ffd072462bd83e17184fe66cb67d063640b259f7"
+          ],
+          "added": [
+            "13a5d137f2927640f4a5c67bf09d35282e059ff3a33b4af23659aa96ac956c43",
+            "fd4e176e1df31a6ed85c8e43acf06e1a40383c6c350ce0c351d29eea2912ea15",
+            "d611e5786053edc23b0eafb82d4ff3ff0fc22ddb557558513218c179c5759ad7",
+            "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636",
+            "b4c485a329248393f87a7112172119e2c5a98161a72ab3533f3abde68da6d22c",
+            "9ecb09de403afd521eda5f9a1b6c3d98968b9472b80d7979857eb40db798c134",
+            "da19c9b6ff022687878df6340417fd0d76260d4aca83b81ce2bae629dba29ac8",
+            "5b2289864714ab115a9cdef1b306497aa8f617db1fce797cb95e5e1f95aa3248"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H4",
+      "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H4-exact-evidence",
+              "path": "api/OrthographicCamera.md",
+              "start_line": 84,
+              "end_line": 90,
+              "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+              "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+              "matched": true,
+              "context_chunk_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "indexed_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "eligible_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "candidate_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "selected_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                3
+              ],
+              "selected_positions": [
+                3
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636",
+                  "path": "api/OrthographicCamera.md",
+                  "start_line": 84,
+                  "end_line": 90,
+                  "whole_lines": true,
+                  "source_utf8_start": 1553,
+                  "source_utf8_end_exclusive": 1872,
+                  "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+                  "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/OrthographicCamera.md#L84-L90"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 7,
+          "estimated_tokens": 1771,
+          "bytes": {
+            "selected_bodies_utf8": 6138,
+            "context_packet_utf8": 7827,
+            "citation_frame_utf8": 3902,
+            "delivered_utf8": 11731,
+            "get_context_response_json_utf8": 8353
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 930.5953750000008,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 930.5953750000008,
+            "get_context_elapsed_ms": 1.2847939999992377
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H4-exact-evidence",
+              "path": "api/OrthographicCamera.md",
+              "start_line": 84,
+              "end_line": 90,
+              "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+              "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+              "matched": true,
+              "context_chunk_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "indexed_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "eligible_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "candidate_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "selected_record_ids": [
+                "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "ea592a987ceebe647e1771cbcc8e0c7409f80d9ca973847d49f4d936e4c51636",
+                  "path": "api/OrthographicCamera.md",
+                  "start_line": 84,
+                  "end_line": 90,
+                  "whole_lines": true,
+                  "source_utf8_start": 1553,
+                  "source_utf8_end_exclusive": 1872,
+                  "source_content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d",
+                  "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/OrthographicCamera.md#L84-L90"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 968,
+          "bytes": {
+            "selected_bodies_utf8": 2827,
+            "context_packet_utf8": 4759,
+            "citation_frame_utf8": 4390,
+            "delivered_utf8": 9151,
+            "get_context_response_json_utf8": 5211
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1573.0356370000009,
+            "bm25_stats_setup_ms": 638.6556639999999,
+            "search_excluding_measured_setup_ms": 934.379973000001,
+            "get_context_elapsed_ms": 1.3155189999997674
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "a",
+                "df": 4316
+              },
+              {
+                "term": "allow",
+                "df": 29
+              },
+              {
+                "term": "and",
+                "df": 1987
+              },
+              {
+                "term": "consistent",
+                "df": 3
+              },
+              {
+                "term": "documentation",
+                "df": 7
+              },
+              {
+                "term": "does",
+                "df": 90
+              },
+              {
+                "term": "is",
+                "df": 4301
+              },
+              {
+                "term": "its",
+                "df": 257
+              },
+              {
+                "term": "near",
+                "df": 60
+              },
+              {
+                "term": "of",
+                "df": 3389
+              },
+              {
+                "term": "orthographiccamera",
+                "df": 10
+              },
+              {
+                "term": "plane",
+                "df": 143
+              },
+              {
+                "term": "range",
+                "df": 194
+              },
+              {
+                "term": "the",
+                "df": 7423
+              },
+              {
+                "term": "wording",
+                "df": 0
+              },
+              {
+                "term": "zero",
+                "df": 50
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "64af72010938b92a508ac3f9abe957c9ca56b07894155f863442551f6f726c7c",
+            "b328c0c98ac121e386be4d394781949e0e87e5745583180e46004b01e78b0973",
+            "d54cb046e1af484456204477a2d47e0f611eecfca86879c91b4c10c5a26760c6",
+            "ec8a7add054c365f8f9fe5794602e2a353b80bd86c330e91040b478926b6808a",
+            "15b3ba99a0fbef719d4c6f6d30a0ed03c716a55fc85d4536d41b137fd094efcb",
+            "be2181e3c98c75e82e0742efcc731b898dc3c2e97580ba1030c0717f41d4d69b",
+            "283c3611cf0e4d6d5d7c5a8f6530be62ea6f7667a1d4882941532be87f24d3bf",
+            "462c281718c8618b13e693e6ff17950ea87b0ef1f6ccf4a31121abaf40e830c6",
+            "95ba4b06b107e73bf48775f408b1b85e6aa92fc33f361416dd0bbcde0a3efef0",
+            "f8fee4d53a05d6c76aa9ac7036a064d3265d47e38edaa835f68747b6af144ce0",
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "cd6e9f5e2563287e35cbbc9481c5c819b2cf621e0a7712b86b00930afd20238f",
+            "7cedbdfe93b094ab965678a0a82e294796a803d94fbd5b76d2271ad05794d06d",
+            "754bc53bd4f2e2342cfb1c79b354dc3689da94ee09017148ff190dd349d4bd2d",
+            "35b9ce90ccc92ae419f639bab0354410f41e1feee5ad99fd39cf3d7b76d6a905",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "2bb0ef5cc759331cd19b773756448963d06f1dc9c1293e3d3a7b772f0f77e879",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "14f13a3a5d2d26180b88e4b687ce8555a27b3712335be43c701fd8513de25c49",
+            "cf292bd0e022101ef61f9684624dcb980f5e92e5456c885c8516c21b0dc5c470",
+            "fd7c4e5740f2dd6182a3aaa65ac63d2fb591d79bf14e05b5e80ee2414a07bcfb",
+            "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+            "cf3ed7111f859998ab30464ff7e6b4c082bd5a95b0c8acfb045c9c585c8dc61d",
+            "7ad7fa6fa9f0c6761bb273b0046f11d8499bb6106795a9f231d57f0a8400852e",
+            "1848199775f71edbcd093031ef8af1a846439b27c2d91f7dfa06f440bcf66eab",
+            "4a539cabb7ae69f97196285a82b6fc767f407d3e2bff909d9bc228c8e159f04a",
+            "f32bff7c2099bd9036d278a2a128553e64b7facbdbb4263c1a62e26f0087ec2f",
+            "b654267939fdaa9761a22dbd12e2ad5b71176bb99e1acb4c2a9258ba755e9982",
+            "0a726a646f39b3e95f6830b4ea73b40f0abdce5cf3831751c70948a7dd1ea5c1",
+            "f623e346b1cd8fba4015d7549e53bf524149d2680d9188204756af7cf247f7db"
+          ],
+          "added": [
+            "47f0a7bfa3f66747b350b866f812370bf83e5202f275d575a43119193858a8e8",
+            "d78d285e0f75cfbe7b046929714c766b22945537c5ae96076c93c9d70fc7a993",
+            "5b8c9cc0fc084b38b1b565885032b1d13e6cc2a8bd4e1a1513ff710c7fb3436e",
+            "510e8cbc11d9be7a0c5e54b93c9f44ad1dce67239caad63de859bf3efcd99def",
+            "b4c485a329248393f87a7112172119e2c5a98161a72ab3533f3abde68da6d22c",
+            "13a5d137f2927640f4a5c67bf09d35282e059ff3a33b4af23659aa96ac956c43",
+            "45204ef6abca4836d84fc4fad73326726d616da07148b77399199e51fa0f5b28",
+            "dce5290963c889f5bc0d498f0710e059bad1df8c114f201cc82a77aa32c4ca78",
+            "18e89f73be925ffc509f8e57642f0bc78f1ffb754d2381294d7b905de8fca9da",
+            "f60c8812ca8de45e3971a9e6616139ff813b35b68d4f68fef1f861d9e7254792",
+            "28f1ccc619f9cea3666ee55d5be95ce13a0fd658abc7eca281452b3c4c5d49d5",
+            "c0c79503a1074ad11f73f4dd7ff93dd7c94f1d6ee20fc4eb3b1e050957234bfc",
+            "bfea379b2dbe3b663ed8b0e2c916c4fe036c0b4fc90e6a0cbec4f34ad5819587",
+            "32731ebb2f7d7ff3053bb06914474326f3c23aa2a333f6b01c86679c93ec14cd",
+            "730003b57457dcb926695511fab5ae1e9350fc32d077b866b73b8b2c58c30b79",
+            "4c7c4623b935d1124d8689bef640fde773d9c3936d9c8b0f5edea841f90e3696",
+            "7f8c6fe7fc6b572cf3dffae95fa45888d04723ff05e091c4b03088cfd120b7ad",
+            "652ecfafdf3e2fe904e6717b800f966c1077e3f66e7013ba89057603f02bb449",
+            "b567c713b1ccf2a77f2976146786d5c454e61edb8cff0ff95ebb7b301a84751f",
+            "d312caadc34f57ebed9fd6d786bbc49ac3efeba7040b162ce8295df859c61d34",
+            "cee6997d4f39a1cf5ac815fc4f22d6f2844ecc54c76315bfd5fedff3d7355ce8",
+            "f263a6d0b881ace08acd00d760c97fc1713bdc4b0a84b2c1aa1029d692725282",
+            "0efa2c3952af0f9614fec3dec6277cf61b32fdc63e1f73cb9edb5fd224251d4b",
+            "7acc974098c00bd0ce710e575db0fcbabb535cee6a856125520f0db7111716d1",
+            "2e12e23d28894202964e37689f90b3af906bf57f303b39d6904c9dc18a4ee914",
+            "3a4ade23a6b432aaa9f369636be43a2b5864520858da9eae93a545f333761fda",
+            "0dc5db5d943474522074f58b3f9efdc887287f8eeee8e221652c358f30465bc9",
+            "69d8a2b731159c89b1fec12780a840566ca2fad7150eb1fa57dd6b653f5b717b",
+            "722f42f998c09385d426c821476641aed7d5eff7048718aa44c2fa9bff070399",
+            "dd9d2ee65b7ee10380030b770b3a5e090d5187bb5e32e1071164e0236b10996b"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "89175c474701ca3760a12dfd7ca7eaa018c7ef48f39f783511200f393d5d65e8",
+            "44a0d3f96940ac3c0d1333a9deb28e2843cc48864b21a14ac8e2dcb17cc4ee80",
+            "64af72010938b92a508ac3f9abe957c9ca56b07894155f863442551f6f726c7c",
+            "06eba4d04900d5908969e1ca07ed077ae9ad307e73d3440ec1c2e6f6761ce7bc",
+            "8dfcb49dbe12148fd5935de7abaceacaa5c94ddca0b332b6b444ee7e02a89891"
+          ],
+          "added": [
+            "e6b90f65170c09b5ec0e86e09be7e622458bf241967460cab862afdf301823ce",
+            "d78d285e0f75cfbe7b046929714c766b22945537c5ae96076c93c9d70fc7a993",
+            "e2fc68e84df06a5c6b873598e0cac1ac1b576df30a33c0f3f1b6ede3dab12088",
+            "7b107383990c94303720996b9a3a0c55e3ec0f9179b73d6ced6a9f1e03b49115",
+            "5b8c9cc0fc084b38b1b565885032b1d13e6cc2a8bd4e1a1513ff710c7fb3436e",
+            "32731ebb2f7d7ff3053bb06914474326f3c23aa2a333f6b01c86679c93ec14cd"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H5-exact-evidence",
+              "path": "api/Raycaster.md",
+              "start_line": 88,
+              "end_line": 88,
+              "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+              "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f",
+              "matched": true,
+              "context_chunk_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "indexed_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "eligible_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "candidate_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "selected_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                2
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58",
+                  "path": "api/Raycaster.md",
+                  "start_line": 82,
+                  "end_line": 108,
+                  "whole_lines": true,
+                  "source_utf8_start": 1743,
+                  "source_utf8_end_exclusive": 3114,
+                  "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+                  "text_sha256": "fd9410c6aab3bcb34d199ee754a083feb55c2128830963b1597fcb8be332d970",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Raycaster.md#L82-L108"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 4,
+          "estimated_tokens": 1721,
+          "bytes": {
+            "selected_bodies_utf8": 6370,
+            "context_packet_utf8": 7330,
+            "citation_frame_utf8": 2219,
+            "delivered_utf8": 9551,
+            "get_context_response_json_utf8": 7754
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1036.6658119999993,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 1036.6658119999993,
+            "get_context_elapsed_ms": 1.2420700000002398
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H5-exact-evidence",
+              "path": "api/Raycaster.md",
+              "start_line": 88,
+              "end_line": 88,
+              "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+              "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f",
+              "matched": true,
+              "context_chunk_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "indexed_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "eligible_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "candidate_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "selected_record_ids": [
+                "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                24
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58",
+                  "path": "api/Raycaster.md",
+                  "start_line": 82,
+                  "end_line": 108,
+                  "whole_lines": true,
+                  "source_utf8_start": 1743,
+                  "source_utf8_end_exclusive": 3114,
+                  "source_content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5",
+                  "text_sha256": "fd9410c6aab3bcb34d199ee754a083feb55c2128830963b1597fcb8be332d970",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Raycaster.md#L82-L108"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1244,
+          "bytes": {
+            "selected_bodies_utf8": 3924,
+            "context_packet_utf8": 5888,
+            "citation_frame_utf8": 4401,
+            "delivered_utf8": 10291,
+            "get_context_response_json_utf8": 6361
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1392.5717920000006,
+            "bm25_stats_setup_ms": 560.0524210000003,
+            "search_excluding_measured_setup_ms": 832.5193710000003,
+            "get_context_elapsed_ms": 1.2285659999997733
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "a",
+                "df": 4316
+              },
+              {
+                "term": "approaches",
+                "df": 6
+              },
+              {
+                "term": "behind",
+                "df": 15
+              },
+              {
+                "term": "can",
+                "df": 1039
+              },
+              {
+                "term": "face",
+                "df": 48
+              },
+              {
+                "term": "from",
+                "df": 1365
+              },
+              {
+                "term": "it",
+                "df": 521
+              },
+              {
+                "term": "mesh",
+                "df": 383
+              },
+              {
+                "term": "miss",
+                "df": 7
+              },
+              {
+                "term": "ray",
+                "df": 91
+              },
+              {
+                "term": "raycaster",
+                "df": 29
+              },
+              {
+                "term": "the",
+                "df": 7423
+              },
+              {
+                "term": "when",
+                "df": 665
+              },
+              {
+                "term": "why",
+                "df": 10
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "257bcd4c6c6207fc9219740163c20895ec1e3e20fa300b53a42af34813b2647a",
+            "5ef39a122e8781986ab9986c87ffb50792219542ebb2192ff7acb0c0ea6c4bac",
+            "f12c872ea1aacd9bffe95dd391be6951b6a81f47157ef8c82eb23c1f8b4e0a3f",
+            "121f8a1e64859cf46c78d096d5a3ba756a967bec3f0af3a0c0942c9e99b3fde8",
+            "541f90d12ab0e9c8769bc8aaad1827e6a8c4f635f0c4de7716382f8a2311d5ff",
+            "a48ddca28f69c38067851ec0a58fb288194bdcdce7d1e12ded8f51650774bfb4",
+            "83450d9ff2a54f51d1b8d79b5d10f84b9183820f01aa045fa8b6e4fbc6bc28ea",
+            "01e6348028059df384a2e3a06a3928403cf603d269b7617075189203c897f277",
+            "fa867569a27a4cce4854b334a7286fed3f9cd0a8eabf0562c5845085decddd90",
+            "1e659fdc2bba2698c40cd27057bcb39a25a083cbba2560268df952ef95bba181",
+            "526522ac84a290f47ab65a8e7f041044a37b85971cb275cc91dc5e700ff28990",
+            "39eb1b88732426fece70579179903e3bb5e9c4d0bb12d0b1948f74606475e5f1",
+            "17703dd2367e8715b882185d432979880f9778c039e03e9ebe3d90f793e06419",
+            "fc839b3e128c7f1bbc3e71e40d174e3e49d28fdd1bcbf27a4e02e7a3977bd5e2",
+            "9d719fed2ae5f836c878c556b1658f6cd44c3d49077b904bbef2bfe15ad4ec15",
+            "68f8b700bf33750e1b2f561769edf1202300ef8b14cc9e39ef625e0ed0790217",
+            "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2",
+            "2e47a8edb1148150df895ba18c460444de0b35225fcd0d98d47757d8c8d17135",
+            "1ad2afc4a6d20195eee0258870ac3a369e19b06b3b980e48242d928671c2e16b",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "a97a1d58911736ec70d7e275077dc02d6cac9874027442d81e434c1b9f9066f7",
+            "7dcc367d7b34da834afc4609cd6e22f9dbd94aad8589b1f909c15bae4306ef42",
+            "78492305d467af7427c4b13f807bd42fcc0ab9d6d6f99942be6046b1582ab593",
+            "894d6ff59e017497762347e79dadaa7a8a246f4fae397a65ae96f37ff94191d1",
+            "daf852fe0df28b877bf081710fb69162a756c72261c1c27d2ce7a03062713be2",
+            "5134aa64e61032ae32d553f47e20e9fdaeb2ccb0c0b74928891c36fbe4405620",
+            "7905d8e88a204548fda1493e135d55dbc016614c08d595d3c1e4465287726b38",
+            "b799b5b8a14f60ed59fd50f2cf5090d0dae806a5f010ce216897f85891dbae86",
+            "20a9cc1f81cee1234b474e9af2c83f70b8c55b6f6a0ec3b96e66a07f6e58746d",
+            "35b9ce90ccc92ae419f639bab0354410f41e1feee5ad99fd39cf3d7b76d6a905",
+            "4b440007bbfddf3ff656b45f6b2139048e750a8b993ecc8104be7a690bcf801e",
+            "68e9d3e235f1288dd1383bce0b3a6160e1d3c4c5ebef66d870d3812024090bfc",
+            "bb88ccb580920b6203e703c085b81d2214907a1173f3247fd9244780ea14c600",
+            "cc16d0c83f5093c6c31336878882848975b79426bf9d05a01772bd0872847c99",
+            "bbbc1865b50949ccaf03e98862ed118fe21a10b8465f055b8efe75c216d6305e",
+            "6c55fa7240f1455dcc162358e7577e7606d6f12e3f9819d435ae349672413de8",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "1bea92d5ba5b07b3eb0958441ecc54d8b65bb730dc0393ff19cb4d4a07dbbd99",
+            "422777b04b02d9e3291e046ded870b973af7e57e6d0681e9c6f005909a0f7c3f",
+            "92d84b624955aaaa6ccac8a515f8976f19add68ddb9ded92d2a95607668a350f"
+          ],
+          "added": [
+            "8b9380ecb31fff8a86abc173ab48e1865d1efce4cd34f0173261b19724605214",
+            "873a887d38a892bb153f9e8d6232b592bd23289c5b0f9613f079fbb8d75e5aea",
+            "ff6acdf14a475b226fa1b9902bc3c2c802319ad20c8701a3e56dda4499c0253b",
+            "6f3abdf895e1a1002b3fd2f7f9297c6b611269d0f096693e66206bb590716b73",
+            "049a08e9c06009edd814ad3c78bd78ffd6ccdc94172ed38b6dd6e660c6b84a3f",
+            "cb0532443b226b7310502cd06ea822e7c7a589256c58ddc085598d0fe4f56166",
+            "4c7c36dbc70e9d32d87909dc1e727f1b847825b72c2c7d5ce7f9f556fe4893b7",
+            "e7637401b458ed2fe3c7357e8e108c779bbc615c67ef2a9c0b178b1d7799d90a",
+            "b1874ab832a8702f37212d2b92b9cace2fea58f72c5a3b7f1f95c75d888460f3",
+            "904d2d5d94910b925e6d5e92f11879b55356959cf30946d071c0be380db1d7a9",
+            "0a353fb15ab179ebc55d95396e5dca1fc2e514a6d65e38493d6a93c39300a19f",
+            "41904f6774163b24204be3295ed7a0cd8dddcd4c3d1add0e9da1271f516ff88f",
+            "893157f1f66b2f17db9ada82588ef854117e0d0c9129b6413081d368235ed7c8",
+            "2eaf03c2601c8d43415c7266720ac3b9ec9e52c59cd42ca3bef9624ce1add366",
+            "6142558f56d7a9c34d1d8a44e2cc5eb06d0698fd23dd4030b5f9433c7772e0c9",
+            "de38522f97e97a8947048142471ebdaa861d48da0372eea90fafaefd27b640a7",
+            "2ad862de711de5538d45047cd3b86655c64241f7f7ab811520f6ab62467d7604",
+            "067954e5e84518fc056f0513531847bb4ca890f602d003059e4867df97591f85",
+            "e12915f7342ff3a649fd724e973aa30ccf363be862cfdb68b050681ef2f488fc",
+            "a4cd207607fcbd29f237292bb1daff1b878648f89d0b8fd65b615809108f97a3",
+            "8db51fb5e9009a542095d38784c96b6d6840433ecbcf65aff50196f780f31176",
+            "11a4b7d4f6d92c1b99adb63a09f666495c3fc640304583fca3cf001df640f6ee",
+            "4033441902bba21bd2cca41643fa9cce06a721fa41c5d8015e05a99050a8b8f5",
+            "b10d4318407c0419b1df220c8f9b05262f2c8ab07b860fc88a746d8868936988",
+            "9b2b320a54a29cb87dbcbf6c6a8342ab2ef9373a076fc9a90d3d12260fbfc04a",
+            "9a99d16d21561c1fea34d6e96bffee6023cc5cee812f346fd1e7f0c8454d8a8f",
+            "5c50066b4078d792447e5be2d928e49b3dbfaefeaa82f821d63c3a90334a05a0",
+            "c0e4cb43474ebbc3b33d74e1fb4844ae2e1cd9b82b91af25fbbb5143c827c7ac",
+            "08cdf21cc89a765cb721b9a789821ca7c7404c997a9bc8f624e9dc75abdcd76f",
+            "ce798d128d58f7b4dcccee221ea3d88f48e25c658399045aafa76a9ed75f98e8",
+            "e7b52c75048cb1e0d039815b713fa7e1260fbe5cc31b2ff15d8f8b77bda4b3f7",
+            "f00c326fd834caed4dc9dac29acb57fc5bec1c93a35aff862a3a0d868bf66ec7",
+            "8a1579ea581baa1e63a45ad717f6f2db1756dd920e82980d2848256a2c494c71",
+            "75d2af4f2e2aee3f52e8a462f86277b87dd2dd16cfd952d66bacf72e84c9f668",
+            "7c7fac6364f98941b53627b58e591ddc78d7399877ad15a1203d0f2c797dfa2d",
+            "2c0ef4e894497d51b3d83c3ab2c8c61274fecf818c620ac33bd8beb374097ab6",
+            "f166333159ac8e863da4800a11ded4a40b512a2109f4d90e6bd784b53c231beb",
+            "49efe6f0a6aede0b0f8cb7991810e65f85b5192d8851404fa7988afea0d0e7c2",
+            "3d37f1a85b8ccae18c673819dab942f0071569012e6404224b8ae6d92c90b6a6",
+            "bc364953f0f72fa0dae07e2aa03ecab39bd8cac6daf3a0af6b305b65856a7565",
+            "8ada2c09c4db56e745bdd0571cb02c1b87b83dc301f70532ac383b4f6d46e267"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "257bcd4c6c6207fc9219740163c20895ec1e3e20fa300b53a42af34813b2647a",
+            "541f90d12ab0e9c8769bc8aaad1827e6a8c4f635f0c4de7716382f8a2311d5ff"
+          ],
+          "added": [
+            "0a353fb15ab179ebc55d95396e5dca1fc2e514a6d65e38493d6a93c39300a19f",
+            "8b9380ecb31fff8a86abc173ab48e1865d1efce4cd34f0173261b19724605214",
+            "873a887d38a892bb153f9e8d6232b592bd23289c5b0f9613f079fbb8d75e5aea",
+            "6e097d15b93de7ec8b4f461cd0386932299701cd81a61130829993c9c5650557",
+            "049a08e9c06009edd814ad3c78bd78ffd6ccdc94172ed38b6dd6e660c6b84a3f",
+            "cb0532443b226b7310502cd06ea822e7c7a589256c58ddc085598d0fe4f56166"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H6",
+      "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H6-exact-evidence",
+              "path": "api/Texture.md",
+              "start_line": 209,
+              "end_line": 213,
+              "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+              "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+              "matched": true,
+              "context_chunk_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "indexed_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "eligible_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "candidate_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "selected_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                6
+              ],
+              "selected_positions": [
+                4
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a",
+                  "path": "api/Texture.md",
+                  "start_line": 209,
+                  "end_line": 213,
+                  "whole_lines": true,
+                  "source_utf8_start": 4977,
+                  "source_utf8_end_exclusive": 5221,
+                  "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+                  "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Texture.md#L209-L213"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 6,
+          "estimated_tokens": 1749,
+          "bytes": {
+            "selected_bodies_utf8": 6219,
+            "context_packet_utf8": 7521,
+            "citation_frame_utf8": 3291,
+            "delivered_utf8": 10814,
+            "get_context_response_json_utf8": 7997
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 966.8645710000001,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 966.8645710000001,
+            "get_context_elapsed_ms": 1.3273739999967802
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H6-exact-evidence",
+              "path": "api/Texture.md",
+              "start_line": 209,
+              "end_line": 213,
+              "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+              "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+              "matched": true,
+              "context_chunk_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "indexed_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "eligible_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "candidate_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "selected_record_ids": [
+                "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                2
+              ],
+              "selected_positions": [
+                5
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "90716c995d414977af568d0e4c62904cda1532fb07e4a72f59b258654946a86a",
+                  "path": "api/Texture.md",
+                  "start_line": 209,
+                  "end_line": 213,
+                  "whole_lines": true,
+                  "source_utf8_start": 4977,
+                  "source_utf8_end_exclusive": 5221,
+                  "source_content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b",
+                  "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Texture.md#L209-L213"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 744,
+          "bytes": {
+            "selected_bodies_utf8": 1935,
+            "context_packet_utf8": 3606,
+            "citation_frame_utf8": 4367,
+            "delivered_utf8": 7975,
+            "get_context_response_json_utf8": 4006
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1561.4633099999992,
+            "bm25_stats_setup_ms": 645.9755150000001,
+            "search_excluding_measured_setup_ms": 915.4877949999991,
+            "get_context_elapsed_ms": 1.2277149999990797
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "a",
+                "df": 4316
+              },
+              {
+                "term": "and",
+                "df": 1987
+              },
+              {
+                "term": "default",
+                "df": 2648
+              },
+              {
+                "term": "do",
+                "df": 54
+              },
+              {
+                "term": "does",
+                "df": 90
+              },
+              {
+                "term": "flag",
+                "df": 305
+              },
+              {
+                "term": "is",
+                "df": 4301
+              },
+              {
+                "term": "its",
+                "df": 257
+              },
+              {
+                "term": "needsupdate",
+                "df": 43
+              },
+              {
+                "term": "s",
+                "df": 974
+              },
+              {
+                "term": "setting",
+                "df": 78
+              },
+              {
+                "term": "texture",
+                "df": 897
+              },
+              {
+                "term": "to",
+                "df": 3676
+              },
+              {
+                "term": "true",
+                "df": 872
+              },
+              {
+                "term": "what",
+                "df": 56
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "24c4dd2f353e99577cdbdcb8291fb50f8ace3b8c93802f8891209cb6f3556e6b",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "9b59e87ebe84376c1722fe74cbdbc9b32cfe34ee1c8b7d367045a3759a9f5f84",
+            "f13e9473a58fc6fb657737cfce0d57f3621c5fb8b8806be3a291630f4cb64719",
+            "5134aa64e61032ae32d553f47e20e9fdaeb2ccb0c0b74928891c36fbe4405620",
+            "6ef3c11b6ae02cac3765157dbc2f530c3682372bc36f5b0116e15d53a6357b43",
+            "20a9cc1f81cee1234b474e9af2c83f70b8c55b6f6a0ec3b96e66a07f6e58746d",
+            "1311df143a855bf6fc5af1ece964735399e34b566165203c4c79cdbce79de015",
+            "1bf1ac914febd83a54b96b8ebdcb27cb474cb325c626a50e64ae1fe2275f4154",
+            "fd7c4e5740f2dd6182a3aaa65ac63d2fb591d79bf14e05b5e80ee2414a07bcfb",
+            "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+            "b654267939fdaa9761a22dbd12e2ad5b71176bb99e1acb4c2a9258ba755e9982",
+            "64cb7e0a326ce51ea0ba421f1bcaa8bca1db4464882604f25d7d499b625aa61c",
+            "84c29ca94da06368353923cee9d415dd12d3fa2a7419da7df25336ad9b683970",
+            "446c75c9107127ab43badcab878b5afe9dd1397906817fd46252e95459c2b6c4",
+            "8a26e74045da16b0846630435e85cd4c32ea7acbd898bc0c3ce79028fdc91ff7",
+            "894d6ff59e017497762347e79dadaa7a8a246f4fae397a65ae96f37ff94191d1",
+            "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+            "7f3424f8521400c4e9f2544b57f6b63637e79fb8e0f95a5f58cba06555f45cd4",
+            "5a25302f12188f9b29f352546fe8c2f7bc24a38cd4a5b9697ad6b445d72679f6",
+            "283035d79cf02c51b3691422599d464fe4619cf9cd4e01593f4216ae14895f15",
+            "5ef39a122e8781986ab9986c87ffb50792219542ebb2192ff7acb0c0ea6c4bac",
+            "228d53cdc255b98531b9c5a49d32d1dbca2503eaa4a9f3cb5860416454eebb80",
+            "244dd5be37ac872bdceeb0aed1f80195415d3ee7b80d27517e58baa5761542e9",
+            "cc16d0c83f5093c6c31336878882848975b79426bf9d05a01772bd0872847c99",
+            "ef2afa1e495e345402ac2de9d8cc5f487f548f59c9876229ccba80867f957435",
+            "055dde2b40ee9a26d9e717788c70a205599710aa823c604adfafb3f4bb5562bc",
+            "422777b04b02d9e3291e046ded870b973af7e57e6d0681e9c6f005909a0f7c3f",
+            "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+            "7c5e2e35ed37462ef19dc651b26af33c051bc073ba830eb18137bcd3b531ff25"
+          ],
+          "added": [
+            "16894d7d3db889d52a84bf2e59f2ea583e314ca99dfb263c42faccf349448b5b",
+            "d6bced6529bab30598ae9f88dc80bb065242802c3d81db69a76bc2685c4d9e92",
+            "b567c713b1ccf2a77f2976146786d5c454e61edb8cff0ff95ebb7b301a84751f",
+            "32e30b2c0fbb4e73aecb0700b14edd316b032d8185cd1f77e3d97ff30cc0a377",
+            "f61c914104012b9fbf22df11968ece2a670324beeb9afb9a8798dfbab375ddb7",
+            "f29735908e74ec088279eb2226b27958485bf95db1fb7dbbb849038f5210f807",
+            "e270104ed45cd0818107660e41870dab9793ca2904f8a3c1121347278773f523",
+            "8677462c42b776b7b1c8f34766e696c0a4ca66241d6cb006945f539c1332a7ba",
+            "6b0366d506be854ce2f2624850ee1dcbc1b7500fcf32938773feb27481550533",
+            "9a7b69fb7fd127ab8246927686185cddedfe0aa62f550e311b67857779640be7",
+            "a836abed9c3c4ea39d45bac3cc043fea17f7d35183878a1bf95ef49046638fdc",
+            "092b4945ee6a5534681d60d0ff2553f7d10af53baee733590fa5a6298b4dc119",
+            "541fc559b8c6d48d6c15669ad60fe67d6571b662bc288459e3c485d7ba029c5e",
+            "091a2ee15d89af0813f499b32d72023147a54b8e9cff3908acc54a867bb6a0fe",
+            "b3f9dfcfb61a878d9a8579361d8c0d7500544313e25ff7f3a2c2a1e194ff564b",
+            "b4d8d9cb776414bf8c56e02d03cbc1c007192c42794733e95f276d1507a6a795",
+            "87566bc56f5206a9499474c017a0ded8564cbb9ca5d49a3d5fc18a7054b03098",
+            "5e5ff7250111d7348030f2f95dd88f902e405ae413029c14cdf506903e3deffc",
+            "aa25248aef46eb409c0509b9e9986558ff0dd8723eff51af933be3cbbbe1e57e",
+            "37360ed7e3d5aab6c139c8beda0d1f89d6e6bd1423e980ff3eb947ba47cd957a",
+            "34adb5cdaf9974cdf38942877295ab803d149c0590840940193da6b093c2fc15",
+            "a60b13bf64b3eeb321c1e6292c2d31ae5c0d94a1fc1370152bdd54f6d55255a9",
+            "e6289e826e4669f2996b7bf4269510648587339715561dab9c91a4293ba21063",
+            "5169f3001edaf15581dcbf5b699bc06d9f6515a675a25d51940924064335dc63",
+            "ac6048fba4f676e834856217c5153c8229dcc3ea2936e301f9f9d55fc0deebdd",
+            "4bf5c8fbaa46c3e96fa5a4edde2d201493914ccc55e964a05fac43caf6a7104c",
+            "6769bc1ee237a42ee6b856cb13ad4cc62e08cc9d5e9eace8ba9c14550157b975",
+            "77d860a06b6cc1199e7bd02ad4eabb5969f7e5ccfc756657e3cd1c519f26b443",
+            "78164b310abc84507cdc5c883b38e9dd08b510edb015dafacd01b20d60c9703d",
+            "83cc8b52234669f9cdeea56c24c918de4ce3f5084edd2bd7c890679d1aa393e3",
+            "6e6dcef3e9c421e21f0635a9b2cb02d86a2a8eb2a3819c7cbf8df60d8aa44fc7",
+            "f4545247cf374ed19d5838e74c21121c2e4f09fc9fa0e923f9c891877e2faa22",
+            "9bee9cc4f3e6b97d01416453f3e574315fce8715ae2fecdc3f7c89a525153453"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "24c4dd2f353e99577cdbdcb8291fb50f8ace3b8c93802f8891209cb6f3556e6b",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "fd7c4e5740f2dd6182a3aaa65ac63d2fb591d79bf14e05b5e80ee2414a07bcfb"
+          ],
+          "added": [
+            "b4d8d9cb776414bf8c56e02d03cbc1c007192c42794733e95f276d1507a6a795",
+            "32e30b2c0fbb4e73aecb0700b14edd316b032d8185cd1f77e3d97ff30cc0a377",
+            "16894d7d3db889d52a84bf2e59f2ea583e314ca99dfb263c42faccf349448b5b",
+            "b567c713b1ccf2a77f2976146786d5c454e61edb8cff0ff95ebb7b301a84751f",
+            "6053a45d49d8c24684bd6a822ca621b90bfd97f05c7c5306bdcd2a98e1ef1b8a"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H7-exact-evidence",
+              "path": "api/InstancedMesh.md",
+              "start_line": 137,
+              "end_line": 139,
+              "source_content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+              "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "eligible_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "candidate_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                45
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 6,
+          "estimated_tokens": 1743,
+          "bytes": {
+            "selected_bodies_utf8": 6153,
+            "context_packet_utf8": 7482,
+            "citation_frame_utf8": 3385,
+            "delivered_utf8": 10869,
+            "get_context_response_json_utf8": 7947
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 978.246568999999,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 978.246568999999,
+            "get_context_elapsed_ms": 1.283320000002277
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H7-exact-evidence",
+              "path": "api/InstancedMesh.md",
+              "start_line": 137,
+              "end_line": 139,
+              "source_content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e",
+              "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "eligible_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "candidate_record_ids": [
+                "266411328f37a3787217eb51f2d2854fdf74e4375526e0854f1cba3e8f1a33fb"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                3
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 852,
+          "bytes": {
+            "selected_bodies_utf8": 2329,
+            "context_packet_utf8": 4057,
+            "citation_frame_utf8": 4461,
+            "delivered_utf8": 8520,
+            "get_context_response_json_utf8": 4492
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1453.7902049999975,
+            "bm25_stats_setup_ms": 583.794668999999,
+            "search_excluding_measured_setup_ms": 869.9955359999985,
+            "get_context_elapsed_ms": 1.2660839999989548
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "after",
+                "df": 110
+              },
+              {
+                "term": "changing",
+                "df": 16
+              },
+              {
+                "term": "else",
+                "df": 18
+              },
+              {
+                "term": "for",
+                "df": 2294
+              },
+              {
+                "term": "i",
+                "df": 53
+              },
+              {
+                "term": "instance",
+                "df": 554
+              },
+              {
+                "term": "mark",
+                "df": 2
+              },
+              {
+                "term": "must",
+                "df": 663
+              },
+              {
+                "term": "setmatrixat",
+                "df": 7
+              },
+              {
+                "term": "transforms",
+                "df": 34
+              },
+              {
+                "term": "update",
+                "df": 221
+              },
+              {
+                "term": "what",
+                "df": 56
+              },
+              {
+                "term": "with",
+                "df": 1145
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+            "cd6e9f5e2563287e35cbbc9481c5c819b2cf621e0a7712b86b00930afd20238f",
+            "68e9d3e235f1288dd1383bce0b3a6160e1d3c4c5ebef66d870d3812024090bfc",
+            "a48ddca28f69c38067851ec0a58fb288194bdcdce7d1e12ded8f51650774bfb4",
+            "dde7a84a5903ff281b24ecaa1e5481ff682d17954a2f657f1a50ceb854129813",
+            "d3674d234cf5ba3f92901fc33e7c8ccc333ea3c7004b488158393260024f9a27",
+            "de0d4c804d826414e737a974187fca60c9764652b066b7c50a5565bc683cbbdb",
+            "87acd4b2e7ff03c8cb9990798aebcde13b3b7bf7b3e7ba9e5e1e86dd77b4eec1",
+            "d8add24ce6dd136e3f98f2b031d951d9a41c7c50725ea9419dc68304e3cd9652",
+            "ebe9046dbbd92d3a982e07ec2606249724ece8e828d97bab9464cd3f1d7bb0f6",
+            "66800348328e85bcfff8d053604d2f8ecdda223e94f709f90f33a1f1a45e5e5d",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "1a40ac1a94cdf9a14a5accd770e0460947ff78b0e13c23e0e2e7d664aff6c5f1",
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "2fe779f46f157dc4cf8ddbf8566c1abc7b97e6eb6bb638d267303d15c8a3199c",
+            "5134aa64e61032ae32d553f47e20e9fdaeb2ccb0c0b74928891c36fbe4405620",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "cc16d0c83f5093c6c31336878882848975b79426bf9d05a01772bd0872847c99",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "e4b3a849a873010e3ed490bda2da802c90b7cfed71bbd908bbe54c891c70b01b",
+            "64af72010938b92a508ac3f9abe957c9ca56b07894155f863442551f6f726c7c",
+            "b594c5699fe32aa9a62e8efd351ecdbb8249036dafc15d9143c94dc80d5261ea",
+            "76da4f2b75c667a0865d0f88a5d46a86d6aeac3b684cc2ec4ef94b48b2071b4c",
+            "944068592a3e796cbad2f07faf4a6228afe8f9520b0b27e401b1d34ba0bf293b",
+            "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd",
+            "1bc4411c6db96cc8a3c8c50b1a04d7f0327f26867e1b51c44b6dde92ec2618fd",
+            "931ddfa3ffa41695baf24bf11783dc27bbc586762a07af4708874149feed7eb0",
+            "b55f6dbd5cc4a6a623719c90e2a2046f6f3ea677eb6ac91cd4e20d7423f8abc4",
+            "37121868a5d2d0727d057f6debc2b6186efd4cd7cec8e8afa4d23acb1001643e",
+            "8580cba7a57a9188fbad0a4467799ac7026d0849ac881dee3f55b46da9b346e8",
+            "0644337a5a7c0d503e097b19f60dc3ba543fe573d52ade6967451c14319c1034",
+            "91b306c71037853d7c5c7c7dd988859aad84e903be36be32bc189d612b462afd",
+            "41038c67dae5e5011c44ea2219f32be4ba8b59c6da98cba77cfadd185fece6bd",
+            "404da9c60686284b6c558a619d8cc3a44ab4321b398f66f19d35f4fc6503c0d3",
+            "a7f94ce1309fd5fc87fbc70556a7efd8ac54c06e1e96c92e110c88643886b91e"
+          ],
+          "added": [
+            "61841071b924a7714531f894edaa50d69d7cc9dd1db46a1b548e1bc85183fd0a",
+            "e6fa9fb1cea4703f368785fde0db18513eb02c8c3d737b6a3c4e7782fcadabaf",
+            "e264be9ff6e99bd7df08652e1b27b3ce52b7067602fd43d719e0f03eab0eb981",
+            "3d876bf02f82baed10850e3a91ed83e90af67f31eea3e5347fc72f581fc7fcf4",
+            "b7976d607b732f7dc8426b7e56e5728ceada3cee994c87eb87aeda729e832fc2",
+            "3b48e20d344f4041be8e5dcdd987a3deeedaeb820fed891ebc5055c281778811",
+            "cbaccb44e9c978351be5b7d0384368e9a98ef3ea48885894961ce93ada7f041e",
+            "e948d8b7d426ac3db442a0d502233f47e82de9947343da9fe2d25e727152f357",
+            "c62796e7cd0333d1e67c702cb52dd8ed5a3be4065d2df7dbd79f3afd13776e10",
+            "c1932ab5a5deb1bbf63ccbfd86d8a2b9b52c7acc91677be7b4d3e17bf5dd5146",
+            "5734e947021299c238d8caef2b524f483286ad0846386a2218a9fbee11f20c9e",
+            "7deb8d92decbba7abd10809e049697ce2a23f9e007e7a86997c02108e7b5db7b",
+            "ecc726b3fa68bf1f5a80f4a10ecca5c912ae80210ac038254b4961336ca215c2",
+            "86949dd7dab2bb4bb92cb8b512fc21478a1c7c227c1596febb8430a7e314c39d",
+            "b48cc73f31d79582edb0baa6345eda6bccf80ce912f41ce7dfa5e6ab6ad537b8",
+            "c66a812cb697f5dbf6ed725b30c46c077de54d5188ae0b9b324c84c7aeb8fe5c",
+            "df92299e59be981c22ff41643b6790347adb54639eafe676d3a0d77901cd20ed",
+            "04622571e8169bbd7018e80f0e9bc59f072e6889e907f469cd3478809510eb2d",
+            "4b223aac2854ac76bba3f3be2def7b5bffef47cf9b7d3fb91998be26979e98ed",
+            "c28d06daa902ba02b1b4380d8e155e959cbe318cc42d3f915634f04bee9ec0a0",
+            "fe86a55db373ce2c55eda6134c89b6c24ccaf0c236c45ca54ccd7406bc0cf1b0",
+            "7ae662f5c128aee50d26eccf1026ed0ba497115cd3db7c4428685d427d80ccee",
+            "a567d31a697bd254e69302b88a7dd67ad7ec633e9f4acd37491de8e37428be41",
+            "34632d8b23bb47b36161e3cc874266f942c579f8248f30edd80c4f683320180b",
+            "d89d4073c344609d51f96a82052715393a462ed56aa321b516c520e377fe9432",
+            "cb99a972769b034210a9850c721ec572bcb6a18d2dd8ee4d6cf09fdfe828df55",
+            "127d532b4569477cfa6afb957f9a158669e6dbc70d02b02d4f90633e1aae253f",
+            "7f02cee79f291ee50a23f4fe24bf3cf6cb9bc508a3025595821b3ddcab93f427",
+            "52402757d635aab8e03f1c1c3ce6fa82fcef8148d9a757f9aff376de07dcc05b",
+            "2dc948bab688c7ab3858d056a09c7abe567e9dd6e3d75de391273c07a1e1c87f",
+            "8ae2fae20ef3335c4d501cde05bc7f382329022473207b5676688563229fbb4f",
+            "fd40e28a209f3cbfe65d41cba7ad920ab4e9afecc3e42cc464fe651c22668e3e",
+            "c5149e8c99d553c9584867cf3b22cc70a44998c651a8680e47f174eb7f3bc102",
+            "4c216dfe8a752e1ee1660f2e6406bc7f66d9c4464a33d456e034bd463daee72b",
+            "968766ceca7fec5579c65f39970c149a8481116f3bc5f9651e8af45b35edb8cd"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "68e9d3e235f1288dd1383bce0b3a6160e1d3c4c5ebef66d870d3812024090bfc",
+            "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+            "dde7a84a5903ff281b24ecaa1e5481ff682d17954a2f657f1a50ceb854129813"
+          ],
+          "added": [
+            "422cf9eb6d96d8a9055c557dd45313b74204e1683da9e19fbf8636a2e93b189f",
+            "9d02040105ccaae86d09bc27b82505243190c855ee8888a527a194e39f6a560d",
+            "7ae662f5c128aee50d26eccf1026ed0ba497115cd3db7c4428685d427d80ccee",
+            "61841071b924a7714531f894edaa50d69d7cc9dd1db46a1b548e1bc85183fd0a",
+            "e264be9ff6e99bd7df08652e1b27b3ce52b7067602fd43d719e0f03eab0eb981"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H8",
+      "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H8-exact-evidence",
+              "path": "api/BufferAttribute.md",
+              "start_line": 69,
+              "end_line": 71,
+              "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+              "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+              "matched": true,
+              "context_chunk_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "indexed_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "eligible_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "candidate_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "selected_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                2
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd",
+                  "path": "api/BufferAttribute.md",
+                  "start_line": 69,
+                  "end_line": 71,
+                  "whole_lines": true,
+                  "source_utf8_start": 2046,
+                  "source_utf8_end_exclusive": 2483,
+                  "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+                  "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferAttribute.md#L69-L71"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 5,
+          "estimated_tokens": 1768,
+          "bytes": {
+            "selected_bodies_utf8": 6408,
+            "context_packet_utf8": 7453,
+            "citation_frame_utf8": 2781,
+            "delivered_utf8": 10236,
+            "get_context_response_json_utf8": 7972
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1008.3779040000009,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 1008.3779040000009,
+            "get_context_elapsed_ms": 1.351490000000922
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H8-exact-evidence",
+              "path": "api/BufferAttribute.md",
+              "start_line": 69,
+              "end_line": 71,
+              "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+              "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+              "matched": true,
+              "context_chunk_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "indexed_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "eligible_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "candidate_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "selected_record_ids": [
+                "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                2
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd",
+                  "path": "api/BufferAttribute.md",
+                  "start_line": 69,
+                  "end_line": 71,
+                  "whole_lines": true,
+                  "source_utf8_start": 2046,
+                  "source_utf8_end_exclusive": 2483,
+                  "source_content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16",
+                  "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferAttribute.md#L69-L71"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 873,
+          "bytes": {
+            "selected_bodies_utf8": 2412,
+            "context_packet_utf8": 4140,
+            "citation_frame_utf8": 4451,
+            "delivered_utf8": 8593,
+            "get_context_response_json_utf8": 4564
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1669.0869050000001,
+            "bm25_stats_setup_ms": 674.6792999999998,
+            "search_excluding_measured_setup_ms": 994.4076050000003,
+            "get_context_elapsed_ms": 1.240853999999672
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "an",
+                "df": 1360
+              },
+              {
+                "term": "bufferattribute",
+                "df": 102
+              },
+              {
+                "term": "changes",
+                "df": 22
+              },
+              {
+                "term": "false",
+                "df": 398
+              },
+              {
+                "term": "for",
+                "df": 2294
+              },
+              {
+                "term": "instead",
+                "df": 141
+              },
+              {
+                "term": "integer",
+                "df": 78
+              },
+              {
+                "term": "is",
+                "df": 4301
+              },
+              {
+                "term": "normalized",
+                "df": 80
+              },
+              {
+                "term": "of",
+                "df": 3389
+              },
+              {
+                "term": "true",
+                "df": 872
+              },
+              {
+                "term": "what",
+                "df": 56
+              },
+              {
+                "term": "when",
+                "df": 665
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+            "46b1ae25d714e3784b9725e77b1c5ddaab124863f7cf0ea7a036e332dbba6ae3",
+            "5227d390806d1ad7ae60785718ad737e65638903e5db33296878282c51476e2e",
+            "8a26e74045da16b0846630435e85cd4c32ea7acbd898bc0c3ce79028fdc91ff7",
+            "283035d79cf02c51b3691422599d464fe4619cf9cd4e01593f4216ae14895f15",
+            "68e9d3e235f1288dd1383bce0b3a6160e1d3c4c5ebef66d870d3812024090bfc",
+            "6e622b39d76bf2d8f3952760712ce050a25db024d8c27eeb8725d3d4c2c697e0",
+            "baf41db0dae3bbf8c01f381f1048de51cc108ca08ffee382b05351127d8c0f05",
+            "cc243feb91a8191a9fbee667e75904b039bd421ac4d8a7470577ffc8718e9d16",
+            "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+            "0a726a646f39b3e95f6830b4ea73b40f0abdce5cf3831751c70948a7dd1ea5c1",
+            "64cb7e0a326ce51ea0ba421f1bcaa8bca1db4464882604f25d7d499b625aa61c",
+            "fc839b3e128c7f1bbc3e71e40d174e3e49d28fdd1bcbf27a4e02e7a3977bd5e2",
+            "dc5c42c0969c209ad1b48f03bc2fde228878484022b68683c15459544ab66982",
+            "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58",
+            "446c75c9107127ab43badcab878b5afe9dd1397906817fd46252e95459c2b6c4",
+            "fbb80f5bacceac7fadb70a45e8c1cbef7c785976a5de29e495c4363c1cd163d0",
+            "3bf885ec0d7e2229742de34347c8bfb0339a98502fd045f3a004f38fd2f3b1fb",
+            "cbf3f727cd596b7e339d2dd82837ca7cad824927884fa3edec976420618582a7",
+            "c6f29faaed57d2b9a4b0631229b3d66c5420bcf792473f033fca4b63ebe86a0e",
+            "23c749c178449fd892d5ef9df35f826c6fcbfec24518428d1d9893af3042d75d",
+            "9fdf401d4ac63e6985de99f13774af3f40083ab304dc818f6af8e93b05e0f353",
+            "f53a96ef314b6b5356dc8edf773da7c1dd11afa126d42a60089fa76f17822b8b",
+            "39f67b3b555f4d9f4b140c78c4bb9079e917bc172e3980017dd773a8561ea44c",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "1a40ac1a94cdf9a14a5accd770e0460947ff78b0e13c23e0e2e7d664aff6c5f1",
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "df69ab1df6ee60207b5b27ef180658cd33edf7bac36f8e9e2d311bf6f67010e4",
+            "f6b57a97ca825c0e8c3deb35cd57071df7454b0dccc6f57c144ea0dc6d681228",
+            "5134aa64e61032ae32d553f47e20e9fdaeb2ccb0c0b74928891c36fbe4405620",
+            "7cedbdfe93b094ab965678a0a82e294796a803d94fbd5b76d2271ad05794d06d",
+            "92c81fb1bc5e280c1d1f9cd119b9a899192659a954a063bf283133ca86237b7c",
+            "f2367fdd1a672d7d906a44c18f70072eec6a76679c95e7a90e5c3100e54aec62",
+            "6ef3c11b6ae02cac3765157dbc2f530c3682372bc36f5b0116e15d53a6357b43",
+            "8518a8b7b1401861b3220056d49ce236533e61c115e792d56e36ebd1b8c59e17",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "121f8a1e64859cf46c78d096d5a3ba756a967bec3f0af3a0c0942c9e99b3fde8",
+            "541f90d12ab0e9c8769bc8aaad1827e6a8c4f635f0c4de7716382f8a2311d5ff",
+            "64af72010938b92a508ac3f9abe957c9ca56b07894155f863442551f6f726c7c",
+            "49869020c3ee8b4230e63a932785568a73f734acd094a996afd7752838dce8b7",
+            "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782"
+          ],
+          "added": [
+            "f4545247cf374ed19d5838e74c21121c2e4f09fc9fa0e923f9c891877e2faa22",
+            "ab3bc7ab385cd3c986ab3b5365d9735bedfa3e408a527e0a6d035adf7db6be2c",
+            "c9502a991ba03dcc61293a7b8e5ba0bbe43aa9fce465f8c3e10c936276d4d3fa",
+            "8d022f535463eac6e7f24786c9bb40ab3c513ddd9bf73485db3d3ea0aaadb06e",
+            "77d860a06b6cc1199e7bd02ad4eabb5969f7e5ccfc756657e3cd1c519f26b443",
+            "67a9ab417d14dcd830873a27d1b9bcaa80025828cc858294a85d383d61c7b608",
+            "87566bc56f5206a9499474c017a0ded8564cbb9ca5d49a3d5fc18a7054b03098",
+            "aa25248aef46eb409c0509b9e9986558ff0dd8723eff51af933be3cbbbe1e57e",
+            "e6025fd87616da6424f67706b5f6e2125aba5eb52b35e11eac6b76c9fbcdf92c",
+            "3795d94b459fd29f46ce02fa9d2f5790fb2b769f1842db5827e422d36eee5a28",
+            "ffa0a22de07dda8b5fde8291138282658a8a1fcc3883c13064883c0e6b5c84c6",
+            "25dfad942304d02747d90c817f51fb85134883bbf25534f8cb21ebf598233568",
+            "de81d25d7ddf5836cc79625317d122f56eef46f852e3530ab95cbb3031768065",
+            "a22332c20fb87f947683c85f384a6922314f16735fcda949a0183e1a2b611aa7",
+            "eab556c5a4036561e40d75e06c691cf548d366f13cd85f3ee0d6073b773c373c",
+            "ec1101b671e4c6343427d79cb9bd2558152ecebce3621e5fe30772b418edab98",
+            "2bbea6e92d54d6c8cabfce1ca8bb29e81e49e00b6cd227bd8223a087ee4e3d50",
+            "c1383b70b80433e0ef3d3b99a9cbdf13c813962a5b54aa14cdd189cea2324fac",
+            "1ae183850d63db98405fe7dd78b715c6c5a7059959d34e1e24882f48648067ce",
+            "e270104ed45cd0818107660e41870dab9793ca2904f8a3c1121347278773f523",
+            "c26f1dd67420d0823573f73410cc3e0e829bdfddc472cf5eb4f7223b449d4238",
+            "4c216dfe8a752e1ee1660f2e6406bc7f66d9c4464a33d456e034bd463daee72b",
+            "eb11cc26cdded1d1c6a6f2de59d31f8de7f916be57a4b62e50b74784104d1ddb",
+            "f646bbe9f15b780dae819fcee8432896394b089c44780cea9d826531ad5f33cb",
+            "aba0183f7edead1c0ba147bddd1edbca522cf06bca409e120373bf11dfe76cc6",
+            "f3ab585de2ba6c28506b0b91ddd564ce30adb86ef41d28877fa9c66ba8c6a8dc",
+            "7eb88d6eaee83ab362fc995ff2fda635ae8e00e347198b4e01c866e6b7b75848",
+            "a1134f01f1181e2b3769d9eb71c1529408a5d634dca555c60ea9dc3a01ad4c65",
+            "a60b13bf64b3eeb321c1e6292c2d31ae5c0d94a1fc1370152bdd54f6d55255a9",
+            "84c2b0538b9075ad249acf08719d458079d0642e9c03fa14c72cf5ca1d17484c",
+            "8fed49d1e25c91eeefac3ac293d0596d88d22663f83ae108ce1483e12ca40e17",
+            "f4b2154844fc8b4f24ce5e212afd50669d1333af34e70fce0b498a12a3113560",
+            "b938c56a0b5c55ecb9f7b058dca59def4c30e0a00c989642355231b61727381b",
+            "32ae157301408c951d793b377786b15ab4ea358747a94644f159d5baa51293ed",
+            "598ba63f4b0c1791e3caf0fd8dc55198af8cb5525a1f1809c18d5a210535fcc7",
+            "73bc96ef4a88e3ae5bece06f3083ee416d83311fadf409f2ea24b03479b83e96",
+            "6fe3e4ab239e8b3f26de944202e30dfd2fc1dd3703885e1ccf14672bcc318e74",
+            "0316434ab3852c3194e523f77f6b4d3c3855431000ab5bc9ebe714d01a0cc5e2",
+            "6e8c9da17815667f6f10231211c00a61054e7ca6289105125ea4d25f7713a77b",
+            "eac88b105447851ec142c76fc4506eba4a6ef9bef23774d30e77f5c59a4e35cf",
+            "06d6a593f3bbc85dbcaa10a2235d2e7818c9d1f854e47adec54e7b9ae913d1ea",
+            "75216bc77c107373663a8f32508aab29c4ccdcc807da58bac5eb570185689d4d"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "6e622b39d76bf2d8f3952760712ce050a25db024d8c27eeb8725d3d4c2c697e0",
+            "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0"
+          ],
+          "added": [
+            "f4545247cf374ed19d5838e74c21121c2e4f09fc9fa0e923f9c891877e2faa22",
+            "c9502a991ba03dcc61293a7b8e5ba0bbe43aa9fce465f8c3e10c936276d4d3fa",
+            "77d860a06b6cc1199e7bd02ad4eabb5969f7e5ccfc756657e3cd1c519f26b443",
+            "2bae52b03ae4b64389f5d5a239c701156238d9524b86503337ea233ca3e2fcd2",
+            "41038c67dae5e5011c44ea2219f32be4ba8b59c6da98cba77cfadd185fece6bd",
+            "8d022f535463eac6e7f24786c9bb40ab3c513ddd9bf73485db3d3ea0aaadb06e"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "query": "BufferGeometry lookAt",
+      "kind": "already_delivered_direct_facet",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7",
+                  "path": "api/BufferGeometry.md",
+                  "start_line": 253,
+                  "end_line": 261,
+                  "whole_lines": true,
+                  "source_utf8_start": 7795,
+                  "source_utf8_end_exclusive": 8119,
+                  "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+                  "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L261"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 725,
+          "bytes": {
+            "selected_bodies_utf8": 1827,
+            "context_packet_utf8": 3532,
+            "citation_frame_utf8": 4422,
+            "delivered_utf8": 7956,
+            "get_context_response_json_utf8": 3968
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 891.7718569999997,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 891.7718569999997,
+            "get_context_elapsed_ms": 1.3084750000016356
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7",
+                  "path": "api/BufferGeometry.md",
+                  "start_line": 253,
+                  "end_line": 261,
+                  "whole_lines": true,
+                  "source_utf8_start": 7795,
+                  "source_utf8_end_exclusive": 8119,
+                  "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+                  "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L261"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 471,
+          "bytes": {
+            "selected_bodies_utf8": 821,
+            "context_packet_utf8": 2405,
+            "citation_frame_utf8": 4399,
+            "delivered_utf8": 6806,
+            "get_context_response_json_utf8": 2787
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1526.7713350000013,
+            "bm25_stats_setup_ms": 606.2156389999982,
+            "search_excluding_measured_setup_ms": 920.5556960000031,
+            "get_context_elapsed_ms": 1.277008000000933
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "buffergeometry",
+                "df": 150
+              },
+              {
+                "term": "lookat",
+                "df": 10
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "cd9cf37d154e13508a851d5dcb4a0741488a311de459159018f2667de6f197f6",
+            "706145b784d1f1c4e3729e9a1351d39cc0f68f556bbbdd9ff11678244cb28a68",
+            "8ada2c09c4db56e745bdd0571cb02c1b87b83dc301f70532ac383b4f6d46e267",
+            "12e8e5eaf111ddc67dc22e7e347efa564236c10e17ef4307adf3a1de55e42d29",
+            "9a57e753f92170c40fbec12c88636ada24daad5f1205d773a3ea02880db22125",
+            "be7d1255843b1aa8ee229a50946ab655cf91215f6dc746f5f8ffef9c650ef714",
+            "06943b5d16793e3d5f4c25470f34f4965ba60c3ef3be0fe1c24e724e72ff7cc4",
+            "069f5309c05905ddd606c9ce8a9419ff93a3700ee4397546cb3938b6364db513",
+            "53401f4c6fe0a29c15c3536a1250e3ed7e017c2aeeb37c244fe6e5eed88c813e",
+            "ddcd6e81e764bce2fb7a2f1a075b0742c1f2dbb471409ee2d3ec51e267a8ec43",
+            "693ed0eda261f0f70221c3363225f0cf5e0cb04537d04bf7477b8855c839d751",
+            "b83de1004fee74d3e4226def878a3c910ef23c931cfee0263b37afd67e1084ac",
+            "6b44db2235a684adefc99b89eeb25d996bffce8b4f175571bd5d4b8976ea48b1",
+            "af3fa05378f66dd992b68bae60a0f91bb14d0c0693678b8b2660716f6a5c24d4",
+            "cb0b1a35011dddbd4c948911f090844adef60ec7f507cf0022170a86cb07777f",
+            "ff6a9160dc6ac0cfd2fdb5778434f71433c64bb55378156e6cc60c7f830b7512",
+            "8052245ad79698f245c950726bbf58ff28ca8c625d649dbf82a5861463c21873",
+            "dde7a84a5903ff281b24ecaa1e5481ff682d17954a2f657f1a50ceb854129813",
+            "d6195dc43349b3a864f69fad39c04a4cc281a30ba8b5621673e1f334d0d7c10f",
+            "5968429f4fcd5471125d34b7d663ab90a82aa08df91b5731c4e8b970541a2e6c",
+            "500d002ce40bb5c65881c2c529cd42c8ecf71b8c0ebe4294d899b81c1515f0ca",
+            "0fa1522e4f0f2619afcbe96c8fca1c4cb840a711d89a54452dc760d37b30a8c8",
+            "d88ed446c333b069feb3544d4e3ddb5e77b1206d41e87fef2343b3eb69fd3d5e",
+            "16d180804abb265cd85bd484c7ec8ed882b6b27818cdd699599ec6755fb53a2f",
+            "84bb09bbb078eff169d2b1013917d22a995ba63235c153d71951d0446a592c46",
+            "64ce94c9b81e1be69770a5532cb0e5b52c492e821f5d96b987afba15aa114d54",
+            "a5aa493f73a4333ed7e50a5ad1c9c8d800a78be7b1f0223e8984dfac75d0cc15",
+            "695af26709960ba84702fa6c831a9e7fb12571a3031d0d400b73af37fd7f3f07",
+            "5688375460a3e815ef04aa86880ecc11e128e1a3c269ae7480f92acb98f57bef",
+            "6cacc1ffd272176e53f3d3a15281aee00ebf8e36158c5e3b1a119e8a018a3a77",
+            "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e"
+          ],
+          "added": [
+            "00d46a8341207157f9b53ed6c9306dda02eb53630bd97b65d7fab8ca033ada57",
+            "7ad274df81ce0a8304389ff8c5ab44f762ceaeffbf0a2b5e7ca25387276f2b3a",
+            "27a023efa80cd670f5128a2109f14d2315d3687fbbe3a4bb4f706259b8ec54c3",
+            "c461f28438e73f4fe9a4e08b2b64f00838379cbf6c897c94f454828dd055b48c",
+            "b60ce2baa1c964067a02bf7700361b1a52f56fdc72d4f0ff3a165027d2362f3b",
+            "19e3fd02453ec788af26e69db5cc6448b37cf1aed762420da12c0e674823d5ae",
+            "b22790bdd5d8f7d40d66c994cc6c2afec0c598aeb17242ec9192804348815371",
+            "a2e7d4ae057293df2d73efa047c64cb02562518e02879b654cdbabc21bca0f9c",
+            "d26a7cd5ed29036cc3ccb20ad3499f8bf4b3c4d94297e4391325868930941669",
+            "0cdcbb14c9de7cab2cd294354c4d2b9ab3ee4490d7b26ac8236cc46c0ad5dd30",
+            "d20d0b49fdd48b9400e541b3973cd64e3e7bcb74419708231e53dc9f0231d0f0",
+            "ebdfdad7f98582a1a3ead6ed35d754a10189d2cda527600c06eebe93686248d5",
+            "2c839a93680db5e5c16b48289754024a8c6a6f4269143c8db626244155caf9c8",
+            "d288d7c41a93f0c57d67b0365cef7e1eb92bf617c31d54f343a87e53adc86190",
+            "dda4f388e6b66865e13926e9653a9912d2e91ddd1ed458fee1886d62af644db3",
+            "e2f73c4ecbcbe4793e33ee8c60587d4196b7fd40cb10be40621b4da8b339de1b",
+            "b3066de95e7a57657967cd439317fbdc99392bb03ec172347c19a358dd58b0e4",
+            "b23a1ced2881a7eb37f07b6d80f333a14d73bd92ea0536946acda8d51970370f",
+            "c2049d879df0e890a39d01ba53f8c07a96ff2c95bcbc6fd71d8779e237d801b3",
+            "11883a26e260a787bc07d1b871fcee2600e0998f4dfeb6674ae811c98b070117",
+            "0b083c286c1f03a8e489e6ba6f22156ce69d9a748ee3253f55c1f64402be59b0",
+            "ff7596659d60b751284e51be56cba069099d550742a2bac704f8c3921435c537",
+            "6ca72f1d1873ca0f86f978284cc1a42461cfb1197c70cda7245671407867e08b",
+            "ffaf0dab562363d85d074e73fdd058aba63df0b785a69b89f453251211e68f75",
+            "f3d5eccabbd6aea7102073b61359bcca6a70ab2021e5e608a3d59dbc4408cb58",
+            "aedfef7eb690d51dc874e0dac028f40d8a7db5101ccd3b153c27f44c14ba60b8",
+            "39280c91d48d8d37da454d5e3d11e3f8f3a1a1e7fea30281d9c2757028dd3a12",
+            "16e61f98c24adaae02dce529e7cab4472be9c7380ec63bff6d611fad7696d153",
+            "d6d6dda0db7d44a1128b5a16461abc299bea0b1490a08cd3d37b24ca8ebb21b2",
+            "ee41c32d6d77b03226b942ddd543d983655f2e0344949c7302d3b97b2a51ec6a",
+            "84b02df6be95224e84b2a1b2cb1f0dcba0962fe2d3cbe7a299a1e3f34753f378"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "d88ed446c333b069feb3544d4e3ddb5e77b1206d41e87fef2343b3eb69fd3d5e",
+            "695af26709960ba84702fa6c831a9e7fb12571a3031d0d400b73af37fd7f3f07",
+            "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e",
+            "84bb09bbb078eff169d2b1013917d22a995ba63235c153d71951d0446a592c46",
+            "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1"
+          ],
+          "added": [
+            "00d46a8341207157f9b53ed6c9306dda02eb53630bd97b65d7fab8ca033ada57",
+            "dda4f388e6b66865e13926e9653a9912d2e91ddd1ed458fee1886d62af644db3",
+            "0cdcbb14c9de7cab2cd294354c4d2b9ab3ee4490d7b26ac8236cc46c0ad5dd30",
+            "7ad274df81ce0a8304389ff8c5ab44f762ceaeffbf0a2b5e7ca25387276f2b3a",
+            "c2049d879df0e890a39d01ba53f8c07a96ff2c95bcbc6fd71d8779e237d801b3"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "kind": "wrong_scope",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": null,
+          "control_passed": true,
+          "passages": [],
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "citation_frame_utf8": 14,
+            "delivered_utf8": 75,
+            "get_context_response_json_utf8": 200
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 6.976879000001645,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 6.976879000001645,
+            "get_context_elapsed_ms": 1.1275229999992007
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": null,
+          "control_passed": true,
+          "passages": [],
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "citation_frame_utf8": 14,
+            "delivered_utf8": 75,
+            "get_context_response_json_utf8": 200
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 7.961297999998351,
+            "bm25_stats_setup_ms": 0.006378999998560175,
+            "search_excluding_measured_setup_ms": 7.954918999999791,
+            "get_context_elapsed_ms": 1.1471030000029714
+          },
+          "stats": {
+            "N": 0,
+            "total_terms": 0,
+            "avgdl": 0,
+            "unique_terms": 0,
+            "serialized_utf8_bytes": 41,
+            "serialized_sha256": "9a8f5a1a7306ebf0e77b8e78dad8cada33e7aaa7853dc28ead260d86eb27394c",
+            "query_df": [
+              {
+                "term": "default",
+                "df": 0
+              },
+              {
+                "term": "is",
+                "df": 0
+              },
+              {
+                "term": "loadingmanager",
+                "df": 0
+              },
+              {
+                "term": "onprogress",
+                "df": 0
+              },
+              {
+                "term": "the",
+                "df": 0
+              },
+              {
+                "term": "value",
+                "df": 0
+              },
+              {
+                "term": "what",
+                "df": 0
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [],
+          "added": [],
+          "same_order": true
+        },
+        "selected": {
+          "removed": [],
+          "added": [],
+          "same_order": true
+        }
+      }
+    }
+  ],
+  "totals": {
+    "overlap": {
+      "evidence_passes": 5,
+      "selected_bodies_utf8": 39570,
+      "delivered_utf8": 70033
+    },
+    "bm25_binary": {
+      "evidence_passes": 5,
+      "selected_bodies_utf8": 16148,
+      "delivered_utf8": 59588
+    }
+  },
+  "regressions": [],
+  "gains": [],
+  "setup": {
+    "typecheck_and_emit_ms": 1924.4195750000001,
+    "worker_initialize_ms": 5.748279999999795,
+    "shared_worker_corpus_load_ms": 4545.769686,
+    "note": "One shared native document import/index. BM25 adds an ephemeral scoped DF/unique-length table per B query, timed inside that search. Statistics serialization and citation framing occur after search timing. No cache."
+  },
+  "cold_named_input_bytes": {
+    "rule_and_queries": 6920,
+    "evaluator_only_expected": 6646,
+    "corpus_pack": 3190389,
+    "retained_manifest_comparison": 323656,
+    "prior_hop_capture": 384157,
+    "retained_initial_lexical_capture": 512393
+  },
+  "producer_io": {
+    "partial_journal_written_utf8_bytes": 209748,
+    "note": "Journal writes and serialization occur outside Worker search/get-context timers. Its exchanges are incorporated here before redundant partial-file removal; this is producer I/O, not delivered context."
+  },
+  "journal": {
+    "sha256": "ededa1a188f7687fb204882c471d505247751c82f491591101c18682890d8cda",
+    "utf8_bytes": 209748,
+    "event_count": 71,
+    "counts": {
+      "search": {
+        "attempted": 16,
+        "responded": 16,
+        "succeeded": 16
+      },
+      "get-context": {
+        "attempted": 16,
+        "responded": 16,
+        "succeeded": 16
+      }
+    },
+    "retained_in_raw": true,
+    "redundant_partial_removed": true
+  },
+  "limits": [
+    "Binary-presence BM25 on unchanged unique tokens; not frequency-aware BM25 or Lucene parity.",
+    "Only record.text participates. Owner paths/metadata, exact-symbol override, expansion and vectors are absent.",
+    "Fixed normalization changes lexical contribution relative to unchanged selector aspect bonus; no fitting after outcomes.",
+    "7 source-bound evidence cases; P1 is the already-delivered direct facet, not the original full I2 gate.",
+    "Single counterbalanced pairs with instrumented wall time and repeated ephemeral stats setup; no speed claim.",
+    "Lab citations frame actual selected chunks. Production Worker response schema is unchanged.",
+    "No answer model, real browser transport, persisted BM25 index, model-token measurements or consumer changes."
+  ]
+}

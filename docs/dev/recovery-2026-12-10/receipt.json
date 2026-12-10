@@ -1,0 +1,684 @@
+{
+  "schema": "alpha-interrupted-recovery-v1",
+  "recovered_at_utc": "2026-12-10T18:00:20Z",
+  "repository": "Shoozes/rag-method-alpha",
+  "pull_request": 1,
+  "branch": "codex/alpha-retrieval-reach",
+  "draft": true,
+  "interrupted_conversation": "https://chatgpt.com/c/6b18932b-ae84-83ea-b623-f1329861eba6",
+  "verified_remote_head_before_recovery": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+  "base_tree_sha": "611a7cf21ce33063eda09e1695dcc446948049c7",
+  "recovery_kind": "exact unpublished delta reconstructed from surviving partial tree; not a previously published checkpoint",
+  "original_recovered_delta": {
+    "base": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+    "files": [
+      {
+        "path": "TODO.md",
+        "status": "modified",
+        "bytes": 26819,
+        "sha256": "eb8d39380c89ae9dd7a56dc3bb93c9f6e9c58f966fd3ada3b92eccd5cc544b7d",
+        "git_blob_sha": "64a407b3ba26171f6d44fd428ba8338e64393e69",
+        "base_blob_sha": "56e31f8c3dce7d710afc8ef219394072fbd292ad"
+      },
+      {
+        "path": "docs/dev/RETRIEVAL_REACH.md",
+        "status": "modified",
+        "bytes": 135628,
+        "sha256": "6bc85ca1761ce2a2153799ba22dae075a722ab04ea81082a74e88e26609ed718",
+        "git_blob_sha": "1218710471a398a9ffeccd5841d0adf2d131896e",
+        "base_blob_sha": "ed0536aff7a46528ddd125dd0ca13b33a38bfc4a"
+      },
+      {
+        "path": "docs/dev/retrieval-combination-contracts.json",
+        "status": "added",
+        "bytes": 106570,
+        "sha256": "b4b7218b7fea8beefd9e876ef369282cff07599ad2c5838aeae40165554c0946",
+        "git_blob_sha": "7ad84e5fcfdee16696235a7332bc9331b3d79ea2",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination-losses.json",
+        "status": "added",
+        "bytes": 218678,
+        "sha256": "e1fd1789d3261885228d4f5f76599dc73be46d2dc630d3b085707bbcc7c744b6",
+        "git_blob_sha": "e8a532f27bf5e5ff520935b6b3ab609d3e6cc8b0",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination-scale.json",
+        "status": "added",
+        "bytes": 78831,
+        "sha256": "d7f0ef05095c899264158e70300523e9f8fdb75aa878d9b0860400613e172f5f",
+        "git_blob_sha": "f7eb112544571e7bd40fbf3eaea8681635ec7251",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination-scale.raw.json",
+        "status": "added",
+        "bytes": 2455507,
+        "sha256": "e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b",
+        "git_blob_sha": "152b6dac649ee9fb46c00970332d3fa189079e34",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination-selection.json",
+        "status": "added",
+        "bytes": 73087,
+        "sha256": "51b5bb6114154a42f9ffd25a4bf6aec31b508ea8b009c7f62effc5aa71e420d6",
+        "git_blob_sha": "c63e5f738f33836fc4416d4b0b2405bc0ef81658",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination.json",
+        "status": "added",
+        "bytes": 1129269,
+        "sha256": "a947a2986b808e8d726f67b4ee58edea0e3209020febc3829e357ba5a5c2f7ff",
+        "git_blob_sha": "bd7129e453c585884aa689a2e95580f3006b9297",
+        "base_blob_sha": null
+      },
+      {
+        "path": "docs/dev/retrieval-combination.raw.json",
+        "status": "added",
+        "bytes": 4769184,
+        "sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+        "git_blob_sha": "e7dccf45da35038f5f940419eae3b7aae5210092",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination-audit.mjs",
+        "status": "added",
+        "bytes": 19111,
+        "sha256": "37086157d5b6204c50bfa65635d475b7ea7662326942c49ff9000b31696b860f",
+        "git_blob_sha": "b3e7d6a819c1e29d925345f38b1a6e462d93ad0d",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination-cache.mjs",
+        "status": "added",
+        "bytes": 11437,
+        "sha256": "7b9bed0faf0c8b60a17a6504c279966d805b6bc826a246ccaeff98fdc7d0fb12",
+        "git_blob_sha": "7d1067b6e829c8e2e6aca0650ad5f0ec104c055c",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination-run.mjs",
+        "status": "added",
+        "bytes": 31292,
+        "sha256": "0efbbeee14d0bdb4cf0a8eeb8f213349978608df811767a5e5e25d759dd7dbb5",
+        "git_blob_sha": "a317f8252ddd87074207c5bf46ced8f6a97ae994",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination-scale.mjs",
+        "status": "added",
+        "bytes": 28726,
+        "sha256": "46a81ae86dcef7204cf479d1fbdf88148bbb40f2462abf209b37b6bc054a4a97",
+        "git_blob_sha": "3ef8143ad8ae0dd2344924fd0b5421e6a82e4240",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination-selection.mjs",
+        "status": "added",
+        "bytes": 8904,
+        "sha256": "5181c1b3add736ac241d6dd37cb4bae6db06e9824f02e71d93825207c5e64c76",
+        "git_blob_sha": "db53d529f75eaa5f2c7e87c8626ced44753ecaa1",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/scripts/retrieval-combination.mjs",
+        "status": "added",
+        "bytes": 7666,
+        "sha256": "f32a1a921fca488027915a0b88881d737f20c63cdd8d624d0aae7285b76758d5",
+        "git_blob_sha": "40270a6fadfb710a7ae4bca5c94c1fe451ca902c",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-cache.test.mjs",
+        "status": "added",
+        "bytes": 12876,
+        "sha256": "59d9f2189b03fbbcdfe5a0f21e9787f13d727749a8e8742f8a7eb0ddd56a26a9",
+        "git_blob_sha": "ef36c7df8cba0428afb7a4ad3c048736d3d934bd",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-run.test.mjs",
+        "status": "added",
+        "bytes": 30282,
+        "sha256": "0b5cf2d63b91a396c08da5569855d9eb433bad37204764d34e9b3dbfdaf8e9e8",
+        "git_blob_sha": "756156fd808e77d681b9d4692466c2d53b6a3df2",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-scale.test.mjs",
+        "status": "added",
+        "bytes": 29009,
+        "sha256": "f04885d021de839f3bb93a11ce3f35f7de88db2485b0654ef770158ffb318074",
+        "git_blob_sha": "26f8172d4338b817e414e7d4757255b5d7fd9e9e",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-selection.test.mjs",
+        "status": "added",
+        "bytes": 11210,
+        "sha256": "d334332ffbb707a215b7c84dd06eeb839fbd139e8e79c1f8b91cf465d04df03e",
+        "git_blob_sha": "e5c189a498c6bab38dbc74fa0292af64c6f4a79d",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination.test.mjs",
+        "status": "added",
+        "bytes": 18102,
+        "sha256": "059a83ca0a06f995029962e20aa4dfe34252db757efdf0854cb242060062a372",
+        "git_blob_sha": "98466deb6c0ba47625462bf847769db894b2985d",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-expected.json",
+        "status": "added",
+        "bytes": 21113,
+        "sha256": "a26af4c288caad465cd8e1c08161bd32ccd504df000f518aedeb486d21e1263f",
+        "git_blob_sha": "d4f69b4117754af1c640d1cecbcaf28103b4342f",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-scale.json",
+        "status": "added",
+        "bytes": 6363,
+        "sha256": "88f7ce0f80a76acda35fb85108e1e46e8b32f18ab4b464b91a6cfcd134919a83",
+        "git_blob_sha": "ab502460c627f0ae873b3eab09b429c3e019338c",
+        "base_blob_sha": null
+      },
+      {
+        "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination.json",
+        "status": "added",
+        "bytes": 27732,
+        "sha256": "eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff",
+        "git_blob_sha": "9d5103710d63b685c575baf4da6c94af970cc946",
+        "base_blob_sha": null
+      }
+    ],
+    "patch_bytes": 9164460,
+    "patch_sha256": "7b6bb94d4138fcd49be902b6626063e2b548959e837596293b2995d5beb10a74",
+    "compressed_patch_bytes": 1309493,
+    "compressed_patch_sha256": "ee5a5b078d724a61213593d0e342c1bdec34a25f86b84703be71a6c033b4d255",
+    "exact_patch_applies_to_base": true,
+    "reconstructed_tree_sha": "6fb14d791f1d39a2f0e845b21fe582280d441498",
+    "matches_original_recovered_delta": true
+  },
+  "source_identity": {
+    "unchanged_recovered_baseline_files": 145,
+    "modified_recovered_baseline_files": 2,
+    "new_recovered_files": 21,
+    "missing_partial_tree_paths_inherited_from_base": 1155,
+    "unchanged_complete_baseline_files": 1300,
+    "changed_existing_paths": [
+      "TODO.md",
+      "docs/dev/RETRIEVAL_REACH.md"
+    ],
+    "production_src_files_unchanged": 72,
+    "implementation_manifest_source": "docs/dev/retrieval-reach-pilot.json",
+    "implementation_manifest_sha256": "28a30a3b35804eb2ffe6524957065a2b425ea6a9a2c6a8adbafab2b70cadcb4f",
+    "implementation_manifest_files_verified": 78,
+    "lab_helpers_verified": [
+      {
+        "path": "scripts/retrieval-combination-run.mjs",
+        "sha256": "0efbbeee14d0bdb4cf0a8eeb8f213349978608df811767a5e5e25d759dd7dbb5"
+      },
+      {
+        "path": "scripts/retrieval-combination.mjs",
+        "sha256": "f32a1a921fca488027915a0b88881d737f20c63cdd8d624d0aae7285b76758d5"
+      },
+      {
+        "path": "scripts/retrieval-combination-selection.mjs",
+        "sha256": "5181c1b3add736ac241d6dd37cb4bae6db06e9824f02e71d93825207c5e64c76"
+      },
+      {
+        "path": "scripts/retrieval-combination-cache.mjs",
+        "sha256": "7b9bed0faf0c8b60a17a6504c279966d805b6bc826a246ccaeff98fdc7d0fb12"
+      },
+      {
+        "path": "scripts/retrieval-lexical-bm25.mjs",
+        "sha256": "df18ec4e7f6a290dff8d530bf7a116b69f9c66522a71d0332e958780d88b0602"
+      },
+      {
+        "path": "scripts/retrieval-one-hop.mjs",
+        "sha256": "778a112c3ab56953addcb91324931b75fd9c65a8dacb5cfb4670075ac9c67881"
+      },
+      {
+        "path": "scripts/retrieval-qualified-lookup.mjs",
+        "sha256": "fcb63fac33b36fbfcd70bbe77ef2ef21449172b5e8ba8cfc46a3d0d7614a86c9"
+      }
+    ],
+    "scale_self_source_sha256": "46a81ae86dcef7204cf479d1fbdf88148bbb40f2462abf209b37b6bc054a4a97"
+  },
+  "retained_original_artifacts": [
+    {
+      "path": "docs/dev/retrieval-combination-contracts.json",
+      "bytes": 106570,
+      "sha256": "b4b7218b7fea8beefd9e876ef369282cff07599ad2c5838aeae40165554c0946",
+      "git_blob_sha": "7ad84e5fcfdee16696235a7332bc9331b3d79ea2"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-losses.json",
+      "bytes": 218678,
+      "sha256": "e1fd1789d3261885228d4f5f76599dc73be46d2dc630d3b085707bbcc7c744b6",
+      "git_blob_sha": "e8a532f27bf5e5ff520935b6b3ab609d3e6cc8b0"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.json",
+      "bytes": 78831,
+      "sha256": "d7f0ef05095c899264158e70300523e9f8fdb75aa878d9b0860400613e172f5f",
+      "git_blob_sha": "f7eb112544571e7bd40fbf3eaea8681635ec7251"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.raw.json",
+      "bytes": 2455507,
+      "sha256": "e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b",
+      "git_blob_sha": "152b6dac649ee9fb46c00970332d3fa189079e34"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-selection.json",
+      "bytes": 73087,
+      "sha256": "51b5bb6114154a42f9ffd25a4bf6aec31b508ea8b009c7f62effc5aa71e420d6",
+      "git_blob_sha": "c63e5f738f33836fc4416d4b0b2405bc0ef81658"
+    },
+    {
+      "path": "docs/dev/retrieval-combination.json",
+      "bytes": 1129269,
+      "sha256": "a947a2986b808e8d726f67b4ee58edea0e3209020febc3829e357ba5a5c2f7ff",
+      "git_blob_sha": "bd7129e453c585884aa689a2e95580f3006b9297"
+    },
+    {
+      "path": "docs/dev/retrieval-combination.raw.json",
+      "bytes": 4769184,
+      "sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+      "git_blob_sha": "e7dccf45da35038f5f940419eae3b7aae5210092"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-expected.json",
+      "bytes": 21113,
+      "sha256": "a26af4c288caad465cd8e1c08161bd32ccd504df000f518aedeb486d21e1263f",
+      "git_blob_sha": "d4f69b4117754af1c640d1cecbcaf28103b4342f"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-scale.json",
+      "bytes": 6363,
+      "sha256": "88f7ce0f80a76acda35fb85108e1e46e8b32f18ab4b464b91a6cfcd134919a83",
+      "git_blob_sha": "ab502460c627f0ae873b3eab09b429c3e019338c"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination.json",
+      "bytes": 27732,
+      "sha256": "eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff",
+      "git_blob_sha": "9d5103710d63b685c575baf4da6c94af970cc946"
+    }
+  ],
+  "recovery_artifacts": [
+    {
+      "path": "docs/dev/recovery-2026-12-10/README.md",
+      "bytes": 4683,
+      "sha256": "7c35ac41f4053c1cb8405a9b54ded37f0824874226c5aaf6751abc1795003a73",
+      "git_blob_sha": "bb29f079319333fa3dcae48632cceb86920b3974"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/default-contracts.json",
+      "bytes": 106471,
+      "sha256": "7ec7c26d39d728f8aad8c9ca5077a5168667f28dc016e48663d82d922cbd9758",
+      "git_blob_sha": "467a9a49d23352646820283d66329af28fc9639b"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/default-contracts.stdout.json",
+      "bytes": 462,
+      "sha256": "8c830f99a8521c6e3e2d6734450d209f91feaae87f4a5cceec78cb52052b464a",
+      "git_blob_sha": "fbc7f5cb891c759e06d317956fd41ffee46c65ea"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/focused-tests.tap",
+      "bytes": 71374,
+      "sha256": "75ab3f427df3606077856b485b71fac2b922d272241b4b0f468e0dfd13339b64",
+      "git_blob_sha": "25e00a3029e74f8c6591f77d0c8c9ec35f0042b8"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/frozen-fresh-proposal.json",
+      "bytes": 15033,
+      "sha256": "5bf8d69ed725b46e8061b8c9b8ff5c5fbe3f09162d5a7c9d3dccec12541dee3c",
+      "git_blob_sha": "053f9d1ddc4492721819cc6ff2de24ebac69cd75"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/historical-selector-replay.mjs",
+      "bytes": 7220,
+      "sha256": "174b272a7b7b2e4cca27c98ed5370ef66011dfb46ba99dd759e34cd9aa0d4df1",
+      "git_blob_sha": "845924353cc1696418f2bb7f81d56f2d0499c23e"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/original-focused-tests.tap",
+      "bytes": 71390,
+      "sha256": "ee65e0e22e1e5c10ba4a28bd89cedae4f9d48ead17a5b0fb2b2eefaa3fb63f3c",
+      "git_blob_sha": "ae984f6823721f0cd1f0831253fde095b22ef205"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/quality-audit.json",
+      "bytes": 839,
+      "sha256": "e5f1583fdf06c3a219a3ecc9a15fd2ab33d5420a5e710719aa21ea8b8d8858e9",
+      "git_blob_sha": "42f45955618842c65fac2a8e6032d5ecd87cc748"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/recovered.patch.gz",
+      "bytes": 1309493,
+      "sha256": "ee5a5b078d724a61213593d0e342c1bdec34a25f86b84703be71a6c033b4d255",
+      "git_blob_sha": "3d7b97b8e2322ef5e61304c8514d13d9dd156ed4"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/verify-default-contracts.mjs",
+      "bytes": 9428,
+      "sha256": "5d49f81578d37f4d02d1f2f3e23acada6dfdd745b7df4bcdbacd1d86567a127e",
+      "git_blob_sha": "38299e611cb6fe54705967cf20a1aa412ecf9de6"
+    }
+  ],
+  "final_changed_files_except_this_receipt": [
+    {
+      "path": "TODO.md",
+      "bytes": 27296,
+      "sha256": "5a4046a107cf2e808c154e36e287cb74370dfe477702443c712697ee76029734",
+      "git_blob_sha": "7409ebbe192edbed1d7d4e49b0b15af4437e0b7d"
+    },
+    {
+      "path": "docs/dev/RETRIEVAL_REACH.md",
+      "bytes": 137471,
+      "sha256": "159219a065c513bfcc132cd6b3ac8e24c22260a13340af69ba7ce369a666cc3b",
+      "git_blob_sha": "237df89128d261c618821a936ad2d7765fba83ae"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-contracts.json",
+      "bytes": 106570,
+      "sha256": "b4b7218b7fea8beefd9e876ef369282cff07599ad2c5838aeae40165554c0946",
+      "git_blob_sha": "7ad84e5fcfdee16696235a7332bc9331b3d79ea2"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-losses.json",
+      "bytes": 218678,
+      "sha256": "e1fd1789d3261885228d4f5f76599dc73be46d2dc630d3b085707bbcc7c744b6",
+      "git_blob_sha": "e8a532f27bf5e5ff520935b6b3ab609d3e6cc8b0"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.json",
+      "bytes": 78831,
+      "sha256": "d7f0ef05095c899264158e70300523e9f8fdb75aa878d9b0860400613e172f5f",
+      "git_blob_sha": "f7eb112544571e7bd40fbf3eaea8681635ec7251"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.raw.json",
+      "bytes": 2455507,
+      "sha256": "e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b",
+      "git_blob_sha": "152b6dac649ee9fb46c00970332d3fa189079e34"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-selection.json",
+      "bytes": 73087,
+      "sha256": "51b5bb6114154a42f9ffd25a4bf6aec31b508ea8b009c7f62effc5aa71e420d6",
+      "git_blob_sha": "c63e5f738f33836fc4416d4b0b2405bc0ef81658"
+    },
+    {
+      "path": "docs/dev/retrieval-combination.json",
+      "bytes": 1129269,
+      "sha256": "a947a2986b808e8d726f67b4ee58edea0e3209020febc3829e357ba5a5c2f7ff",
+      "git_blob_sha": "bd7129e453c585884aa689a2e95580f3006b9297"
+    },
+    {
+      "path": "docs/dev/retrieval-combination.raw.json",
+      "bytes": 4769184,
+      "sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+      "git_blob_sha": "e7dccf45da35038f5f940419eae3b7aae5210092"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination-audit.mjs",
+      "bytes": 19111,
+      "sha256": "37086157d5b6204c50bfa65635d475b7ea7662326942c49ff9000b31696b860f",
+      "git_blob_sha": "b3e7d6a819c1e29d925345f38b1a6e462d93ad0d"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination-cache.mjs",
+      "bytes": 11437,
+      "sha256": "7b9bed0faf0c8b60a17a6504c279966d805b6bc826a246ccaeff98fdc7d0fb12",
+      "git_blob_sha": "7d1067b6e829c8e2e6aca0650ad5f0ec104c055c"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination-run.mjs",
+      "bytes": 31292,
+      "sha256": "0efbbeee14d0bdb4cf0a8eeb8f213349978608df811767a5e5e25d759dd7dbb5",
+      "git_blob_sha": "a317f8252ddd87074207c5bf46ced8f6a97ae994"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination-scale.mjs",
+      "bytes": 28726,
+      "sha256": "46a81ae86dcef7204cf479d1fbdf88148bbb40f2462abf209b37b6bc054a4a97",
+      "git_blob_sha": "3ef8143ad8ae0dd2344924fd0b5421e6a82e4240"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination-selection.mjs",
+      "bytes": 8904,
+      "sha256": "5181c1b3add736ac241d6dd37cb4bae6db06e9824f02e71d93825207c5e64c76",
+      "git_blob_sha": "db53d529f75eaa5f2c7e87c8626ced44753ecaa1"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-combination.mjs",
+      "bytes": 7666,
+      "sha256": "f32a1a921fca488027915a0b88881d737f20c63cdd8d624d0aae7285b76758d5",
+      "git_blob_sha": "40270a6fadfb710a7ae4bca5c94c1fe451ca902c"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-cache.test.mjs",
+      "bytes": 12876,
+      "sha256": "59d9f2189b03fbbcdfe5a0f21e9787f13d727749a8e8742f8a7eb0ddd56a26a9",
+      "git_blob_sha": "ef36c7df8cba0428afb7a4ad3c048736d3d934bd"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-run.test.mjs",
+      "bytes": 30282,
+      "sha256": "0b5cf2d63b91a396c08da5569855d9eb433bad37204764d34e9b3dbfdaf8e9e8",
+      "git_blob_sha": "756156fd808e77d681b9d4692466c2d53b6a3df2"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-scale.test.mjs",
+      "bytes": 29009,
+      "sha256": "f04885d021de839f3bb93a11ce3f35f7de88db2485b0654ef770158ffb318074",
+      "git_blob_sha": "26f8172d4338b817e414e7d4757255b5d7fd9e9e"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination-selection.test.mjs",
+      "bytes": 11210,
+      "sha256": "d334332ffbb707a215b7c84dd06eeb839fbd139e8e79c1f8b91cf465d04df03e",
+      "git_blob_sha": "e5c189a498c6bab38dbc74fa0292af64c6f4a79d"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-combination.test.mjs",
+      "bytes": 18102,
+      "sha256": "059a83ca0a06f995029962e20aa4dfe34252db757efdf0854cb242060062a372",
+      "git_blob_sha": "98466deb6c0ba47625462bf847769db894b2985d"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-expected.json",
+      "bytes": 21113,
+      "sha256": "a26af4c288caad465cd8e1c08161bd32ccd504df000f518aedeb486d21e1263f",
+      "git_blob_sha": "d4f69b4117754af1c640d1cecbcaf28103b4342f"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination-scale.json",
+      "bytes": 6363,
+      "sha256": "88f7ce0f80a76acda35fb85108e1e46e8b32f18ab4b464b91a6cfcd134919a83",
+      "git_blob_sha": "ab502460c627f0ae873b3eab09b429c3e019338c"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination.json",
+      "bytes": 27732,
+      "sha256": "eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff",
+      "git_blob_sha": "9d5103710d63b685c575baf4da6c94af970cc946"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/README.md",
+      "bytes": 4683,
+      "sha256": "7c35ac41f4053c1cb8405a9b54ded37f0824874226c5aaf6751abc1795003a73",
+      "git_blob_sha": "bb29f079319333fa3dcae48632cceb86920b3974"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/default-contracts.json",
+      "bytes": 106471,
+      "sha256": "7ec7c26d39d728f8aad8c9ca5077a5168667f28dc016e48663d82d922cbd9758",
+      "git_blob_sha": "467a9a49d23352646820283d66329af28fc9639b"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/default-contracts.stdout.json",
+      "bytes": 462,
+      "sha256": "8c830f99a8521c6e3e2d6734450d209f91feaae87f4a5cceec78cb52052b464a",
+      "git_blob_sha": "fbc7f5cb891c759e06d317956fd41ffee46c65ea"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/focused-tests.tap",
+      "bytes": 71374,
+      "sha256": "75ab3f427df3606077856b485b71fac2b922d272241b4b0f468e0dfd13339b64",
+      "git_blob_sha": "25e00a3029e74f8c6591f77d0c8c9ec35f0042b8"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/frozen-fresh-proposal.json",
+      "bytes": 15033,
+      "sha256": "5bf8d69ed725b46e8061b8c9b8ff5c5fbe3f09162d5a7c9d3dccec12541dee3c",
+      "git_blob_sha": "053f9d1ddc4492721819cc6ff2de24ebac69cd75"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/historical-selector-replay.mjs",
+      "bytes": 7220,
+      "sha256": "174b272a7b7b2e4cca27c98ed5370ef66011dfb46ba99dd759e34cd9aa0d4df1",
+      "git_blob_sha": "845924353cc1696418f2bb7f81d56f2d0499c23e"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/original-focused-tests.tap",
+      "bytes": 71390,
+      "sha256": "ee65e0e22e1e5c10ba4a28bd89cedae4f9d48ead17a5b0fb2b2eefaa3fb63f3c",
+      "git_blob_sha": "ae984f6823721f0cd1f0831253fde095b22ef205"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/quality-audit.json",
+      "bytes": 839,
+      "sha256": "e5f1583fdf06c3a219a3ecc9a15fd2ab33d5420a5e710719aa21ea8b8d8858e9",
+      "git_blob_sha": "42f45955618842c65fac2a8e6032d5ecd87cc748"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/recovered.patch.gz",
+      "bytes": 1309493,
+      "sha256": "ee5a5b078d724a61213593d0e342c1bdec34a25f86b84703be71a6c033b4d255",
+      "git_blob_sha": "3d7b97b8e2322ef5e61304c8514d13d9dd156ed4"
+    },
+    {
+      "path": "docs/dev/recovery-2026-12-10/verify-default-contracts.mjs",
+      "bytes": 9428,
+      "sha256": "5d49f81578d37f4d02d1f2f3e23acada6dfdd745b7df4bcdbacd1d86567a127e",
+      "git_blob_sha": "38299e611cb6fe54705967cf20a1aa412ecf9de6"
+    }
+  ],
+  "renewed_verification": {
+    "runtime": {
+      "node": "v24.22.3",
+      "typescript": "5.9.3",
+      "platform": "linux"
+    },
+    "focused_tests": {
+      "command": "node --test --test-reporter=tap modules/browser-rag-ts/tests/artifact/retrieval-combination*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs",
+      "cwd": "repository root",
+      "exit_code": 0,
+      "passed": 274,
+      "total": 274,
+      "failed": 0,
+      "log": "docs/dev/recovery-2026-12-10/focused-tests.tap",
+      "real_corpus_core_to_worker_comparisons": 40
+    },
+    "default_contracts": {
+      "command": "node docs/dev/recovery-2026-12-10/verify-default-contracts.mjs",
+      "cwd": "repository root",
+      "exit_code": 0,
+      "retrieval_passed": 15,
+      "retrieval_total": 15,
+      "indexing_passed": 12,
+      "indexing_total": 12,
+      "lab_hooks_absent": true,
+      "production_source_unchanged": true,
+      "corpus_load_requests": 0,
+      "explicit_corpus_search_requests": 0,
+      "worker_disposed": true,
+      "receipt": "docs/dev/recovery-2026-12-10/default-contracts.json"
+    },
+    "quality_audit": {
+      "command": "node modules/browser-rag-ts/scripts/retrieval-combination-audit.mjs --raw docs/dev/retrieval-combination.raw.json --report docs/dev/retrieval-combination.json",
+      "exit_code": 0,
+      "passed": true,
+      "native_queries_replayed": 0,
+      "records_imported": 0,
+      "model_calls": 0,
+      "runs": 128,
+      "journal_events": 521,
+      "paired_searches": 128,
+      "paired_get_contexts": 128,
+      "independently_recomputed_full_response_digests": 130,
+      "selected_chunks": 859,
+      "partial_line_chunks": 26,
+      "qualification": {
+        "fresh_gains": [
+          "F1",
+          "F4"
+        ],
+        "fresh_regressions": [],
+        "diagnostic_regressions_from_A_or_B": [
+          "H5"
+        ],
+        "full_I2_complete": true,
+        "controls_passed": true,
+        "passed": false
+      },
+      "limits": [
+        "No indexing or native retrieval was rerun.",
+        "Full search/load response digests and corpus-index record identities cannot be reconstructed from their compact summaries; selected text, exact source bytes, citations and the journal are checked independently."
+      ]
+    },
+    "original_quality_campaign_reexecuted": false,
+    "original_scale_campaign_reexecuted": false,
+    "git_diff_check": {
+      "command": "git diff --cached --check",
+      "exit_code": 0,
+      "scope": "complete staged checkpoint"
+    }
+  },
+  "recovery_only_changes": [
+    "Archive exact reconstructed patch, original frozen proposal and historical selector producer.",
+    "Retain original focused log and separately renewed verification outputs.",
+    "Correct selector-producer attribution in documentation; retain all original experiment code, inputs and results unchanged.",
+    "Add recovery receipt and documentation."
+  ],
+  "qualification": {
+    "fresh_gains": [
+      "F1",
+      "F4"
+    ],
+    "fresh_regressions": [],
+    "diagnostic_regressions_from_A_or_B": [
+      "H5"
+    ],
+    "full_I2_complete": true,
+    "controls_passed": true,
+    "passed": false
+  },
+  "next_bounded_trial": {
+    "task": "Preserve base-selected evidence and evaluate a bounded conditional hop for missing requirements.",
+    "gates": [
+      "Preserve H5 and F5 complete evidence.",
+      "Deliver both I2 passages.",
+      "Retain F6 method/event ambiguity and H3 source-cap misses as separate diagnostic cases.",
+      "Keep frozen baselines, scopes, budgets and production defaults unchanged."
+    ]
+  },
+  "limits": [
+    "Historical logs are preserved separately from renewed verification.",
+    "Original raw captures compact some full responses, the full record stream and serialized cache payload; those recorded hashes/counters cannot all be independently rebuilt from archived summaries.",
+    "The small subset is evidence-seeded; 50000-record inputs are synthetic core stress, not heterogeneous large-vault quality proof.",
+    "The original combined route remains unqualified due to H5 regression.",
+    "Browser transport, answer models, production latency and full repository gates were not run."
+  ]
+}

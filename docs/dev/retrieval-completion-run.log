@@ -1,0 +1,12 @@
+Captured frozen case I2 (retained-C)
+Captured frozen case H5 (retained-C)
+Captured frozen case F5 (retained-C)
+Captured frozen case H3 (retained-C)
+Captured frozen case F6 (retained-C)
+Captured frozen case N1 (fresh-worker)
+Captured frozen case N2 (fresh-worker)
+Captured frozen case N3 (fresh-worker)
+Captured frozen case N4 (fresh-worker)
+Captured frozen case N5 (fresh-core)
+Raw completion capture sealed: cf90bd0b963bf64b16ef5e8779e3012a92e605ba2d3d5937396f640494f6afe6
+{"qualification":{"fresh_gains":["N1"],"lost_complete_cases":[],"required_incomplete":[],"base_complete_preservation_failures":[],"main_control_failures":[],"derived_controls_passed":true,"scope_leaks":0,"budget_overruns":[],"every_base_pick_preserved":true,"passed":true},"counts":{"retained_C_bases":5,"fresh_worker_searches":4,"fresh_worker_get_contexts":4,"fresh_core_searches":1,"completion_calls":14,"extra_passage_reads":2}}

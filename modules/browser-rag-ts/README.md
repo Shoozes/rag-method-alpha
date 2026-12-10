@@ -20,3 +20,5 @@ Motion Studio offers **Replay build** and **Quiet** mode; operating-system reduc
 Generated contract snapshots and Python-compatible Unicode tables are shipped and checked against the frozen sources. Expected fixture data stays out of the production Worker bundle. Public artifact staging binds the actual source SHA-256 manifest and runtime notices; [release documentation](../../docs/RELEASE.md) explains ancestry-only fields in older report envelopes.
 
 See [development commands](../../docs/DEVELOPMENT.md) for the explicit Python/Node/Worker browser journey and static output. Browser viewport emulation is not physical-device qualification; persistence, model-backed semantics, and unrestricted corpus sizes are outside the demonstrated release.
+
+[Retrieval reach](../../docs/dev/RETRIEVAL_REACH.md) compares expansion on the same frozen corpus and grades every required passage in actual selected context. `npm run benchmark:reach` measures both arms; `npm run test:reach -- --top-k 8` is the stricter completeness gate, currently failing the two recorded D1/I1 reach gaps. Expected passages remain evaluator-only.

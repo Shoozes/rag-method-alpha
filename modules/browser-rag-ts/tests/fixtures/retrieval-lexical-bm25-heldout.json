@@ -1,0 +1,184 @@
+{
+  "schema": "alpha-lab-lexical-bm25-v1",
+  "trial": "heldout-v2",
+  "inspection_ref": "40676f54acdc90d6b8f27471b3eb5bc81d50f025",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "rule": {
+    "arms": [
+      "overlap",
+      "bm25_binary"
+    ],
+    "fields": [
+      "record.text"
+    ],
+    "tokenizer": "unchanged core scoring.tokens(canonicalQueryText(text)); sorted distinct Unicode alphanumeric tokens; no stopwords, stemming, or metadata injection",
+    "baseline": "unchanged keywordScoreTerms: floor(1000000 * unique term overlap / unique query terms)",
+    "bm25": {
+      "k1": 1.2,
+      "b": 0.75,
+      "term_frequency": "binary presence, tf=1 for a matching unique term",
+      "document_length": "number of distinct tokens returned by the existing tokenizer",
+      "N": "all records admitted by real scope and authority gates, including zero-token records",
+      "df": "number of admitted records containing the term",
+      "idf": "ln(1 + (N - df + 0.5) / (df + 0.5))",
+      "raw_score": "sum over distinct matching query terms: idf * (k1 + 1) / (1 + k1 * (1 - b + b * dl / avgdl))",
+      "normalization": "floor(1000000 * raw_score / (1 + raw_score))",
+      "normalization_scale": 1,
+      "zero_cases": "empty admitted set, empty query, empty document or no overlap returns zero",
+      "stats_lifetime": "fresh ephemeral table for each BM25 search, built only after real admission; no cache or persisted index"
+    },
+    "selection": "unchanged totalScore weights, signal gate, durable cap 48, candidatePool, selectResults, source diversity and per-source limit",
+    "disabled": [
+      "link expansion",
+      "semantic retrieval and vectors",
+      "exact-symbol override",
+      "one-hop override"
+    ],
+    "measurements": "single counterbalanced paired search per case; Worker elapsed, measured scoped stats setup and their difference reported separately; no speed inference; serialize stats only after timing",
+    "grading": "only verbatim selected chunks with verified source spans and exact pinned lab citations can pass; candidate presence is not a pass; no answer model"
+  },
+  "options": {
+    "mode": "keyword_only",
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "expand": false,
+    "authority_policy": "all"
+  },
+  "predecessor": {
+    "raw_path": "docs/dev/retrieval-lexical-bm25.raw.json",
+    "raw_sha256": "f0296dcc04d7da4a2f9dc5192031a9b515d5a7ee2fa13a0293182e9ec46ec92c",
+    "scorer_path": "modules/browser-rag-ts/scripts/retrieval-lexical-bm25.mjs",
+    "scorer_sha256": "df18ec4e7f6a290dff8d530bf7a116b69f9c66522a71d0332e958780d88b0602"
+  },
+  "new_case_ids": [
+    "H3",
+    "H4",
+    "H5",
+    "H6",
+    "H7",
+    "H8"
+  ],
+  "qualification_gate": {
+    "denominator": "six new cases only; never omit a miss",
+    "minimum_complete_new_case_gains": 1,
+    "maximum_new_case_evidence_regressions": 0,
+    "retained_P1": "both arms must preserve complete observation and selected text against the first lexical capture",
+    "wrong_scope_S0": "both arms must have zero eligible records, candidates and selected evidence; BM25 N=0",
+    "no_credit": "rank gains, candidate-only evidence, and smaller incomplete contexts earn no success credit",
+    "decision": "passing warrants further lab qualification only; a failed gate stops promotion and reports the boundary; no parameter or query tuning on these cases"
+  },
+  "cases": [
+    {
+      "id": "H3",
+      "kind": "held_out_natural",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "H4",
+      "kind": "held_out_natural",
+      "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ]
+    },
+    {
+      "id": "H5",
+      "kind": "held_out_natural",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "H6",
+      "kind": "held_out_natural",
+      "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ]
+    },
+    {
+      "id": "H7",
+      "kind": "held_out_natural",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "H8",
+      "kind": "held_out_natural",
+      "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ]
+    },
+    {
+      "id": "P1",
+      "kind": "already_delivered_direct_facet",
+      "query": "BufferGeometry lookAt",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arm_order": [
+        "overlap",
+        "bm25_binary"
+      ]
+    },
+    {
+      "id": "S0",
+      "kind": "wrong_scope",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "arm_order": [
+        "bm25_binary",
+        "overlap"
+      ],
+      "control": "no eligible, candidate or selected evidence; BM25 stats N=0"
+    }
+  ],
+  "case_notes": {
+    "H3_H4": "Near-plane counterpart distractors. Preserve OrthographicCamera greater-than-zero range wording AND its explicit zero-allowed note; do not resolve the source contradiction silently.",
+    "H5": "Back-face detection caveat and DoubleSide remedy must both survive.",
+    "H6": "next-render update plus GPU upload/configuration and explicit false default.",
+    "H7": "instanceMatrix update required after batch; morphTexture needsUpdate is a plausible wrong counterpart.",
+    "H8": "integer-only qualification and both mapping directions required.",
+    "P1": "Direct BufferGeometry facet only. Original multi-passage I2 is not redefined or reported as complete.",
+    "held_out": "Six new questions and required symbols selected from pinned source semantics without lexical scores or retrieval probes. Same known corpus, not a new corpus claim."
+  }
+}

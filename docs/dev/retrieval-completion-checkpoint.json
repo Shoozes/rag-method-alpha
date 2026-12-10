@@ -1,0 +1,267 @@
+{
+  "schema": "alpha-conditional-completion-checkpoint-v1",
+  "created_at_utc": "2026-12-10T18:37:01.802805+00:00",
+  "repository": "Shoozes/rag-method-alpha",
+  "pull_request": 1,
+  "branch": "codex/alpha-retrieval-reach",
+  "draft": true,
+  "verified_parent_head": "ac77a2ffc62018a5db425c518ea0f11956cc0ebd",
+  "verified_parent_tree": "969960a1eaf949021904004cfb954350f8b1bff4",
+  "publication_intent": "One tested child commit on the same existing draft branch; no merge or branch creation.",
+  "source_identity": {
+    "parent_tracked_files_checked": 1334,
+    "unchanged_parent_tracked_files": 1332,
+    "changed_existing_files": [
+      {
+        "path": "TODO.md",
+        "parent_blob_sha1": "7409ebbe192edbed1d7d4e49b0b15af4437e0b7d",
+        "current_blob_sha1": "5615ad9ee80d82f9ebb14c3840e893f8b76268d6",
+        "sha256": "7768cf9ae0dc8e7155a3b63b1135b0d2979653c163f8d0b347efa058a7d3e8e4"
+      },
+      {
+        "path": "docs/dev/RETRIEVAL_REACH.md",
+        "parent_blob_sha1": "237df89128d261c618821a936ad2d7765fba83ae",
+        "current_blob_sha1": "a46f07a96fc3109e0e85c777114ed5aa88bc2a6d",
+        "sha256": "017c87e7f6de5ab0f015fb88b625ef4d56df104da2055ff851ed88d45dd04778"
+      }
+    ],
+    "production_source_files_unchanged": 72,
+    "implementation_manifest_sha256": "28a30a3b35804eb2ffe6524957065a2b425ea6a9a2c6a8adbafab2b70cadcb4f",
+    "implementation_manifest_files_verified": 78,
+    "frozen_new_source_files_verified": 9,
+    "all_previous_tracked_files_present": true
+  },
+  "retained_experiment_receipts": [
+    {
+      "path": "docs/dev/retrieval-combination.raw.json",
+      "bytes": 4769184,
+      "sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+      "parent_blob_sha1": "e7dccf45da35038f5f940419eae3b7aae5210092"
+    },
+    {
+      "path": "docs/dev/retrieval-combination.json",
+      "bytes": 1129269,
+      "sha256": "a947a2986b808e8d726f67b4ee58edea0e3209020febc3829e357ba5a5c2f7ff",
+      "parent_blob_sha1": "bd7129e453c585884aa689a2e95580f3006b9297"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-selection.json",
+      "bytes": 73087,
+      "sha256": "51b5bb6114154a42f9ffd25a4bf6aec31b508ea8b009c7f62effc5aa71e420d6",
+      "parent_blob_sha1": "c63e5f738f33836fc4416d4b0b2405bc0ef81658"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-losses.json",
+      "bytes": 218678,
+      "sha256": "e1fd1789d3261885228d4f5f76599dc73be46d2dc630d3b085707bbcc7c744b6",
+      "parent_blob_sha1": "e8a532f27bf5e5ff520935b6b3ab609d3e6cc8b0"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-contracts.json",
+      "bytes": 106570,
+      "sha256": "b4b7218b7fea8beefd9e876ef369282cff07599ad2c5838aeae40165554c0946",
+      "parent_blob_sha1": "7ad84e5fcfdee16696235a7332bc9331b3d79ea2"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.raw.json",
+      "bytes": 2455507,
+      "sha256": "e6d47bb561b4048087309aba310262ca0a3359f5c166f897ddd24666efe2bb1b",
+      "parent_blob_sha1": "152b6dac649ee9fb46c00970332d3fa189079e34"
+    },
+    {
+      "path": "docs/dev/retrieval-combination-scale.json",
+      "bytes": 78831,
+      "sha256": "d7f0ef05095c899264158e70300523e9f8fdb75aa878d9b0860400613e172f5f",
+      "parent_blob_sha1": "f7eb112544571e7bd40fbf3eaea8681635ec7251"
+    }
+  ],
+  "new_artifacts_and_changed_docs_except_this_receipt": [
+    {
+      "path": "TODO.md",
+      "bytes": 27969,
+      "sha256": "7768cf9ae0dc8e7155a3b63b1135b0d2979653c163f8d0b347efa058a7d3e8e4",
+      "git_blob_sha1": "5615ad9ee80d82f9ebb14c3840e893f8b76268d6"
+    },
+    {
+      "path": "docs/dev/RETRIEVAL_COMPLETION.md",
+      "bytes": 14132,
+      "sha256": "2a3167b9b22a64a925c698828955d607033acb32faa1d5c8f863e46e5fb983a6",
+      "git_blob_sha1": "27ee7c33a28a437ec0502d3bd8d14ed6b0022edb"
+    },
+    {
+      "path": "docs/dev/RETRIEVAL_REACH.md",
+      "bytes": 138575,
+      "sha256": "017c87e7f6de5ab0f015fb88b625ef4d56df104da2055ff851ed88d45dd04778",
+      "git_blob_sha1": "a46f07a96fc3109e0e85c777114ed5aa88bc2a6d"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-freeze.json",
+      "bytes": 5544,
+      "sha256": "47b68c355e20fd43cc30a2584d8c61168b005dcc636d0e93b2ce9781db8bc1e2",
+      "git_blob_sha1": "3993ab2c68f3ed36859c27c95734fac8cf02ae77"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-fresh-proposal.json",
+      "bytes": 14146,
+      "sha256": "3f5109ca1d3ee21cb2c5feaeae336a1292e0a80749f5b30915a679b02d04e454",
+      "git_blob_sha1": "7650d43b6f9a6bda6ef97eecc33927fe336e3551"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-preflight.json",
+      "bytes": 1902,
+      "sha256": "1ea39f29e52e1ca4e15e2d110254848465c959d9b1e59b58aa63846774011d7a",
+      "git_blob_sha1": "525a951068bd534b6c838b23e349beac17e9e381"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-run.log",
+      "bytes": 906,
+      "sha256": "b3c0815351d6f31c4aa998501267341c2aef41506aa2c1ad3724965cad90f3a9",
+      "git_blob_sha1": "4d32cd87bd48675548051603b481fc1d58ed9c3c"
+    },
+    {
+      "path": "docs/dev/retrieval-completion-tests.tap",
+      "bytes": 81721,
+      "sha256": "16405bab8609f7d233c809903359233c3b77fe98eaae45a2206607ed5b1f3404",
+      "git_blob_sha1": "71c249006b5e1fa4a66eb80884547b559a053cb2"
+    },
+    {
+      "path": "docs/dev/retrieval-completion.json",
+      "bytes": 36530,
+      "sha256": "012a448cb142e46db39a6933f5fd227c637b551fd59b22870ceaf564be96670f",
+      "git_blob_sha1": "a5933436de6d25d00878d341b38dd70b2bdde877"
+    },
+    {
+      "path": "docs/dev/retrieval-completion.raw.json",
+      "bytes": 1069487,
+      "sha256": "cf90bd0b963bf64b16ef5e8779e3012a92e605ba2d3d5937396f640494f6afe6",
+      "git_blob_sha1": "20c9e2cc895430fa4c026672358a074d4a99e228"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion-audit.mjs",
+      "bytes": 36104,
+      "sha256": "fa4f0e6956f3b1e133c6ffde4493222f656778a9fe0596bc88e8e88532fd8a84",
+      "git_blob_sha1": "1784d0057daac90c1815ee2e590e47c66973e650"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion-run.mjs",
+      "bytes": 30029,
+      "sha256": "6a7b9562fc3dcc875b01ec939e66ee165d1c4f0bf049e05c7f4af9a7c1b63f9f",
+      "git_blob_sha1": "1a730b4dec78b93f2280ae9ee01ae22faa5d9a9a"
+    },
+    {
+      "path": "modules/browser-rag-ts/scripts/retrieval-completion.mjs",
+      "bytes": 13070,
+      "sha256": "3d13d817df22555ddf64534a65d7a3d7feb6e279cfbc6909357dfa5a54a019c9",
+      "git_blob_sha1": "f2a4fc8a652331439c6be19aebd7a58d938b6581"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion-audit.test.mjs",
+      "bytes": 18105,
+      "sha256": "3e36a839c8e8e3336bcb77ace9e34ad1272dda60677702f918c7763765122949",
+      "git_blob_sha1": "b4f6be66c0e9796a6f52e1352691712616f0477e"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion-run.test.mjs",
+      "bytes": 6870,
+      "sha256": "c2fde4533c34fb20b8f564d676b1560c2679c33924a4491aab86e4157e76b6b1",
+      "git_blob_sha1": "abeed54290a8b4d1532621caf271932e16510942"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/artifact/retrieval-completion.test.mjs",
+      "bytes": 20615,
+      "sha256": "af7fcd997b0d010d56665c111a9900258de228c1c04bf22051a16e91f1cfc4cc",
+      "git_blob_sha1": "bf85a7b0687573bfcb86e235a94d437a098b39eb"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-completion-expected.json",
+      "bytes": 12218,
+      "sha256": "ae2208843b6aa5cb2632604a2ffd89e2da598e59a9bb4a0e31aff553d701ce0d",
+      "git_blob_sha1": "ef41b0a3953cb2e32f51ec200cd071e09bcd587a"
+    },
+    {
+      "path": "modules/browser-rag-ts/tests/fixtures/retrieval-completion.json",
+      "bytes": 9266,
+      "sha256": "0829023bef2c302b481a74cf0067744d4dde16dacd9f4c27f25c386866ccb763",
+      "git_blob_sha1": "4ee607032a88534692640241693f52f0a66371fa"
+    }
+  ],
+  "execution": {
+    "command": "node modules/browser-rag-ts/scripts/retrieval-completion-run.mjs --output docs/dev/retrieval-completion",
+    "exit_code": 0,
+    "retained_C_bases": 5,
+    "fresh_worker_searches": 4,
+    "fresh_worker_get_contexts": 4,
+    "fresh_core_searches": 1,
+    "completion_calls": 14,
+    "extra_passage_reads": 2,
+    "historical_campaigns_rerun": false,
+    "raw_sha256": "cf90bd0b963bf64b16ef5e8779e3012a92e605ba2d3d5937396f640494f6afe6",
+    "base_sealed_before_completion": true,
+    "raw_saved_before_new_evaluator_parsed": true,
+    "native_journal_events": 69,
+    "fresh_queries_before_freeze": 0,
+    "freeze_sha256": "47b68c355e20fd43cc30a2584d8c61168b005dcc636d0e93b2ce9781db8bc1e2"
+  },
+  "verification": {
+    "command": "node --test --test-reporter=tap modules/browser-rag-ts/tests/artifact/retrieval-completion*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-combination*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25*.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs",
+    "exit_code": 0,
+    "tests": 315,
+    "pass": 315,
+    "fail": 0,
+    "cancelled": 0,
+    "skipped": 0,
+    "todo": 0,
+    "production_typecheck": "passed",
+    "compiled_source_files": 44,
+    "retained_completion_audit_in_suite": {
+      "passed": true,
+      "queries": 0,
+      "worker_requests": 0,
+      "source_reindexing": true
+    },
+    "read_only_source_review": {
+      "contexts_checked": 14,
+      "base_chunk_prefixes_preserved": 85,
+      "base_and_final_exact_citation_bindings_checked": 172,
+      "byte_identical_noop_contexts": 12
+    },
+    "previous_default_contracts": {
+      "kind": "Retained unchanged source-bound receipts; not rerun for this trial",
+      "retrieval_passed": 15,
+      "indexing_passed": 12,
+      "source_path": "docs/dev/recovery-2026-12-10/default-contracts.json"
+    }
+  },
+  "qualification": {
+    "fresh_gains": [
+      "N1"
+    ],
+    "lost_complete_cases": [],
+    "required_incomplete": [],
+    "base_complete_preservation_failures": [],
+    "main_control_failures": [],
+    "derived_controls_passed": true,
+    "scope_leaks": 0,
+    "budget_overruns": [],
+    "every_base_pick_preserved": true,
+    "passed": true
+  },
+  "totals": {
+    "cases": 10,
+    "base_complete": 3,
+    "completed_complete": 5,
+    "extra_passage_reads": 2,
+    "base_framed_utf8": 79740,
+    "completed_framed_utf8": 81831
+  },
+  "next_boundary": "Preserve completion rule; inspect frozen N2 owner-method admission. Keep H3 source cap and F6 method/event ambiguity independent. Future metadata lookup acceleration requires exact-result parity before size/cost trials.",
+  "limits": [
+    "Exact source evidence and framing are audited, not generated answers or model tokens.",
+    "Retained baseline timings are historical and are not added to newly measured completion times.",
+    "Compacted search/load/full-core response hashes cannot all be recomputed from their compact representations.",
+    "Fresh Worker execution: four cases. One wrong-scope case uses actual core because Worker normalizes all imported document scopes.",
+    "N4 native query did not select its referring method; ambiguity is exercised only by explicit source-anchored AM0 and F6_AM0 controls.",
+    "Resolver time excludes full helper validation and journaling; all timings are one instrumented Node run.",
+    "No new generated-answer, browser-transport, small/large completion scaling or heterogeneous-vault qualification."
+  ]
+}

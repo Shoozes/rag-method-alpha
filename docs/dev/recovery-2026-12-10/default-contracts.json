@@ -1,0 +1,2366 @@
+{
+  "source_ref": "490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589",
+  "lane": "default-frozen-contracts-through-instrumented-worker-under-node-with-all-lab-hooks-absent",
+  "status": "passed",
+  "command": "node docs/dev/recovery-2026-12-10/verify-default-contracts.mjs",
+  "command_cwd": ".",
+  "reproduction": "Save command_source as a .mjs file and execute it from the repository root. The receipt path must not already exist.",
+  "command_source": "import assert from 'node:assert/strict';\nimport {access, readFile, writeFile} from 'node:fs/promises';\nimport {createHash} from 'node:crypto';\nimport {resolve} from 'node:path';\nimport {fileURLToPath, pathToFileURL} from 'node:url';\nimport {performance} from 'node:perf_hooks';\nconst root = process.cwd();\nconst {prepareCombinationRuntime, assertNoLabHooks} = await import(pathToFileURL(resolve(root,\n  'modules/browser-rag-ts/scripts/retrieval-combination-run.mjs')).href);\nconst sha256 = bytes => createHash('sha256').update(bytes).digest('hex');\nconst blob = bytes => createHash('sha1').update(Buffer.from('blob ' + bytes.length + '\\0')).update(bytes).digest('hex');\nconst output = resolve(root, 'docs/dev/recovery-2026-12-10/default-contracts.json');\nassert.equal(await access(output).then(() => true, error => { if (error.code === 'ENOENT') return false; throw error; }),\n  false, 'refusing to overwrite retained contract receipt');\nconst expectedFiles = [\n  ['contracts/rag-behavior-v2/expected/exact-only.json', '6e9372342474c2e8e4e5d92e4792bad5350beb07'],\n  ['contracts/rag-behavior-v2/expected/hybrid.json', '86a1752b00f0cd5f2524db2c3b2e1416083f46ec'],\n  ['contracts/rag-behavior-v2/expected/keyword-only.json', '65619bff099297cf65445c96d6bb45545e0fc2a5'],\n  ['contracts/rag-behavior-v2/expected/scoped-hybrid.json', '84bfba647ecff1e738cc38d8a80d07aac7d8e79c'],\n  ['contracts/rag-behavior-v2/expected/semantic-only.json', '821f043a25acace65b020dd398debb15f6ac3f98'],\n  ['contracts/rag-indexing-v1/expected.json', '3da776786a39a4282da1ccdfa68568c885460557'],\n];\nconst source = await readFile(fileURLToPath(import.meta.url), 'utf8');\nconst receipt = {\n  source_ref: '490d1fbe8ebf9a1e2c12aa0a34e02b3821b8b589',\n  lane: 'default-frozen-contracts-through-instrumented-worker-under-node-with-all-lab-hooks-absent',\n  status: 'preparing',\n  command: 'node docs/dev/recovery-2026-12-10/verify-default-contracts.mjs',\n  command_cwd: '.',\n  reproduction: 'Save command_source as a .mjs file and execute it from the repository root. The receipt path must not already exist.',\n  command_source: source, command_source_sha256: sha256(source),\n  operations: [], expected_files: [], source_proof: null, grading: null,\n  hooks: {names: ['alpha.lab.lexicalBm25', 'alpha.lab.allowRepeatedSource', 'alpha.lab.combination',\n    'alpha.lab.qualifiedLookup', 'alpha.lab.oneHop'], asserted_absent_before_each_request: true},\n  explicit_corpus_search_requests: 0, corpus_load_requests: 0, get_context_requests: 0,\n  limits: ['Frozen fixture conformance only; separate from the combination quality campaign.',\n    'No Three.js corpus search, answer model, browser transport or consumer behavior is qualified.'],\n};\nconst expectedBytes = new Map();\nfor (const [path, git] of expectedFiles) {\n  const bytes = await readFile(resolve(root, path));\n  assert.equal(blob(bytes), git, 'frozen expected Git blob changed: ' + path);\n  expectedBytes.set(path, bytes);\n  receipt.expected_files.push({path, git_blob_sha: git, utf8_bytes: bytes.length, sha256: sha256(bytes)});\n}\nawait writeFile(output, JSON.stringify(receipt, null, 2) + '\\n', {flag: 'wx'});\nconst save = async () => { await writeFile(output, JSON.stringify(receipt, null, 2) + '\\n'); };\nlet runtime = null, initialized = false, disposed = false, failure = null;\ntry {\n  assertNoLabHooks();\n  runtime = await prepareCombinationRuntime();\n  receipt.source_proof = runtime.proof;\n  receipt.status = 'capturing';\n  await save();\n  const call = async operation => {\n    assertNoLabHooks();\n    const request = {version: 1, request_id: 'combination-contract-' + (receipt.operations.length + 1), operation};\n    const entry = {request, attempted: true};\n    receipt.operations.push(entry);\n    await save();\n    const start = performance.now();\n    try {\n      const response = await runtime.worker.handleRequest(runtime.protocol.validateRequest(request));\n      entry.elapsed_ms = performance.now() - start;\n      entry.response = response;\n      const serialized = JSON.stringify(response);\n      entry.response_serialized_utf8_bytes = Buffer.byteLength(serialized);\n      entry.response_sha256 = sha256(serialized);\n      await save();\n      runtime.protocol.validateResponse(response, operation);\n      assert.equal(response.request_id, request.request_id);\n      assert.equal(response.status, 'ok', operation + ' failed');\n      assertNoLabHooks();\n      return response;\n    } catch (error) {\n      entry.error = error instanceof Error ? error.stack : String(error);\n      await save();\n      throw error;\n    }\n  };\n  try {\n    await call('initialize'); initialized = true;\n    await call('run-retrieval-contract');\n    await call('run-indexing-contract');\n  } finally {\n    if (initialized) {\n      const response = await call('dispose');\n      assert.equal(response.result.disposed, true);\n      disposed = true;\n    }\n  }\n  receipt.status = 'captured-before-grading';\n  await save();\n  const capturedBytes = await readFile(output);\n  assert.equal(JSON.parse(capturedBytes).status, 'captured-before-grading');\n  receipt.pregrading_capture_sha256 = sha256(capturedBytes);\n  receipt.pregrading_capture_utf8_bytes = capturedBytes.length;\n  const retrieval = receipt.operations.find(entry => entry.request.operation === 'run-retrieval-contract').response.result;\n  const indexing = receipt.operations.find(entry => entry.request.operation === 'run-indexing-contract').response.result;\n  assert.equal(retrieval.kind, 'retrieval'); assert.equal(indexing.kind, 'indexing');\n  assert.equal(retrieval.results.length, 15); assert.equal(indexing.results.length, 12);\n  const expectedRetrieval = new Map();\n  for (const [path, bytes] of expectedBytes) {\n    if (!path.startsWith('contracts/rag-behavior-v2/')) continue;\n    const file = JSON.parse(bytes);\n    for (const [id, actual] of Object.entries(file.cases)) {\n      const key = file.mode + ':' + id;\n      assert.equal(expectedRetrieval.has(key), false);\n      expectedRetrieval.set(key, {path, actual});\n    }\n  }\n  assert.equal(expectedRetrieval.size, 15);\n  assert.equal(new Set(retrieval.results.map(row => row.mode + ':' + row.id)).size, 15);\n  const retrievalRows = retrieval.results.map(row => {\n    const key = row.mode + ':' + row.id, expected = expectedRetrieval.get(key);\n    assert.ok(expected, 'unexpected retrieval case ' + key);\n    assert.deepEqual(row.actual, expected.actual, key);\n    return {id: row.id, mode: row.mode, expected_path: expected.path, passed: true,\n      actual_sha256: sha256(JSON.stringify(row.actual)), expected_sha256: sha256(JSON.stringify(expected.actual))};\n  });\n  const expectedIndexing = JSON.parse(expectedBytes.get('contracts/rag-indexing-v1/expected.json')).observations;\n  assert.equal(Object.keys(expectedIndexing).length, 12);\n  assert.equal(new Set(indexing.results.map(row => row.id)).size, 12);\n  const indexingRows = indexing.results.map(row => {\n    assert.ok(Object.hasOwn(expectedIndexing, row.id), 'unexpected indexing case ' + row.id);\n    assert.deepEqual(row.actual, expectedIndexing[row.id], row.id);\n    return {id: row.id, expected_path: 'contracts/rag-indexing-v1/expected.json', passed: true,\n      expected_error_case: expectedIndexing[row.id].status === 'error', actual_sha256: sha256(JSON.stringify(row.actual)),\n      expected_sha256: sha256(JSON.stringify(expectedIndexing[row.id]))};\n  });\n  for (const file of receipt.expected_files) assert.equal(sha256(await readFile(resolve(root, file.path))), file.sha256);\n  await runtime.verifyUnchanged();\n  assertNoLabHooks();\n  receipt.grading = {retrieval: {passed: retrievalRows.length, total: 15, cases: retrievalRows},\n    indexing: {passed: indexingRows.length, total: 12, cases: indexingRows},\n    all_passed: true, exact_actual_expected_equality: true};\n  receipt.status = 'passed';\n} catch (error) {\n  failure = error;\n  receipt.status = 'blocked-or-failed';\n  receipt.failure = error instanceof Error ? error.stack : String(error);\n} finally {\n  receipt.initialized = initialized;\n  receipt.worker_disposed = disposed;\n  if (runtime) {\n    try { await runtime.verifyUnchanged(); receipt.sources_unchanged_after_run = true; }\n    catch (error) { receipt.sources_unchanged_after_run = false; receipt.source_verification_error = String(error); failure ??= error; receipt.status = 'blocked-or-failed'; }\n    await runtime.close();\n  }\n  receipt.counts = {worker_requests: receipt.operations.length,\n    responses: receipt.operations.filter(entry => entry.response).length,\n    successful_responses: receipt.operations.filter(entry => entry.response?.status === 'ok').length,\n    retrieval_contract_operations: receipt.operations.filter(entry => entry.request.operation === 'run-retrieval-contract').length,\n    indexing_contract_operations: receipt.operations.filter(entry => entry.request.operation === 'run-indexing-contract').length,\n    explicit_search_operations: receipt.operations.filter(entry => entry.request.operation === 'search').length};\n  await save();\n}\nconst finalBytes = await readFile(output);\nconsole.log(JSON.stringify({output, status: receipt.status, utf8_bytes: finalBytes.length, sha256: sha256(finalBytes),\n  counts: receipt.counts, retrieval_passed: receipt.grading?.retrieval.passed ?? null,\n  indexing_passed: receipt.grading?.indexing.passed ?? null, worker_disposed: disposed}));\nif (failure) {console.error(failure instanceof Error ? failure.stack : String(failure)); process.exitCode = 1;}\n",
+  "command_source_sha256": "5d49f81578d37f4d02d1f2f3e23acada6dfdd745b7df4bcdbacd1d86567a127e",
+  "operations": [
+    {
+      "request": {
+        "version": 1,
+        "request_id": "combination-contract-1",
+        "operation": "initialize"
+      },
+      "attempted": true,
+      "elapsed_ms": 6.167077999999947,
+      "response": {
+        "version": 1,
+        "request_id": "combination-contract-1",
+        "status": "ok",
+        "contract": null,
+        "result": {
+          "status": "initialized",
+          "records": 19,
+          "synthetic_record_count": null,
+          "contracts": {
+            "indexing": {
+              "id": "rag-indexing-v1",
+              "version": 1,
+              "runtime_snapshot_digest": "0a0250fd382191e1574fc24d31001e08232b10f5f67b07bc7f5eec88b4c1a60a",
+              "input_digests": {
+                "fixture-documents.json": "a58c24a353a1c4dfe963831b2bdcda247046e56e79d764f3730f7565ae431295",
+                "indexing-profile.json": "caa86908dc772b30500e356562e907380b0b9436a98b55ea99b04e053b918778"
+              }
+            },
+            "retrieval": {
+              "id": "rag-behavior-v2",
+              "version": 2,
+              "runtime_snapshot_digest": "0a0250fd382191e1574fc24d31001e08232b10f5f67b07bc7f5eec88b4c1a60a",
+              "input_digests": {
+                "cases.json": "b4584800b9beabc8c364f3356dd3b3fccb0b71f81cb8195d71ba18c34af51560",
+                "fixture-records.json": "80216b2c5e9b557addadd4587b0da3352250987a786d125214014f8508259bfd",
+                "fixture-vectors.json": "a9811031a44d2bf9e6d322fed9a864034cdb4f40476b04558a61fbfcfc7d7795",
+                "retrieval-profile.json": "a11aa760b46def6fddb041cdbc7db922d810969db078f986f22d60cf75cef000"
+              }
+            }
+          },
+          "chunks": [
+            {
+              "id": "budget-long",
+              "source_id": "source-budget-long",
+              "path": "budget/long.md",
+              "excerpt": "Budget beacon xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "budget-short",
+              "source_id": "source-budget-short",
+              "path": "budget/short.md",
+              "excerpt": "Budget beacon short.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "duplicate-a",
+              "source_id": "source-duplicate-a",
+              "path": "ties/a.md",
+              "excerpt": "Shared duplicate content identifies parity tie behavior.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "duplicate-b",
+              "source_id": "source-duplicate-b",
+              "path": "ties/b.md",
+              "excerpt": "Shared duplicate content identifies parity tie behavior.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "global-handbook",
+              "source_id": "source-global-handbook",
+              "path": "global/handbook.md",
+              "excerpt": "Release canary is amber. Project readiness uses a stable marker.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "memory-fact",
+              "source_id": "source-memory-fact",
+              "path": "memories/thread.json",
+              "excerpt": "Project Edge uses amber release readiness from a conversation memory.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "multi-1",
+              "source_id": "source-multi",
+              "path": "diversity/multi.md",
+              "excerpt": "Diversity beacon alpha shared query.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "multi-2",
+              "source_id": "source-multi",
+              "path": "diversity/multi.md",
+              "excerpt": "Diversity beacon beta shared query.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "other-1",
+              "source_id": "source-other",
+              "path": "diversity/other.md",
+              "excerpt": "Diversity beacon gamma shared query.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "private-persona-note",
+              "source_id": "source-private-note",
+              "path": "vault/private.md",
+              "excerpt": "Private canary is violet. Personal preference only.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "profile-mismatch",
+              "source_id": "source-profile-mismatch",
+              "path": "semantic/mismatch.md",
+              "excerpt": "Profile drift semantic candidate.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "release-checklist",
+              "source_id": "source-release-checklist",
+              "path": "workspace/checklist.md",
+              "excerpt": "Release checklist verifies scope isolation persistence and exact commit evidence.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "scope-project",
+              "source_id": "source-scope-project",
+              "path": "scope/project.md",
+              "excerpt": "Scope priority beacon.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "scope-workspace",
+              "source_id": "source-scope-workspace",
+              "path": "scope/workspace.md",
+              "excerpt": "Scope priority beacon.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "semantic-below",
+              "source_id": "source-semantic-below",
+              "path": "semantic/below.md",
+              "excerpt": "Threshold below candidate.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "semantic-boundary",
+              "source_id": "source-semantic-boundary",
+              "path": "semantic/boundary.md",
+              "excerpt": "Threshold boundary candidate.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "unclassified-note",
+              "source_id": "source-unclassified",
+              "path": "workspace/imported.md",
+              "excerpt": "Project Edge uses amber release readiness from an imported note.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "unicode-record",
+              "source_id": "source-unicode",
+              "path": "unicode/record.md",
+              "excerpt": "Café ATLAS coordinates the résumé review.",
+              "heading": "Overview",
+              "heading_level": 0
+            },
+            {
+              "id": "workspace-plan",
+              "source_id": "source-workspace-plan",
+              "path": "workspace/plan.md",
+              "excerpt": "Project Edge uses amber release readiness and scope isolation.",
+              "heading": "Overview",
+              "heading_level": 0
+            }
+          ]
+        }
+      },
+      "response_serialized_utf8_bytes": 4599,
+      "response_sha256": "a7b20a46b5bc203c6d4545a946423d7c4555b2c9901250a3e3bb630e8dead330"
+    },
+    {
+      "request": {
+        "version": 1,
+        "request_id": "combination-contract-2",
+        "operation": "run-retrieval-contract"
+      },
+      "attempted": true,
+      "elapsed_ms": 9.367040999999972,
+      "response": {
+        "version": 1,
+        "request_id": "combination-contract-2",
+        "status": "ok",
+        "contract": "rag-behavior-v2",
+        "result": {
+          "schema": "browser-rag-ts-worker-actual-report-v1",
+          "protocol_version": 1,
+          "kind": "retrieval",
+          "identity": {
+            "implementation": "rag-method-browser-ts-worker",
+            "language": "typescript",
+            "module_version": "0.1.0"
+          },
+          "contract": {
+            "id": "rag-behavior-v2",
+            "version": 2,
+            "runtime_snapshot_digest": "0a0250fd382191e1574fc24d31001e08232b10f5f67b07bc7f5eec88b4c1a60a",
+            "input_digests": {
+              "cases.json": "b4584800b9beabc8c364f3356dd3b3fccb0b71f81cb8195d71ba18c34af51560",
+              "fixture-records.json": "80216b2c5e9b557addadd4587b0da3352250987a786d125214014f8508259bfd",
+              "fixture-vectors.json": "a9811031a44d2bf9e6d322fed9a864034cdb4f40476b04558a61fbfcfc7d7795",
+              "retrieval-profile.json": "a11aa760b46def6fddb041cdbc7db922d810969db078f986f22d60cf75cef000"
+            }
+          },
+          "summary": {
+            "cases": 15,
+            "errors": 0
+          },
+          "results": [
+            {
+              "id": "exact_phrase",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "global-handbook"
+                ],
+                "candidate_ids": [
+                  "global-handbook"
+                ],
+                "ordered_ids": [
+                  "global-handbook"
+                ],
+                "scores": [
+                  {
+                    "id": "global-handbook",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "global-handbook"
+                ],
+                "context_tokens": 48,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "keyword_overlap",
+              "mode": "keyword_only",
+              "actual": {
+                "eligible_ids": [
+                  "release-checklist",
+                  "scope-workspace",
+                  "unclassified-note",
+                  "workspace-plan"
+                ],
+                "candidate_ids": [
+                  "release-checklist",
+                  "workspace-plan",
+                  "scope-workspace"
+                ],
+                "ordered_ids": [
+                  "release-checklist",
+                  "workspace-plan",
+                  "scope-workspace"
+                ],
+                "scores": [
+                  {
+                    "id": "release-checklist",
+                    "score_micro": 405000,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 0,
+                      "keyword_micro": 1000000,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 100000,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 1000000
+                    },
+                    "cross_reference_from_id": "workspace-plan"
+                  },
+                  {
+                    "id": "workspace-plan",
+                    "score_micro": 259999,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 0,
+                      "keyword_micro": 666666,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 200000,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "scope-workspace",
+                    "score_micro": 199999,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 0,
+                      "keyword_micro": 333333,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "release-checklist",
+                  "workspace-plan",
+                  "scope-workspace"
+                ],
+                "context_tokens": 144,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "semantic_threshold_inclusive",
+              "mode": "semantic_only",
+              "actual": {
+                "eligible_ids": [
+                  "semantic-below",
+                  "semantic-boundary"
+                ],
+                "candidate_ids": [
+                  "semantic-boundary"
+                ],
+                "ordered_ids": [
+                  "semantic-boundary"
+                ],
+                "scores": [
+                  {
+                    "id": "semantic-boundary",
+                    "score_micro": 200000,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 200000,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "semantic-boundary"
+                ],
+                "context_tokens": 39,
+                "truncated": false,
+                "semantic_state": "ready",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "semantic_profile_mismatch",
+              "mode": "semantic_only",
+              "actual": {
+                "eligible_ids": [
+                  "profile-mismatch"
+                ],
+                "candidate_ids": [],
+                "ordered_ids": [],
+                "scores": [],
+                "context_selected_ids": [],
+                "context_tokens": 0,
+                "truncated": false,
+                "semantic_state": "lexical_fallback",
+                "semantic_fallback_reason": "no_compatible_vectors",
+                "errors": [
+                  "semantic retrieval unavailable: no_compatible_vectors"
+                ]
+              }
+            },
+            {
+              "id": "hybrid_aggregate",
+              "mode": "hybrid",
+              "actual": {
+                "eligible_ids": [
+                  "global-handbook",
+                  "release-checklist",
+                  "scope-workspace",
+                  "unclassified-note",
+                  "workspace-plan"
+                ],
+                "candidate_ids": [
+                  "global-handbook",
+                  "workspace-plan",
+                  "release-checklist",
+                  "unclassified-note"
+                ],
+                "ordered_ids": [
+                  "global-handbook",
+                  "workspace-plan",
+                  "release-checklist"
+                ],
+                "scores": [
+                  {
+                    "id": "global-handbook",
+                    "score_micro": 466666,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 1000000,
+                      "keyword_micro": 333333,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 333333,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "workspace-plan",
+                    "score_micro": 409999,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 800000,
+                      "keyword_micro": 333333,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 200000,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "release-checklist",
+                    "score_micro": 355000,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 600000,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 100000,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 1000000
+                    },
+                    "cross_reference_from_id": "global-handbook"
+                  }
+                ],
+                "context_selected_ids": [
+                  "global-handbook",
+                  "workspace-plan",
+                  "release-checklist"
+                ],
+                "context_tokens": 153,
+                "truncated": true,
+                "semantic_state": "ready",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "hybrid_disabled_fallback",
+              "mode": "hybrid",
+              "actual": {
+                "eligible_ids": [
+                  "global-handbook"
+                ],
+                "candidate_ids": [
+                  "global-handbook"
+                ],
+                "ordered_ids": [
+                  "global-handbook"
+                ],
+                "scores": [
+                  {
+                    "id": "global-handbook",
+                    "score_micro": 600000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 1000000,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "global-handbook"
+                ],
+                "context_tokens": 48,
+                "truncated": false,
+                "semantic_state": "disabled_by_settings",
+                "semantic_fallback_reason": "disabled_by_settings",
+                "errors": []
+              }
+            },
+            {
+              "id": "recorded_authority_only",
+              "mode": "hybrid",
+              "actual": {
+                "eligible_ids": [
+                  "release-checklist",
+                  "scope-workspace",
+                  "workspace-plan"
+                ],
+                "candidate_ids": [
+                  "workspace-plan",
+                  "release-checklist"
+                ],
+                "ordered_ids": [
+                  "workspace-plan",
+                  "release-checklist"
+                ],
+                "scores": [
+                  {
+                    "id": "workspace-plan",
+                    "score_micro": 610000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 1000000,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 200000,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "release-checklist",
+                    "score_micro": 254999,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 0,
+                      "keyword_micro": 333333,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 100000,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 1000000
+                    },
+                    "cross_reference_from_id": "workspace-plan"
+                  }
+                ],
+                "context_selected_ids": [
+                  "workspace-plan",
+                  "release-checklist"
+                ],
+                "context_tokens": 105,
+                "truncated": false,
+                "semantic_state": "disabled_by_settings",
+                "semantic_fallback_reason": "disabled_by_settings",
+                "errors": []
+              }
+            },
+            {
+              "id": "reference_candidate_rerank",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "global-handbook",
+                  "release-checklist",
+                  "scope-workspace",
+                  "unclassified-note",
+                  "workspace-plan"
+                ],
+                "candidate_ids": [
+                  "global-handbook",
+                  "release-checklist"
+                ],
+                "ordered_ids": [
+                  "global-handbook",
+                  "release-checklist"
+                ],
+                "scores": [
+                  {
+                    "id": "global-handbook",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "release-checklist",
+                    "score_micro": 205000,
+                    "components": {
+                      "exact_micro": 0,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 100000,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 1000000
+                    },
+                    "cross_reference_from_id": "global-handbook"
+                  }
+                ],
+                "context_selected_ids": [
+                  "global-handbook",
+                  "release-checklist"
+                ],
+                "context_tokens": 103,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "source_diversity",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "multi-1",
+                  "multi-2",
+                  "other-1"
+                ],
+                "candidate_ids": [
+                  "multi-1",
+                  "multi-2",
+                  "other-1"
+                ],
+                "ordered_ids": [
+                  "multi-1",
+                  "other-1",
+                  "multi-2"
+                ],
+                "scores": [
+                  {
+                    "id": "multi-1",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "other-1",
+                    "score_micro": 400000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "multi-2",
+                    "score_micro": 400000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "multi-1",
+                  "other-1",
+                  "multi-2"
+                ],
+                "context_tokens": 120,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "complete_tie_break",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "duplicate-a",
+                  "duplicate-b"
+                ],
+                "candidate_ids": [
+                  "duplicate-a",
+                  "duplicate-b"
+                ],
+                "ordered_ids": [
+                  "duplicate-a",
+                  "duplicate-b"
+                ],
+                "scores": [
+                  {
+                    "id": "duplicate-a",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "duplicate-b",
+                    "score_micro": 400000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "duplicate-a",
+                  "duplicate-b"
+                ],
+                "context_tokens": 84,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "context_budget",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "budget-long",
+                  "budget-short"
+                ],
+                "candidate_ids": [
+                  "budget-long",
+                  "budget-short"
+                ],
+                "ordered_ids": [
+                  "budget-short"
+                ],
+                "scores": [
+                  {
+                    "id": "budget-short",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "budget-short"
+                ],
+                "context_tokens": 38,
+                "truncated": true,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "unicode_nfkc_exact",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "unicode-record"
+                ],
+                "candidate_ids": [
+                  "unicode-record"
+                ],
+                "ordered_ids": [
+                  "unicode-record"
+                ],
+                "scores": [
+                  {
+                    "id": "unicode-record",
+                    "score_micro": 450000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "unicode-record"
+                ],
+                "context_tokens": 41,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "explicit_scope_priority",
+              "mode": "exact_only",
+              "actual": {
+                "eligible_ids": [
+                  "release-checklist",
+                  "scope-project",
+                  "scope-workspace",
+                  "unclassified-note",
+                  "workspace-plan"
+                ],
+                "candidate_ids": [
+                  "scope-workspace",
+                  "scope-project"
+                ],
+                "ordered_ids": [
+                  "scope-workspace",
+                  "scope-project"
+                ],
+                "scores": [
+                  {
+                    "id": "scope-workspace",
+                    "score_micro": 475000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 500000,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  },
+                  {
+                    "id": "scope-project",
+                    "score_micro": 400000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 0,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 0,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "scope-workspace",
+                  "scope-project"
+                ],
+                "context_tokens": 77,
+                "truncated": false,
+                "semantic_state": "not_requested",
+                "semantic_fallback_reason": null,
+                "errors": []
+              }
+            },
+            {
+              "id": "deny_first_scope",
+              "mode": "scoped_hybrid",
+              "actual": {
+                "eligible_ids": [
+                  "global-handbook"
+                ],
+                "candidate_ids": [
+                  "global-handbook"
+                ],
+                "ordered_ids": [
+                  "global-handbook"
+                ],
+                "scores": [
+                  {
+                    "id": "global-handbook",
+                    "score_micro": 600000,
+                    "components": {
+                      "exact_micro": 1000000,
+                      "semantic_micro": 0,
+                      "keyword_micro": 1000000,
+                      "scope_micro": 1000000,
+                      "provenance_micro": 1000000,
+                      "authority_micro": 1000000,
+                      "priority_micro": 0,
+                      "aspect_coverage_micro": 1000000,
+                      "cross_reference_micro": 0
+                    },
+                    "cross_reference_from_id": null
+                  }
+                ],
+                "context_selected_ids": [
+                  "global-handbook"
+                ],
+                "context_tokens": 48,
+                "truncated": false,
+                "semantic_state": "disabled_by_settings",
+                "semantic_fallback_reason": "disabled_by_settings",
+                "errors": []
+              }
+            },
+            {
+              "id": "exclude_all",
+              "mode": "scoped_hybrid",
+              "actual": {
+                "eligible_ids": [],
+                "candidate_ids": [],
+                "ordered_ids": [],
+                "scores": [],
+                "context_selected_ids": [],
+                "context_tokens": 0,
+                "truncated": false,
+                "semantic_state": "disabled_by_settings",
+                "semantic_fallback_reason": "disabled_by_settings",
+                "errors": []
+              }
+            }
+          ]
+        }
+      },
+      "response_serialized_utf8_bytes": 13770,
+      "response_sha256": "37467317f1a8fd1264b6edfd557fe2c25851228d85d35a56d4c48459c545c826"
+    },
+    {
+      "request": {
+        "version": 1,
+        "request_id": "combination-contract-3",
+        "operation": "run-indexing-contract"
+      },
+      "attempted": true,
+      "elapsed_ms": 12.493734000000131,
+      "response": {
+        "version": 1,
+        "request_id": "combination-contract-3",
+        "status": "ok",
+        "contract": "rag-indexing-v1",
+        "result": {
+          "schema": "browser-rag-ts-worker-actual-report-v1",
+          "protocol_version": 1,
+          "kind": "indexing",
+          "identity": {
+            "implementation": "rag-method-browser-ts-worker",
+            "language": "typescript",
+            "module_version": "0.1.0"
+          },
+          "contract": {
+            "id": "rag-indexing-v1",
+            "version": 1,
+            "runtime_snapshot_digest": "0a0250fd382191e1574fc24d31001e08232b10f5f67b07bc7f5eec88b4c1a60a",
+            "input_digests": {
+              "fixture-documents.json": "a58c24a353a1c4dfe963831b2bdcda247046e56e79d764f3730f7565ae431295",
+              "indexing-profile.json": "caa86908dc772b30500e356562e907380b0b9436a98b55ea99b04e053b918778"
+            }
+          },
+          "summary": {
+            "cases": 12,
+            "errors": 4
+          },
+          "results": [
+            {
+              "id": "markdown-normalization-headings-links",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "markdown",
+                  "path": "Docs/Guide.md",
+                  "pocket": "global",
+                  "scopes": [
+                    "global"
+                  ],
+                  "authority": "global_record",
+                  "priority": 0,
+                  "source_id": "c1b78702c910251036f5138c324fb3dbcc33d6e2e4c74e0bf12632643ef8f63b",
+                  "source_content_id": "7171921e6e8b6d291382f8b44d44ba88e1ae4beace6633c83bf7f2f29a2349b4",
+                  "source_utf8_bytes": 77,
+                  "canonical_content_id": "221c7fdd78cad0b55d045b3158dc7f221080006c4e8a06ec512703aca53c6a78",
+                  "canonical_scalar_count": 45,
+                  "normalization": {
+                    "bom_removed": true,
+                    "line_endings_changed": true,
+                    "frontmatter_removed": true
+                  },
+                  "limits": {
+                    "max_chars": 64,
+                    "max_tokens": 16
+                  },
+                  "records": [
+                    {
+                      "id": "a8863d8c505ea87a9aecc8104c0a4083aab805d5fa3850a3ffbb14c5a0e3112b",
+                      "text": "# Alpha\nFirst [[Beta|label]].",
+                      "source_id": "c1b78702c910251036f5138c324fb3dbcc33d6e2e4c74e0bf12632643ef8f63b",
+                      "source_name": "Guide.md",
+                      "path": "Docs/Guide.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "d62539bdd13cc28d1b0d537cff9c7827421d810b3e0b3a8dcdf2cadbd8103b2d",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 29,
+                        "section_index": 0,
+                        "heading": "Alpha",
+                        "heading_level": 1,
+                        "token_estimate": 8,
+                        "reference_targets": [
+                          "Beta"
+                        ]
+                      }
+                    },
+                    {
+                      "id": "3a0783d84936cf647faf004fc8de23fb96e1e9963904881e5beae7983c33403a",
+                      "text": "## Beta\nSecond.",
+                      "source_id": "c1b78702c910251036f5138c324fb3dbcc33d6e2e4c74e0bf12632643ef8f63b",
+                      "source_name": "Guide.md",
+                      "path": "Docs/Guide.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "cb31158ccd9ad9426f9995873837604e7431d2a1bc363ae00be31f8d2e7f8961",
+                        "chunk_index": 1,
+                        "text_start": 30,
+                        "text_end": 45,
+                        "section_index": 1,
+                        "heading": "Beta",
+                        "heading_level": 2,
+                        "token_estimate": 4,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "text-soft-boundaries",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "text",
+                  "path": "notes/soft.txt",
+                  "pocket": "workspace",
+                  "scopes": [
+                    "workspace:demo"
+                  ],
+                  "authority": "workspace_record",
+                  "priority": -2,
+                  "source_id": "c9c81ca76e27165a315b9cc47104c9ee8d56228d795446c4be1ac68325edae5e",
+                  "source_content_id": "2d22c613fb6e728ab0d4d10a2e9da56c3e306eae6da380216ec61e28db3c0b64",
+                  "source_utf8_bytes": 53,
+                  "canonical_content_id": "2d22c613fb6e728ab0d4d10a2e9da56c3e306eae6da380216ec61e28db3c0b64",
+                  "canonical_scalar_count": 53,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 24,
+                    "max_tokens": 20
+                  },
+                  "records": [
+                    {
+                      "id": "377f599b060a4c761a4280022f1885cb4e0698e4b114d0239bb5362373078fe7",
+                      "text": "Alpha beta gamma delta",
+                      "source_id": "c9c81ca76e27165a315b9cc47104c9ee8d56228d795446c4be1ac68325edae5e",
+                      "source_name": "soft.txt",
+                      "path": "notes/soft.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": -2,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "f819e4752f7850b40f990c9fc1409465cbf54ca050ebf70a3dd28cf33d3895e9",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 22,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 6,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "34c91960d0194010459b3d2e7b3f6187c9c12818e733fbe07ac25a11a2812177",
+                      "text": "Second line with value.",
+                      "source_id": "c9c81ca76e27165a315b9cc47104c9ee8d56228d795446c4be1ac68325edae5e",
+                      "source_name": "soft.txt",
+                      "path": "notes/soft.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": -2,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "916b9a21923563e67be173c179b33e6c151f70759de106228331108a01c8eedc",
+                        "chunk_index": 1,
+                        "text_start": 23,
+                        "text_end": 46,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 6,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "a4ecf672291463901f6b00d0a2556e44953df71d6e981167bc6fb2401d077bc4",
+                      "text": "Third.",
+                      "source_id": "c9c81ca76e27165a315b9cc47104c9ee8d56228d795446c4be1ac68325edae5e",
+                      "source_name": "soft.txt",
+                      "path": "notes/soft.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": -2,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "560c6aac8e55899e661512b8cdc6ff34dd56e16bd26da1aa476a08c0dab187ff",
+                        "chunk_index": 2,
+                        "text_start": 47,
+                        "text_end": 53,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 2,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "unicode-scalar-hard-boundary",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "text",
+                  "path": "unicode/scalars.txt",
+                  "pocket": "workspace",
+                  "scopes": [
+                    "workspace:demo"
+                  ],
+                  "authority": "workspace_record",
+                  "priority": 0,
+                  "source_id": "26b1ee7fbae66883abb08b7632c656ceb33feab3bbbdc3fb82915f2e1ea7f8b2",
+                  "source_content_id": "34e0ef2576c522192cf7e746982886e629436d48233426a04246802f0eae82db",
+                  "source_utf8_bytes": 17,
+                  "canonical_content_id": "34e0ef2576c522192cf7e746982886e629436d48233426a04246802f0eae82db",
+                  "canonical_scalar_count": 9,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 4,
+                    "max_tokens": 10
+                  },
+                  "records": [
+                    {
+                      "id": "a49212e98ecaf5164ad333c5180907f895720e9d3e344b07653ebd9680288d26",
+                      "text": "🧭界𐀀a",
+                      "source_id": "26b1ee7fbae66883abb08b7632c656ceb33feab3bbbdc3fb82915f2e1ea7f8b2",
+                      "source_name": "scalars.txt",
+                      "path": "unicode/scalars.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "43e430a23dfbd28e7dc745a46aa15395873f7c4072c3499c0fe03f76bd67f6ae",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 4,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 1,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "45979a8a9435b7e92adcf05b330d9328604a4dcbd8c7f732ba08037636a6febb",
+                      "text": "bcde",
+                      "source_id": "26b1ee7fbae66883abb08b7632c656ceb33feab3bbbdc3fb82915f2e1ea7f8b2",
+                      "source_name": "scalars.txt",
+                      "path": "unicode/scalars.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "aaaaf2863e043b9df604158ad5c16ff1adaf3fd7e9fcea5dcb322b6762b3b59a",
+                        "chunk_index": 1,
+                        "text_start": 4,
+                        "text_end": 8,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 1,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "d2375d6f6649185a13837c3f6ecbc361ce4763d62e7f241f6026bd098f626095",
+                      "text": "f",
+                      "source_id": "26b1ee7fbae66883abb08b7632c656ceb33feab3bbbdc3fb82915f2e1ea7f8b2",
+                      "source_name": "scalars.txt",
+                      "path": "unicode/scalars.txt",
+                      "pocket": "workspace",
+                      "scope": "workspace:demo",
+                      "scopes": [
+                        "workspace:demo"
+                      ],
+                      "authority": "workspace_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "252f10c83610ebca1a059c0bae8255eba2f95be4d1d7bcfa89d7248a82d9f111",
+                        "chunk_index": 2,
+                        "text_start": 8,
+                        "text_end": 9,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 1,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "explicit-whitespace-token-ceiling",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "text",
+                  "path": "unicode/whitespace.txt",
+                  "pocket": "global",
+                  "scopes": [
+                    "global"
+                  ],
+                  "authority": "global_record",
+                  "priority": 0,
+                  "source_id": "fbb5ef1c4cca1683d6f5a7c1102cc87b033cb0843b238fcea4d70e546ee6d96c",
+                  "source_content_id": "db04da41160640aa556e67bb8f6edd938cfd6682f9f2bf169730d3a79684a354",
+                  "source_utf8_bytes": 26,
+                  "canonical_content_id": "db04da41160640aa556e67bb8f6edd938cfd6682f9f2bf169730d3a79684a354",
+                  "canonical_scalar_count": 23,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 100,
+                    "max_tokens": 3
+                  },
+                  "records": [
+                    {
+                      "id": "6fc9c97433a9be1c91b56596dbe659c0818534a6e3b1cd4354325bbe4fba14d8",
+                      "text": "one two three",
+                      "source_id": "fbb5ef1c4cca1683d6f5a7c1102cc87b033cb0843b238fcea4d70e546ee6d96c",
+                      "source_name": "whitespace.txt",
+                      "path": "unicode/whitespace.txt",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "e4a660208bcfc3f692c79f7b87b42a8dd652fc3a064754be5aa69ac24beec551",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 13,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 4,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "31d601e0f109ef700b8539e7f37ca3bfe27bd260ba58d7d35d5d9860409cfa7e",
+                      "text": "four five",
+                      "source_id": "fbb5ef1c4cca1683d6f5a7c1102cc87b033cb0843b238fcea4d70e546ee6d96c",
+                      "source_name": "whitespace.txt",
+                      "path": "unicode/whitespace.txt",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "6125b7bc8e96e375289e2ab057b94e63e0059e9fc5e3a0ca7efd6a34a2180d50",
+                        "chunk_index": 1,
+                        "text_start": 14,
+                        "text_end": 23,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 3,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "empty-after-frontmatter",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "markdown",
+                  "path": "empty.md",
+                  "pocket": "global",
+                  "scopes": [
+                    "global"
+                  ],
+                  "authority": "global_record",
+                  "priority": 0,
+                  "source_id": "296ecc0bfc2e7184d0e79bf1cd6b9f6a071601f5e1aa3cf9f70f7bd569513f2f",
+                  "source_content_id": "a7401497adf47e7bb5f15649d4ddf24b63cf13a6392a4b4282ead0715df4c561",
+                  "source_utf8_bytes": 30,
+                  "canonical_content_id": "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855",
+                  "canonical_scalar_count": 0,
+                  "normalization": {
+                    "bom_removed": true,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": true
+                  },
+                  "limits": {
+                    "max_chars": 2400,
+                    "max_tokens": 600
+                  },
+                  "records": []
+                }
+              }
+            },
+            {
+              "id": "portable-path-and-multi-scope-identity",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "markdown",
+                  "path": "Vault/Lore/Café.MD",
+                  "pocket": "vault-astra",
+                  "scopes": [
+                    "persona:astra",
+                    "workspace:demo"
+                  ],
+                  "authority": "persona_vault",
+                  "priority": 7,
+                  "source_id": "972e8c0f3cc0c40342a6d1e54c2d60195d44da460b4add6649c8946ed00fda95",
+                  "source_content_id": "d0bd372abd2e2e33e8cf86b05853c12b160157e28864beab44f0d7ec90d2e5d8",
+                  "source_utf8_bytes": 72,
+                  "canonical_content_id": "d0bd372abd2e2e33e8cf86b05853c12b160157e28864beab44f0d7ec90d2e5d8",
+                  "canonical_scalar_count": 69,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 48,
+                    "max_tokens": 12
+                  },
+                  "records": [
+                    {
+                      "id": "3181d3ab75e4e0c852ab76891f17e07f7e4cca33ffc1fd1e41bf038a78829898",
+                      "text": "Preamble signal.",
+                      "source_id": "972e8c0f3cc0c40342a6d1e54c2d60195d44da460b4add6649c8946ed00fda95",
+                      "source_name": "Café.MD",
+                      "path": "Vault/Lore/Café.MD",
+                      "pocket": "vault-astra",
+                      "scope": "persona:astra",
+                      "scopes": [
+                        "persona:astra",
+                        "workspace:demo"
+                      ],
+                      "authority": "persona_vault",
+                      "priority": 7,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "68793b5a97446e388ab32527dd1612b63b4caffe38c7bdd273b2642d6d14a5c8",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 16,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 4,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "2515b21bfb64dd61324e1d0f55430a2dc03fa9c9bbec0d6fee849d4641ec3cbe",
+                      "text": "# North\nCompass 🧭 signal.",
+                      "source_id": "972e8c0f3cc0c40342a6d1e54c2d60195d44da460b4add6649c8946ed00fda95",
+                      "source_name": "Café.MD",
+                      "path": "Vault/Lore/Café.MD",
+                      "pocket": "vault-astra",
+                      "scope": "persona:astra",
+                      "scopes": [
+                        "persona:astra",
+                        "workspace:demo"
+                      ],
+                      "authority": "persona_vault",
+                      "priority": 7,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "0e3b54736112cadb66f86f514407a4015c570bbcb12b542dad41d9e40e7179f3",
+                        "chunk_index": 1,
+                        "text_start": 17,
+                        "text_end": 42,
+                        "section_index": 1,
+                        "heading": "North",
+                        "heading_level": 1,
+                        "token_estimate": 7,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "db988de17993e6850bf7f5dbcca0baa1660ce47324e91fd8c69b8c39521a168a",
+                      "text": "# North\nDuplicate heading.",
+                      "source_id": "972e8c0f3cc0c40342a6d1e54c2d60195d44da460b4add6649c8946ed00fda95",
+                      "source_name": "Café.MD",
+                      "path": "Vault/Lore/Café.MD",
+                      "pocket": "vault-astra",
+                      "scope": "persona:astra",
+                      "scopes": [
+                        "persona:astra",
+                        "workspace:demo"
+                      ],
+                      "authority": "persona_vault",
+                      "priority": 7,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "7134faeb361cf9bf4a1d903f0eb101ac65146bea3fec61236b73bebe3fe80df7",
+                        "chunk_index": 2,
+                        "text_start": 43,
+                        "text_end": 69,
+                        "section_index": 2,
+                        "heading": "North",
+                        "heading_level": 1,
+                        "token_estimate": 7,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "markdown-heading-edge-cases",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "markdown",
+                  "path": "headings.md",
+                  "pocket": "global",
+                  "scopes": [
+                    "global"
+                  ],
+                  "authority": "global_record",
+                  "priority": 0,
+                  "source_id": "50260f182323d66b07db1919ee2717632bd1ae1468114769034ec93ba156d673",
+                  "source_content_id": "5a0fff4a10f93b3ed1e548c786bc5071df7e3afd27fc726768110ed03c8189e8",
+                  "source_utf8_bytes": 128,
+                  "canonical_content_id": "5a0fff4a10f93b3ed1e548c786bc5071df7e3afd27fc726768110ed03c8189e8",
+                  "canonical_scalar_count": 128,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 80,
+                    "max_tokens": 20
+                  },
+                  "records": [
+                    {
+                      "id": "f7772eba1a944b9e62154cb26e0156c2221bfccd9c7145d59da4131d41ff26a8",
+                      "text": "####### Seven is text\n#NoSpace is text\n # Indented is text",
+                      "source_id": "50260f182323d66b07db1919ee2717632bd1ae1468114769034ec93ba156d673",
+                      "source_name": "headings.md",
+                      "path": "headings.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "dac4c1222a15fdc8b09adc7d11b55ae53bf0d4db9f4528a537fbc684da2d3a80",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 58,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 15,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "500368ab0854165d0d64f8701ed27bced7520698949f632e44551b5845c13ea3",
+                      "text": "###### Six ####\nBody",
+                      "source_id": "50260f182323d66b07db1919ee2717632bd1ae1468114769034ec93ba156d673",
+                      "source_name": "headings.md",
+                      "path": "headings.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "bb3db82648b04b64d3890a7ea11db35048d6ba0fa3c4c7262a6c58c9b2e9bcde",
+                        "chunk_index": 1,
+                        "text_start": 59,
+                        "text_end": 79,
+                        "section_index": 1,
+                        "heading": "Six ####",
+                        "heading_level": 6,
+                        "token_estimate": 5,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "f9ed3f659eb34fa74a2cd767cc25311149e2e2b0660aa108e9bfca8df0fce1a6",
+                      "text": "## Two\nFirst duplicate.",
+                      "source_id": "50260f182323d66b07db1919ee2717632bd1ae1468114769034ec93ba156d673",
+                      "source_name": "headings.md",
+                      "path": "headings.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "eabbadf63184f6cd754e677fd2fcc535b902de7075811014ceefef1065306bde",
+                        "chunk_index": 2,
+                        "text_start": 80,
+                        "text_end": 103,
+                        "section_index": 2,
+                        "heading": "Two",
+                        "heading_level": 2,
+                        "token_estimate": 6,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "50d398b8b16eaeba4b33a6398c48929021073a1504070831e99505f4079363da",
+                      "text": "## Two\nSecond duplicate.",
+                      "source_id": "50260f182323d66b07db1919ee2717632bd1ae1468114769034ec93ba156d673",
+                      "source_name": "headings.md",
+                      "path": "headings.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "a778d7d218998f942b30ece694e90cf71e9b50766da0a8bd1737fcc33fa3765b",
+                        "chunk_index": 3,
+                        "text_start": 104,
+                        "text_end": 128,
+                        "section_index": 3,
+                        "heading": "Two",
+                        "heading_level": 2,
+                        "token_estimate": 6,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "unclosed-frontmatter-preserved",
+              "actual": {
+                "status": "ok",
+                "document": {
+                  "format": "markdown",
+                  "path": "open-frontmatter.md",
+                  "pocket": "global",
+                  "scopes": [
+                    "global"
+                  ],
+                  "authority": "global_record",
+                  "priority": 0,
+                  "source_id": "f3bf72e7f53ee75d4679bc2b4aa21dad8e11a60924e2936f78a96f38949fa421",
+                  "source_content_id": "f0525d461610ad7bbec814d9d79c1b65c165448c89e4477c03cfa9a335273d0f",
+                  "source_utf8_bytes": 31,
+                  "canonical_content_id": "f0525d461610ad7bbec814d9d79c1b65c165448c89e4477c03cfa9a335273d0f",
+                  "canonical_scalar_count": 31,
+                  "normalization": {
+                    "bom_removed": false,
+                    "line_endings_changed": false,
+                    "frontmatter_removed": false
+                  },
+                  "limits": {
+                    "max_chars": 2400,
+                    "max_tokens": 600
+                  },
+                  "records": [
+                    {
+                      "id": "7e86229e0ed81ee74df250bf9f632b44ca3f089bb45789db216a48ae8448b84e",
+                      "text": "---\ntitle: retained",
+                      "source_id": "f3bf72e7f53ee75d4679bc2b4aa21dad8e11a60924e2936f78a96f38949fa421",
+                      "source_name": "open-frontmatter.md",
+                      "path": "open-frontmatter.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "3485fffdc8e6900cb4f31e5314e487c1871ade5903c9f39f607e6ab989196422",
+                        "chunk_index": 0,
+                        "text_start": 0,
+                        "text_end": 19,
+                        "section_index": 0,
+                        "heading": "Overview",
+                        "heading_level": 0,
+                        "token_estimate": 5,
+                        "reference_targets": []
+                      }
+                    },
+                    {
+                      "id": "370e8abb2c613b98c98df13679a2d0d778448a455d45ca2490e90d0436fbb3df",
+                      "text": "# Body\nFact",
+                      "source_id": "f3bf72e7f53ee75d4679bc2b4aa21dad8e11a60924e2936f78a96f38949fa421",
+                      "source_name": "open-frontmatter.md",
+                      "path": "open-frontmatter.md",
+                      "pocket": "global",
+                      "scope": "global",
+                      "scopes": [
+                        "global"
+                      ],
+                      "authority": "global_record",
+                      "priority": 0,
+                      "provenance": {
+                        "file_source": true,
+                        "chunk_source": true
+                      },
+                      "references": [],
+                      "embedding_profile_id": null,
+                      "metadata": {
+                        "indexing_contract": "rag-indexing-v1",
+                        "indexing_profile": "rag-indexing-v1-portable",
+                        "content_id": "001bc1bb54d46b0bbe55b25a325e5780ab66755a7140bfe9c050e438f43edc34",
+                        "chunk_index": 1,
+                        "text_start": 20,
+                        "text_end": 31,
+                        "section_index": 1,
+                        "heading": "Body",
+                        "heading_level": 1,
+                        "token_estimate": 3,
+                        "reference_targets": []
+                      }
+                    }
+                  ]
+                }
+              }
+            },
+            {
+              "id": "reject-parent-path",
+              "actual": {
+                "status": "error",
+                "error": {
+                  "code": "invalid_path"
+                }
+              }
+            },
+            {
+              "id": "reject-duplicate-scope",
+              "actual": {
+                "status": "error",
+                "error": {
+                  "code": "invalid_scopes"
+                }
+              }
+            },
+            {
+              "id": "reject-unsupported-format",
+              "actual": {
+                "status": "error",
+                "error": {
+                  "code": "unsupported_format"
+                }
+              }
+            },
+            {
+              "id": "reject-nul-text",
+              "actual": {
+                "status": "error",
+                "error": {
+                  "code": "invalid_text"
+                }
+              }
+            }
+          ]
+        }
+      },
+      "response_serialized_utf8_bytes": 20888,
+      "response_sha256": "4c36e52c4b39da9c926afa0d171968c342c5e894a4a880932a3865028de32ba9"
+    },
+    {
+      "request": {
+        "version": 1,
+        "request_id": "combination-contract-4",
+        "operation": "dispose"
+      },
+      "attempted": true,
+      "elapsed_ms": 0.1214230000000498,
+      "response": {
+        "version": 1,
+        "request_id": "combination-contract-4",
+        "status": "ok",
+        "contract": null,
+        "result": {
+          "disposed": true
+        }
+      },
+      "response_serialized_utf8_bytes": 108,
+      "response_sha256": "d7a8470b0b116ce67fc2f57dab2fa5a9c097e128ca5922c78902cb122149b37e"
+    }
+  ],
+  "expected_files": [
+    {
+      "path": "contracts/rag-behavior-v2/expected/exact-only.json",
+      "git_blob_sha": "6e9372342474c2e8e4e5d92e4792bad5350beb07",
+      "utf8_bytes": 9378,
+      "sha256": "cda2025dcb3762a3a1cb4c0f57ee97a67aed3494d898d827262f0999f93f2848"
+    },
+    {
+      "path": "contracts/rag-behavior-v2/expected/hybrid.json",
+      "git_blob_sha": "86a1752b00f0cd5f2524db2c3b2e1416083f46ec",
+      "utf8_bytes": 4930,
+      "sha256": "2a9225a26ca155602d099cc30b20a127b689e20ec7823c004c85d36724086ca2"
+    },
+    {
+      "path": "contracts/rag-behavior-v2/expected/keyword-only.json",
+      "git_blob_sha": "65619bff099297cf65445c96d6bb45545e0fc2a5",
+      "utf8_bytes": 2343,
+      "sha256": "4246dc953da3d107f94c3bab4978ac1d0689454de438c52619887e9e51de8ee9"
+    },
+    {
+      "path": "contracts/rag-behavior-v2/expected/scoped-hybrid.json",
+      "git_blob_sha": "84bfba647ecff1e738cc38d8a80d07aac7d8e79c",
+      "utf8_bytes": 1373,
+      "sha256": "3a760e221488b3475801ee57e8b6e48eb25ce1748520111340c3dd71ffd91c4d"
+    },
+    {
+      "path": "contracts/rag-behavior-v2/expected/semantic-only.json",
+      "git_blob_sha": "821f043a25acace65b020dd398debb15f6ac3f98",
+      "utf8_bytes": 1451,
+      "sha256": "def481b75bfcbcd1e5af7e02492fb9ed5af7a707ecb0a984d056b23e61faebbb"
+    },
+    {
+      "path": "contracts/rag-indexing-v1/expected.json",
+      "git_blob_sha": "3da776786a39a4282da1ccdfa68568c885460557",
+      "utf8_bytes": 32606,
+      "sha256": "8e6a2832576ef9fd93b2fff144a775b367999567675ef7db7f3958b7660246c2"
+    }
+  ],
+  "source_proof": {
+    "implementation_manifest_sha256": "28a30a3b35804eb2ffe6524957065a2b425ea6a9a2c6a8adbafab2b70cadcb4f",
+    "compiled_source_files": 44,
+    "typecheck": "passed",
+    "compile_ms": 2274.356167,
+    "lab_files": [
+      {
+        "path": "scripts/retrieval-combination-run.mjs",
+        "sha256": "0efbbeee14d0bdb4cf0a8eeb8f213349978608df811767a5e5e25d759dd7dbb5"
+      },
+      {
+        "path": "scripts/retrieval-combination.mjs",
+        "sha256": "f32a1a921fca488027915a0b88881d737f20c63cdd8d624d0aae7285b76758d5"
+      },
+      {
+        "path": "scripts/retrieval-combination-selection.mjs",
+        "sha256": "5181c1b3add736ac241d6dd37cb4bae6db06e9824f02e71d93825207c5e64c76"
+      },
+      {
+        "path": "scripts/retrieval-combination-cache.mjs",
+        "sha256": "7b9bed0faf0c8b60a17a6504c279966d805b6bc826a246ccaeff98fdc7d0fb12"
+      },
+      {
+        "path": "scripts/retrieval-lexical-bm25.mjs",
+        "sha256": "df18ec4e7f6a290dff8d530bf7a116b69f9c66522a71d0332e958780d88b0602"
+      },
+      {
+        "path": "scripts/retrieval-one-hop.mjs",
+        "sha256": "778a112c3ab56953addcb91324931b75fd9c65a8dacb5cfb4670075ac9c67881"
+      },
+      {
+        "path": "scripts/retrieval-qualified-lookup.mjs",
+        "sha256": "fcb63fac33b36fbfcd70bbe77ef2ef21449172b5e8ba8cfc46a3d0d7614a86c9"
+      }
+    ],
+    "emitted_original_engine_sha256": "0d2d622f751cc2da15a03072c683d0acf2bd4e6de8087f8f4e47546349c98629",
+    "emitted_lab_engine_sha256": "b1dc7c5b1e38d728b688a82e3de06b6b28f311365eb02010629dba18cff774bb",
+    "emitted_original_selection_sha256": "9c6289ae56a5a83714459570b58a242c18e1dc504819457e9fd4a831315972b5",
+    "emitted_lab_selection_sha256": "89f45e5eeb5fa8ebc51e79919761cf8e53f2ff279d5c42917d2336280e60fb66",
+    "node": "v24.22.3",
+    "platform": "linux",
+    "typescript": "5.9.3"
+  },
+  "grading": {
+    "retrieval": {
+      "passed": 15,
+      "total": 15,
+      "cases": [
+        {
+          "id": "exact_phrase",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "c505429860cb37ec04ec7b1504dab53141cd52ee9e61b553c86e7ab0bd4ea2be",
+          "expected_sha256": "c505429860cb37ec04ec7b1504dab53141cd52ee9e61b553c86e7ab0bd4ea2be"
+        },
+        {
+          "id": "keyword_overlap",
+          "mode": "keyword_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/keyword-only.json",
+          "passed": true,
+          "actual_sha256": "61c2cd879cbba82b67fd5defa0e13a8c79c246a21710b46f9614eb7086690822",
+          "expected_sha256": "61c2cd879cbba82b67fd5defa0e13a8c79c246a21710b46f9614eb7086690822"
+        },
+        {
+          "id": "semantic_threshold_inclusive",
+          "mode": "semantic_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/semantic-only.json",
+          "passed": true,
+          "actual_sha256": "4434347d522c2052aeadc770d34852c45fbd1eabd422f346530774ca4aa50417",
+          "expected_sha256": "4434347d522c2052aeadc770d34852c45fbd1eabd422f346530774ca4aa50417"
+        },
+        {
+          "id": "semantic_profile_mismatch",
+          "mode": "semantic_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/semantic-only.json",
+          "passed": true,
+          "actual_sha256": "ffddcc75e96fb2a620acff3b8c569719e06e9a2bebd2ff7bdf53451713940acd",
+          "expected_sha256": "ffddcc75e96fb2a620acff3b8c569719e06e9a2bebd2ff7bdf53451713940acd"
+        },
+        {
+          "id": "hybrid_aggregate",
+          "mode": "hybrid",
+          "expected_path": "contracts/rag-behavior-v2/expected/hybrid.json",
+          "passed": true,
+          "actual_sha256": "3676de006ff4aa9f0da081da97b334374a8823feb3ebff0ed5ee2d86a1f21206",
+          "expected_sha256": "3676de006ff4aa9f0da081da97b334374a8823feb3ebff0ed5ee2d86a1f21206"
+        },
+        {
+          "id": "hybrid_disabled_fallback",
+          "mode": "hybrid",
+          "expected_path": "contracts/rag-behavior-v2/expected/hybrid.json",
+          "passed": true,
+          "actual_sha256": "d8e8ab4cc20cab1b00fc66e2c87c2c6ed8e1a7ecb222e67e2b1849d970d60063",
+          "expected_sha256": "d8e8ab4cc20cab1b00fc66e2c87c2c6ed8e1a7ecb222e67e2b1849d970d60063"
+        },
+        {
+          "id": "recorded_authority_only",
+          "mode": "hybrid",
+          "expected_path": "contracts/rag-behavior-v2/expected/hybrid.json",
+          "passed": true,
+          "actual_sha256": "e2e9a38bb7dfd9a85ac92383d0be2a505b131126fe440ccbe9e950ac94fb1f91",
+          "expected_sha256": "e2e9a38bb7dfd9a85ac92383d0be2a505b131126fe440ccbe9e950ac94fb1f91"
+        },
+        {
+          "id": "reference_candidate_rerank",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "b6b611b5f8cd9f50f7fce84ef174f42c51c488e5a2ea2f8ac97733423bd80461",
+          "expected_sha256": "b6b611b5f8cd9f50f7fce84ef174f42c51c488e5a2ea2f8ac97733423bd80461"
+        },
+        {
+          "id": "source_diversity",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "a4ec495fd1b84bdf2481ca49b5d56bf04d1d6adc96df1900c799b34e87229819",
+          "expected_sha256": "a4ec495fd1b84bdf2481ca49b5d56bf04d1d6adc96df1900c799b34e87229819"
+        },
+        {
+          "id": "complete_tie_break",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "9dd0c8a36ecc18e30639772a548ac8eaa938bf9c4b412deecbf0d675a72cadd7",
+          "expected_sha256": "9dd0c8a36ecc18e30639772a548ac8eaa938bf9c4b412deecbf0d675a72cadd7"
+        },
+        {
+          "id": "context_budget",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "971d7624a5ce82ee4cd5d882db846cc55b6247932ed013806788f45db80d2846",
+          "expected_sha256": "971d7624a5ce82ee4cd5d882db846cc55b6247932ed013806788f45db80d2846"
+        },
+        {
+          "id": "unicode_nfkc_exact",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "1d15089947ebd228527baf7cd494e29f655b19115606270ab7e3085ed3413b30",
+          "expected_sha256": "1d15089947ebd228527baf7cd494e29f655b19115606270ab7e3085ed3413b30"
+        },
+        {
+          "id": "explicit_scope_priority",
+          "mode": "exact_only",
+          "expected_path": "contracts/rag-behavior-v2/expected/exact-only.json",
+          "passed": true,
+          "actual_sha256": "1f14ab6d5056b6bae6a04aa453cb9539ad80556bc7494fcaa5f413e1e2d21cba",
+          "expected_sha256": "1f14ab6d5056b6bae6a04aa453cb9539ad80556bc7494fcaa5f413e1e2d21cba"
+        },
+        {
+          "id": "deny_first_scope",
+          "mode": "scoped_hybrid",
+          "expected_path": "contracts/rag-behavior-v2/expected/scoped-hybrid.json",
+          "passed": true,
+          "actual_sha256": "d8e8ab4cc20cab1b00fc66e2c87c2c6ed8e1a7ecb222e67e2b1849d970d60063",
+          "expected_sha256": "d8e8ab4cc20cab1b00fc66e2c87c2c6ed8e1a7ecb222e67e2b1849d970d60063"
+        },
+        {
+          "id": "exclude_all",
+          "mode": "scoped_hybrid",
+          "expected_path": "contracts/rag-behavior-v2/expected/scoped-hybrid.json",
+          "passed": true,
+          "actual_sha256": "dfc032469074c200f8172e8532305791c152fd2e149c294b9db87a2f166165ff",
+          "expected_sha256": "dfc032469074c200f8172e8532305791c152fd2e149c294b9db87a2f166165ff"
+        }
+      ]
+    },
+    "indexing": {
+      "passed": 12,
+      "total": 12,
+      "cases": [
+        {
+          "id": "markdown-normalization-headings-links",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "b60f3f0e505f5cdbef4ad2b3473bc4c902eaefad64013b1ac0c89fb1f51ffc7a",
+          "expected_sha256": "b60f3f0e505f5cdbef4ad2b3473bc4c902eaefad64013b1ac0c89fb1f51ffc7a"
+        },
+        {
+          "id": "text-soft-boundaries",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "bd5550d2aa0bc228329d6fc27affa576f422d1445c7db7a1df29657fbe40c73d",
+          "expected_sha256": "bd5550d2aa0bc228329d6fc27affa576f422d1445c7db7a1df29657fbe40c73d"
+        },
+        {
+          "id": "unicode-scalar-hard-boundary",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "6257d6c930322c21008df9c475b134ce6daa4e79128858c869adfd4d6a847c12",
+          "expected_sha256": "6257d6c930322c21008df9c475b134ce6daa4e79128858c869adfd4d6a847c12"
+        },
+        {
+          "id": "explicit-whitespace-token-ceiling",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "5cc20f2d211bc2491b3877250bb7030af0001bc431d3e8c7617b36cf53241d81",
+          "expected_sha256": "5cc20f2d211bc2491b3877250bb7030af0001bc431d3e8c7617b36cf53241d81"
+        },
+        {
+          "id": "empty-after-frontmatter",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "1b46b4d2201c57a9040c75fb66d1f0ccc1cdb49dd872dd53d651f3b9f38a929d",
+          "expected_sha256": "1b46b4d2201c57a9040c75fb66d1f0ccc1cdb49dd872dd53d651f3b9f38a929d"
+        },
+        {
+          "id": "portable-path-and-multi-scope-identity",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "960a5bf9b576aaac3692a3cbefabdaf09e33bd56c2149de77c6c31cd3e7a447b",
+          "expected_sha256": "960a5bf9b576aaac3692a3cbefabdaf09e33bd56c2149de77c6c31cd3e7a447b"
+        },
+        {
+          "id": "markdown-heading-edge-cases",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "e8c5c7a76987d6d47980f870d6f369b83e570ef470a4e8fdbfed31a599ff31fa",
+          "expected_sha256": "e8c5c7a76987d6d47980f870d6f369b83e570ef470a4e8fdbfed31a599ff31fa"
+        },
+        {
+          "id": "unclosed-frontmatter-preserved",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": false,
+          "actual_sha256": "fd8cf9303d273a444994910a218f2ffcae567a1f0bb99a374ff6614a1dfb61e3",
+          "expected_sha256": "fd8cf9303d273a444994910a218f2ffcae567a1f0bb99a374ff6614a1dfb61e3"
+        },
+        {
+          "id": "reject-parent-path",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": true,
+          "actual_sha256": "ae70017b6156d7c6a4fe2fec81af1aa0f06ac862d9c11acf1b15c77f5b6dcbb5",
+          "expected_sha256": "ae70017b6156d7c6a4fe2fec81af1aa0f06ac862d9c11acf1b15c77f5b6dcbb5"
+        },
+        {
+          "id": "reject-duplicate-scope",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": true,
+          "actual_sha256": "b9925fe781b811d8654671213578650d185760ab3af17dab2eb3bd8cb25eb5c6",
+          "expected_sha256": "b9925fe781b811d8654671213578650d185760ab3af17dab2eb3bd8cb25eb5c6"
+        },
+        {
+          "id": "reject-unsupported-format",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": true,
+          "actual_sha256": "136e8c45d6776ee94534c7aaf6612fae8b9e9a6973c2e4ecfddb400a33681b99",
+          "expected_sha256": "136e8c45d6776ee94534c7aaf6612fae8b9e9a6973c2e4ecfddb400a33681b99"
+        },
+        {
+          "id": "reject-nul-text",
+          "expected_path": "contracts/rag-indexing-v1/expected.json",
+          "passed": true,
+          "expected_error_case": true,
+          "actual_sha256": "8d1288be7fabeb028c6d206357172100706796330b8791e8580f6ce5ab3ffe09",
+          "expected_sha256": "8d1288be7fabeb028c6d206357172100706796330b8791e8580f6ce5ab3ffe09"
+        }
+      ]
+    },
+    "all_passed": true,
+    "exact_actual_expected_equality": true
+  },
+  "hooks": {
+    "names": [
+      "alpha.lab.lexicalBm25",
+      "alpha.lab.allowRepeatedSource",
+      "alpha.lab.combination",
+      "alpha.lab.qualifiedLookup",
+      "alpha.lab.oneHop"
+    ],
+    "asserted_absent_before_each_request": true
+  },
+  "explicit_corpus_search_requests": 0,
+  "corpus_load_requests": 0,
+  "get_context_requests": 0,
+  "limits": [
+    "Frozen fixture conformance only; separate from the combination quality campaign.",
+    "No Three.js corpus search, answer model, browser transport or consumer behavior is qualified."
+  ],
+  "pregrading_capture_sha256": "bf361d9073ff33a7801df121e78d781bf780329968ffabe562e95f24dc102299",
+  "pregrading_capture_utf8_bytes": 95220,
+  "initialized": true,
+  "worker_disposed": true,
+  "sources_unchanged_after_run": true,
+  "counts": {
+    "worker_requests": 4,
+    "responses": 4,
+    "successful_responses": 4,
+    "retrieval_contract_operations": 1,
+    "indexing_contract_operations": 1,
+    "explicit_search_operations": 0
+  }
+}

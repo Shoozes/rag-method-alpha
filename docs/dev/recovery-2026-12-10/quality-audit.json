@@ -1,0 +1,30 @@
+{
+  "passed": true,
+  "native_queries_replayed": 0,
+  "records_imported": 0,
+  "model_calls": 0,
+  "runs": 128,
+  "journal_events": 521,
+  "paired_searches": 128,
+  "paired_get_contexts": 128,
+  "independently_recomputed_full_response_digests": 130,
+  "selected_chunks": 859,
+  "partial_line_chunks": 26,
+  "qualification": {
+    "fresh_gains": [
+      "F1",
+      "F4"
+    ],
+    "fresh_regressions": [],
+    "diagnostic_regressions_from_A_or_B": [
+      "H5"
+    ],
+    "full_I2_complete": true,
+    "controls_passed": true,
+    "passed": false
+  },
+  "limits": [
+    "No indexing or native retrieval was rerun.",
+    "Full search/load response digests and corpus-index record identities cannot be reconstructed from their compact summaries; selected text, exact source bytes, citations and the journal are checked independently."
+  ]
+}

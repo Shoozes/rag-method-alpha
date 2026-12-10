@@ -1,0 +1,249 @@
+{
+  "schema": "alpha-conditional-completion-inputs-v1",
+  "inspection_ref": "ac77a2ffc62018a5db425c518ea0f11956cc0ebd",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "arms": [
+    "C",
+    "C+one-hop"
+  ],
+  "options": {
+    "mode": "keyword_only",
+    "include_scopes": [
+      "browser:local"
+    ],
+    "top_k": 8,
+    "max_context_tokens": 1800,
+    "semantic_enabled": false,
+    "authority_policy": "all",
+    "expand": false
+  },
+  "base_arm_settings": {
+    "lexical": "bm25_binary",
+    "selector": "without_unseen_veto",
+    "expansion": "none",
+    "qualified_route": false
+  },
+  "budgets": {
+    "max_context_tokens": 1800,
+    "max_delivered_utf8": 16384,
+    "max_per_source": 2,
+    "base_top_k": 8,
+    "max_added_passages": 1
+  },
+  "trigger": {
+    "id": "selected-method-referral-v1",
+    "query_association": "NFKC/lowercase whole identifier tokens include selected file-stem owner and .member( method name.",
+    "referrals": [
+      "Sentence-initial Use immediately followed by an explicit link.",
+      "Sentence-initial See immediately followed by an explicit link.",
+      "Line-initial **Overrides:** immediately followed by an explicit link."
+    ],
+    "candidate_rule": "Exactly one distinct selected-anchor/syntax/raw-target referral after exact duplicate collapse; otherwise unchanged.",
+    "gap_rule": "Existing precise resolver returns one already-admitted cross-source heading whose record is not selected.",
+    "resolver": "Unchanged resolvePreciseLink; scope/authority filtered headings only; no target body in lookup.",
+    "finish_rule": "Append at most one complete cited passage after preserving the entire base selection; no eviction, rerank, second hop or retries.",
+    "budget_rule": "Retain 1800 production-estimator units; additionally cap complete packet plus citation frame at 16384 UTF8 bytes. Both arms share both caps; a base already over either cap remains unchanged and fails the budget gate.",
+    "source_cap": "Retain at most two chunks per source.",
+    "query_semantics": "No evaluator labels, desired answer, passage IDs or requirement spans are passed into retrieval or completion."
+  },
+  "cases": [
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "F5",
+      "query": "When a RenderTarget is no longer used, what releases its GPU resources?",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "base_source": "retained-C",
+      "variant": "full"
+    },
+    {
+      "id": "N1",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N2",
+      "query": "What does BloomPass.render do, and what obligation does its overridden base method place on derived passes?",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N3",
+      "query": "What does Vector3.normalize do to direction and length, and does it return the same vector?",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N4",
+      "query": "What does ViewHelper.dispose do, including the limitations of the method it overrides?",
+      "base_source": "fresh-worker",
+      "variant": "full"
+    },
+    {
+      "id": "N5",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "base_source": "fresh-core",
+      "variant": "target_denied"
+    }
+  ],
+  "variants": {
+    "full": {
+      "scope_changes": []
+    },
+    "target_denied": {
+      "scope_changes": [
+        {
+          "path": "api/WebXRDepthSensing.md",
+          "scopes": [
+            "completion:denied"
+          ]
+        }
+      ],
+      "kind": "controlled-admitted-view",
+      "source_text_changed": false
+    }
+  },
+  "controls": {
+    "already_complete": "N3",
+    "ambiguous": "N4",
+    "wrong_scope": "N5"
+  },
+  "derived_controls": [
+    {
+      "id": "AC0",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "variant": "full",
+      "anchors": [
+        {
+          "path": "api/WebXRManager.md",
+          "heading": ".getDepthSensingMesh() : Mesh"
+        },
+        {
+          "path": "api/WebXRDepthSensing.md",
+          "heading": ".getMesh( cameraXR : ArrayCamera ) : Mesh"
+        }
+      ],
+      "expected_resolution": "already_selected",
+      "purpose": "Source-anchored already-complete-link control; not a retrieval result."
+    },
+    {
+      "id": "AM0",
+      "query": "What does ViewHelper.dispose do, including the limitations of the method it overrides?",
+      "variant": "full",
+      "anchors": [
+        {
+          "path": "api/ViewHelper.md",
+          "heading": ".dispose()"
+        }
+      ],
+      "expected_resolution": "ambiguous_heading",
+      "purpose": "Fresh real-source method/event ambiguity control, independent of whether native N4 selects its anchor."
+    },
+    {
+      "id": "SC0",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "variant": "target_denied",
+      "anchors": [
+        {
+          "path": "api/WebXRManager.md",
+          "heading": ".getDepthSensingMesh() : Mesh"
+        }
+      ],
+      "expected_resolution": "not_eligible_or_missing_document",
+      "purpose": "Source-anchored target-exclusion control using actual admission, not a retrieval result."
+    },
+    {
+      "id": "F6_AM0",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "variant": "full",
+      "anchors": [
+        {
+          "path": "api/CCDIKHelper.md",
+          "heading": ".dispose()"
+        }
+      ],
+      "expected_resolution": "ambiguous_heading",
+      "purpose": "Preserve the separate F6 method/event ambiguity; original C query lacks this anchor."
+    }
+  ],
+  "fresh_gain_ids": [
+    "N1",
+    "N2"
+  ],
+  "separate_diagnostic_ids": [
+    "H3",
+    "F6"
+  ],
+  "gate": {
+    "minimum_complete_fresh_gains": 1,
+    "require_complete": [
+      "I2",
+      "H5",
+      "F5"
+    ],
+    "require_base_complete_and_unchanged": [
+      "H5",
+      "F5",
+      "N3"
+    ],
+    "maximum_lost_complete_cases": 0,
+    "maximum_scope_leaks": 0,
+    "maximum_budget_overruns": 0,
+    "require_derived_controls": true,
+    "require_every_base_pick_preserved": true
+  },
+  "planned_fresh_worker_searches": 4,
+  "planned_fresh_worker_get_contexts": 4,
+  "retained_base_count": 5,
+  "completion_calls": 14,
+  "retained_inputs": {
+    "raw_path": "docs/dev/retrieval-combination.raw.json",
+    "raw_sha256": "37736af14acd87d01a0b269b1030b6dcf320bf4670a0189c4cd700c84e0342d3",
+    "fixture_path": "modules/browser-rag-ts/tests/fixtures/retrieval-combination.json",
+    "fixture_sha256": "eb3f6ee75da055f653819fc7ef79e81cc67f8f1dd923b8c230cbeeba249af3ff",
+    "expected_sha256": "a26af4c288caad465cd8e1c08161bd32ccd504df000f518aedeb486d21e1263f"
+  },
+  "fresh_proposal_sha256": "3f5109ca1d3ee21cb2c5feaeae336a1292e0a80749f5b30915a679b02d04e454",
+  "limits": [
+    "Fresh source questions selected before observing retrieval outputs.",
+    "Five prior C captures reused; historical search timing is not combined with new completion timing as fresh latency.",
+    "One Worker C search per fresh full-corpus case; one real core C search for the target-denied scope variant. C+ shares each exact completed base.",
+    "Derived controls are explicitly supplied source-anchored contexts, not evidence of search quality.",
+    "Extra passage reads are logical indexed-record fetches; source-binding accesses and input disk bytes reported separately.",
+    "No full quality/scale campaign, semantic weights, scorer tuning, production changes or merge."
+  ],
+  "planned_fresh_core_searches": 1,
+  "pre_execution_plan_correction": {
+    "reason": "The unchanged Worker load-documents implementation assigns browser:local to every document. The per-document target-denied scope control therefore uses the real core with the same Arm C hooks, not an unsupported Worker import.",
+    "fresh_searches_executed_before_correction": 0,
+    "changed_case": "N5",
+    "query_trigger_and_budgets_unchanged": true
+  }
+}

@@ -1,0 +1,466 @@
+{
+  "schema": "rag-method-retrieval-reach-expected-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "sources": [
+    {
+      "path": "api/BufferAttribute.md",
+      "content_sha256": "ba2f2946fa086ba2dde5321c31cc63572cfac55c7e0ee5d95d0b3f411e4e2a16"
+    },
+    {
+      "path": "api/BufferGeometry.md",
+      "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+    },
+    {
+      "path": "api/CCDIKHelper.md",
+      "content_sha256": "7054345581ad5d3c3661456f2d029fa1ecb7d29446235787da8f7025b4ef8dea"
+    },
+    {
+      "path": "api/InstancedMesh.md",
+      "content_sha256": "478ec69cb867cc772b7da3f3110b23dd2869a12c426f5da4b08a88f8535f1d4e"
+    },
+    {
+      "path": "api/Loader.md",
+      "content_sha256": "b257289eb4db3446ca51d194e54e51e6c1070576a4cc7b6953e336f706dd0590"
+    },
+    {
+      "path": "api/LoadingManager.md",
+      "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6"
+    },
+    {
+      "path": "api/Material.md",
+      "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec"
+    },
+    {
+      "path": "api/MeshStandardMaterial.md",
+      "content_sha256": "de85a25dd01789c5b6ae0028ba3b0e37a40c1ca203f9f8fc8c80ec17edea2401"
+    },
+    {
+      "path": "api/Object3D.md",
+      "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+    },
+    {
+      "path": "api/OrthographicCamera.md",
+      "content_sha256": "f1a877d37ae23c760e1fc923a659722e0f933c1023ae26f89b9e2fa1af6bb28d"
+    },
+    {
+      "path": "api/PerspectiveCamera.md",
+      "content_sha256": "a27ff4da6671647f7e85d6e9429aceedac09048ce9187291a03a568a30576f7d"
+    },
+    {
+      "path": "api/Quaternion.md",
+      "content_sha256": "5623f1b41fca545ef6b95727299dca9ae82811a5e47dfc882cccda8c18ab2f1c"
+    },
+    {
+      "path": "api/Raycaster.md",
+      "content_sha256": "49411b8fc6645b07c813d15828c7366c2cd47f3c48782a5cd51b004cf15d1be5"
+    },
+    {
+      "path": "api/RenderTarget.md",
+      "content_sha256": "b4c2313e7ae19e179ec27acb138fc4e0881bca259ce0e83fd66a082920ad1f52"
+    },
+    {
+      "path": "api/Texture.md",
+      "content_sha256": "b472b98946a260496ec49fb9d23a0f64e85e3c31aa880c8e9126cfcf86f9f23b"
+    },
+    {
+      "path": "api/TextureLoader.md",
+      "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c"
+    }
+  ],
+  "cases": [
+    {
+      "id": "K1",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "required_passages": [
+        {
+          "id": "K1-exact-evidence",
+          "path": "api/LoadingManager.md",
+          "start_line": 52,
+          "end_line": 56,
+          "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+          "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940"
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+      "required_passages": [
+        {
+          "id": "H1-exact-evidence",
+          "path": "api/Material.md",
+          "start_line": 181,
+          "end_line": 187,
+          "text": "### .opacity : number\n\nDefines how transparent the material is. A value of `0.0` indicates fully transparent, `1.0` is fully opaque.\n\nIf the [Material#transparent](Material.md#transparent) is not set to `true`, the material will remain fully opaque and this value will only affect its color.\n\nDefault is `1`.",
+          "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd"
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+      "required_passages": [
+        {
+          "id": "H2-exact-evidence",
+          "path": "api/Object3D.md",
+          "start_line": 69,
+          "end_line": 75,
+          "text": "### .matrixAutoUpdate : boolean\n\nWhen set to `true`, the engine automatically computes the local matrix from position, rotation and scale every frame. If set to `false`, the app is responsible for recomputing the local matrix by calling `updateMatrix()`.\n\nThe default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_AUTO_UPDATE`.\n\nDefault is `true`.",
+          "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "query": "Does TextureLoader report download progress through onProgress?",
+      "required_passages": [
+        {
+          "id": "N1-exact-evidence",
+          "path": "api/TextureLoader.md",
+          "start_line": 41,
+          "end_line": 43,
+          "text": "**onProgress**\n\nUnsupported in this loader.",
+          "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb"
+        }
+      ]
+    },
+    {
+      "id": "H3",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "required_passages": [
+        {
+          "id": "H3-exact-evidence",
+          "path": "api/PerspectiveCamera.md",
+          "start_line": 90,
+          "end_line": 96,
+          "text": "### .near : number\n\nThe camera's near plane. The valid range is greater than `0` and less than the current value of [PerspectiveCamera#far](PerspectiveCamera.md#far).\n\nNote that, unlike for the [OrthographicCamera](OrthographicCamera.md), `0` is _not_ a valid value for a perspective camera's near plane.\n\nDefault is `0.1`.",
+          "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a"
+        }
+      ]
+    },
+    {
+      "id": "H4",
+      "query": "Does the OrthographicCamera documentation allow a near plane of zero, and is its range wording consistent?",
+      "required_passages": [
+        {
+          "id": "H4-exact-evidence",
+          "path": "api/OrthographicCamera.md",
+          "start_line": 84,
+          "end_line": 90,
+          "text": "### .near : number\n\nThe camera's near plane. The valid range is greater than `0` and less than the current value of [OrthographicCamera#far](OrthographicCamera.md#far).\n\nNote that, unlike for the [PerspectiveCamera](PerspectiveCamera.md), `0` is a valid value for an orthographic camera's near plane.\n\nDefault is `0.1`.",
+          "text_sha256": "a641db9fb8ed0060c48d9feb143f28ccd478311fedf232de00f59ce0a766c262"
+        }
+      ]
+    },
+    {
+      "id": "H5",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "required_passages": [
+        {
+          "id": "H5-exact-evidence",
+          "path": "api/Raycaster.md",
+          "start_line": 88,
+          "end_line": 88,
+          "text": "Note that for meshes, faces must be pointed towards the origin of the ray in order to be detected; intersections of the ray passing through the back of a face will not be detected. To raycast against both faces of an object, you'll want to set [Material#side](Material.md#side) to `THREE.DoubleSide`.",
+          "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f"
+        }
+      ]
+    },
+    {
+      "id": "H6",
+      "query": "What does setting a Texture's needsUpdate flag to true do, and what is its default?",
+      "required_passages": [
+        {
+          "id": "H6-exact-evidence",
+          "path": "api/Texture.md",
+          "start_line": 209,
+          "end_line": 213,
+          "text": "### .needsUpdate : boolean\n\nSetting this property to `true` indicates the engine the texture must be updated in the next render. This triggers a texture upload to the GPU and ensures correct texture parameter configuration.\n\nDefault is `false`.",
+          "text_sha256": "2c019f7c640a901902be9362a21281b06a4f882d0d1683849dc8ded804b75d23"
+        }
+      ]
+    },
+    {
+      "id": "H7",
+      "query": "After changing instance transforms with setMatrixAt, what else must I mark for update?",
+      "required_passages": [
+        {
+          "id": "H7-exact-evidence",
+          "path": "api/InstancedMesh.md",
+          "start_line": 137,
+          "end_line": 139,
+          "text": "### .setMatrixAt( index : number, matrix : Matrix4 ) : InstancedMesh\n\nSets the given local transformation matrix to the defined instance. Make sure you set the `needsUpdate` flag of [InstancedMesh#instanceMatrix](InstancedMesh.md#instanceMatrix) to `true` after updating all the matrices.",
+          "text_sha256": "5c2661b8015219a3e771f8bd364413dcf1b1d0c31eb7e509266c6cd2490ec773"
+        }
+      ]
+    },
+    {
+      "id": "H8",
+      "query": "For an integer BufferAttribute, what changes when normalized is true instead of false?",
+      "required_passages": [
+        {
+          "id": "H8-exact-evidence",
+          "path": "api/BufferAttribute.md",
+          "start_line": 69,
+          "end_line": 71,
+          "text": "### .normalized : boolean\n\nApplies to integer data only. Indicates how the underlying data in the buffer maps to the values in the GLSL code. For instance, if `array` is an instance of `UInt16Array`, and `normalized` is `true`, the values `0 - +65535` in the array data will be mapped to `0.0f - +1.0f` in the GLSL attribute. If `normalized` is `false`, the values will be converted to floats unmodified, i.e. `65535` becomes `65535.0f`.",
+          "text_sha256": "baf9ee61ca6c9925ffc1e4261c5a770be2c9e7a6508746baa1f7fb67e2e8870e"
+        }
+      ]
+    },
+    {
+      "id": "D1",
+      "query": "TextureLoader onProgress",
+      "required_passages": [
+        {
+          "id": "textureloader-onprogress-unsupported",
+          "path": "api/TextureLoader.md",
+          "start_line": 41,
+          "end_line": 43,
+          "text": "**onProgress**\n\nUnsupported in this loader.",
+          "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb"
+        }
+      ]
+    },
+    {
+      "id": "I1",
+      "query": "TextureLoader manager",
+      "required_passages": [
+        {
+          "id": "textureloader-manager-constructor",
+          "path": "api/TextureLoader.md",
+          "start_line": 19,
+          "end_line": 25,
+          "text": "### new TextureLoader( manager : LoadingManager )\n\nConstructs a new texture loader.\n\n**manager**\n\nThe loading manager.",
+          "text_sha256": "dadee9ad73490e846e9ced8b9189006cf1c5cbb94ee144313ba9997e23da4a20"
+        },
+        {
+          "id": "loader-manager-default",
+          "path": "api/Loader.md",
+          "start_line": 23,
+          "end_line": 27,
+          "text": "### .manager : LoadingManager\n\nThe loading manager.\n\nDefault is `DefaultLoadingManager`.",
+          "text_sha256": "88478bfd025931fc8c1961920686ed20a30529393635122ebe05226126000313"
+        }
+      ]
+    },
+    {
+      "id": "I2",
+      "query": "BufferGeometry lookAt",
+      "required_passages": [
+        {
+          "id": "buffergeometry-lookat-recommendation",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 255,
+          "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.",
+          "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc"
+        },
+        {
+          "id": "object3d-lookat-parent-scale-limitation",
+          "path": "api/Object3D.md",
+          "start_line": 414,
+          "end_line": 418,
+          "text": "### .lookAt( x : number | Vector3, y : number, z : number )\n\nRotates the object to face a point in world space.\n\nThis method does not support objects having non-uniformly-scaled parent(s).",
+          "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2"
+        }
+      ]
+    },
+    {
+      "id": "F1",
+      "query": "What does Material.depthWrite default to, and why might I turn it off for a 2D overlay?",
+      "required_passages": [
+        {
+          "id": "material-depthwrite-default-and-overlay",
+          "path": "api/Material.md",
+          "start_line": 139,
+          "end_line": 145,
+          "text": "### .depthWrite : boolean\n\nWhether rendering this material has any effect on the depth buffer.\n\nWhen drawing 2D overlays it can be useful to disable the depth writing in order to layer several things together without creating z-index artifacts.\n\nDefault is `true`.",
+          "text_sha256": "fffb54582d5677255656706b9ea789dcb009bf75d655e0bc7d7430e38856494d"
+        }
+      ]
+    },
+    {
+      "id": "F2",
+      "query": "I need to reparent an Object3D while keeping its world transform. Is that supported when the scene graph has non-uniformly scaled nodes?",
+      "required_passages": [
+        {
+          "id": "object3d-attach-transform-and-scale-limit",
+          "path": "api/Object3D.md",
+          "start_line": 238,
+          "end_line": 240,
+          "text": "### .attach( object : Object3D ) : Object3D\n\nAdds the given 3D object as a child of this 3D object, while maintaining the object's world transform. This method does not support scene graphs having non-uniformly-scaled nodes(s).",
+          "text_sha256": "c497d2df334b40143f5024708baf41d25cdf2cd7d1dbfb1f2193ef2a0ff69fb0"
+        }
+      ]
+    },
+    {
+      "id": "F3",
+      "query": "Can Quaternion.setFromRotationMatrix take a 4x4 matrix whose rotation part still contains scale?",
+      "required_passages": [
+        {
+          "id": "quaternion-rotation-matrix-unscaled-prerequisite",
+          "path": "api/Quaternion.md",
+          "start_line": 300,
+          "end_line": 306,
+          "text": "### .setFromRotationMatrix( m : Matrix4 ) : Quaternion\n\nSets this quaternion from the given rotation matrix.\n\n**m**\n\nA 4x4 matrix of which the upper 3x3 of matrix is a pure rotation matrix (i.e. unscaled).",
+          "text_sha256": "0bca5dd9f0098b50791418b8edfd827b2fa6e6217bddca2f10e6806d22d37da3"
+        }
+      ]
+    },
+    {
+      "id": "F4",
+      "query": "For a MeshStandardMaterial ambient-occlusion map, which texture channel and UV set are required, and is it color data?",
+      "required_passages": [
+        {
+          "id": "meshstandardmaterial-ao-channel-uv-and-color-space",
+          "path": "api/MeshStandardMaterial.md",
+          "start_line": 44,
+          "end_line": 50,
+          "text": "### .aoMap : Texture\n\nThe red channel of this texture is used as the ambient occlusion map. Requires a second set of UVs.\n\n`aoMap` represents non-color data. Any texture assigned must have `texture.colorSpace = NoColorSpace` (default).\n\nDefault is `null`.",
+          "text_sha256": "de442a3a0ccfa4940a596c4453ce15e6baa3e374876861b7d4a5c4cde73c9279"
+        }
+      ]
+    },
+    {
+      "id": "F5",
+      "query": "When a RenderTarget is no longer used, what releases its GPU resources?",
+      "required_passages": [
+        {
+          "id": "rendertarget-dispose-resources-and-timing",
+          "path": "api/RenderTarget.md",
+          "start_line": 181,
+          "end_line": 183,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.",
+          "text_sha256": "469d5137df0be6285940c60775251de7b10bbfc6419b92f9f562c5a4e8ee450e"
+        }
+      ]
+    },
+    {
+      "id": "F6",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "required_passages": [
+        {
+          "id": "ccdikhelper-dispose-and-explicit-base-link",
+          "path": "api/CCDIKHelper.md",
+          "start_line": 67,
+          "end_line": 71,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\n**Overrides:** [Object3D#dispose](Object3D.md#dispose)",
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872"
+        },
+        {
+          "id": "object3d-dispose-separate-shared-assets",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text": "### .dispose()\n\nFrees the GPU-related resources allocated by this instance. Call this method whenever this instance is no longer used in your app.\n\nGeometries, materials and textures are potentially shared with other 3D objects and must be disposed of separately.",
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc"
+        }
+      ]
+    }
+  ],
+  "fresh_semantic_notes": [
+    {
+      "id": "F1",
+      "required_semantics": [
+        "Default is true.",
+        "Controls whether rendering affects the depth buffer.",
+        "Disabling depth writing can help layer 2D overlays without z-index artifacts."
+      ],
+      "plausible_distractor": {
+        "path": "api/Material.md",
+        "heading_prefix": ".depthTest",
+        "reason": "Depth testing is a separate property; it does not prove the requested depth-write default or overlay rationale.",
+        "heading_line": 133,
+        "heading": ".depthTest : boolean"
+      }
+    },
+    {
+      "id": "F2",
+      "required_semantics": [
+        "attach adds the given object as a child while maintaining its world transform.",
+        "The method does not support scene graphs having non-uniformly scaled nodes."
+      ],
+      "plausible_distractor": {
+        "path": "api/Object3D.md",
+        "heading_prefix": ".add(",
+        "reason": "Ordinary child addition does not establish the requested world-transform preservation and non-uniform-scale caveat.",
+        "heading_line": 205,
+        "heading": ".add( object : Object3D ) : Object3D"
+      }
+    },
+    {
+      "id": "F3",
+      "required_semantics": [
+        "The upper 3x3 of the supplied 4x4 matrix must be a pure rotation matrix, unscaled.",
+        "Do not claim the implementation validates or rejects inputs; the cited documentation states the prerequisite."
+      ],
+      "plausible_distractor": {
+        "path": "api/Quaternion.md",
+        "heading_prefix": ".setFromEuler(",
+        "reason": "Another quaternion-construction method does not prove the rotation-matrix prerequisite.",
+        "heading_line": 284,
+        "heading": ".setFromEuler( euler : Euler, update : boolean ) : Quaternion"
+      }
+    },
+    {
+      "id": "F4",
+      "required_semantics": [
+        "Uses the red channel.",
+        "Requires a second set of UVs.",
+        "The map is non-color data and the texture colorSpace must be NoColorSpace."
+      ],
+      "plausible_distractor": {
+        "path": "api/MeshStandardMaterial.md",
+        "heading_prefix": ".aoMapIntensity",
+        "reason": "Intensity mentions AO and the red channel but does not establish the second UV set and non-color-data requirement.",
+        "heading_line": 52,
+        "heading": ".aoMapIntensity : number"
+      }
+    },
+    {
+      "id": "F5",
+      "required_semantics": [
+        "Call dispose when the instance is no longer used.",
+        "It frees GPU-related resources allocated by that instance."
+      ],
+      "plausible_distractor": {
+        "path": "api/RenderTarget.md",
+        "heading_prefix": ".setSize(",
+        "reason": "Resizing is a different operation and does not establish the documented disposal requirement.",
+        "heading_line": 189,
+        "heading": ".setSize( width : number, height : number, depth : number )"
+      }
+    },
+    {
+      "id": "F6",
+      "required_semantics": [
+        "The helper method frees GPU-related resources allocated by that instance and should be called when no longer used.",
+        "Its explicit Overrides link points to Object3D.dispose.",
+        "The linked base documentation says geometries, materials and textures can be shared with other objects and must be disposed of separately.",
+        "Do not infer that this subclass never frees its own geometry/material, or that all scene resources are automatically freed."
+      ],
+      "plausible_distractor": {
+        "path": "api/ArrowHelper.md",
+        "heading_prefix": ".dispose(",
+        "reason": "Another helper has near-identical disposal wording, but it is the wrong owner and cannot provide the requested exact CCDIKHelper citation.",
+        "heading_line": 74,
+        "heading": ".dispose()"
+      },
+      "explicit_link": {
+        "syntax": "markdown",
+        "anchor_path": "api/CCDIKHelper.md",
+        "anchor_line": 71,
+        "raw_target": "Object3D.md#dispose",
+        "target_path": "api/Object3D.md",
+        "target_heading": ".dispose()",
+        "target_start_line": 292
+      }
+    }
+  ]
+}

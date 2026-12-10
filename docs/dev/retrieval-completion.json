@@ -1,0 +1,1147 @@
+{
+  "schema": "alpha-conditional-completion-report-v1",
+  "inspection_ref": "ac77a2ffc62018a5db425c518ea0f11956cc0ebd",
+  "fixture_sha256": "0829023bef2c302b481a74cf0067744d4dde16dacd9f4c27f25c386866ccb763",
+  "expected_sha256": "ae2208843b6aa5cb2632604a2ffd89e2da598e59a9bb4a0e31aff553d701ce0d",
+  "integrity_passed": true,
+  "native_queries_replayed": 0,
+  "rows": [
+    {
+      "id": "I2",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "BufferGeometry lookAt",
+      "base_passed": false,
+      "completed_passed": true,
+      "base_preserved": true,
+      "unchanged": false,
+      "added_ids": [
+        "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+      ],
+      "reason": "one_passage_appended",
+      "passages": [
+        {
+          "id": "buffergeometry-lookat-recommendation",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 255,
+          "text_sha256": "e2f581c46509157572cbaf5c8b072fb15e045b77b8ce769bff57128b39e306bc",
+          "eligible_ids": [
+            "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+          ],
+          "base_candidate_ids": [
+            "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+          ],
+          "base_delivered_ids": [
+            "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+          ],
+          "completed_delivered_ids": [
+            "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        },
+        {
+          "id": "object3d-lookat-parent-scale-limitation",
+          "path": "api/Object3D.md",
+          "start_line": 414,
+          "end_line": 418,
+          "text_sha256": "9b9aa4e9151a81f15b08eb729db33fd669e64994d7c8bcf86a5aea803adb28c2",
+          "eligible_ids": [
+            "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [
+            "9d80b501937c9f25f7c1d6287f7a11602b7e691a246d979d65cd3f1f79253c4d"
+          ],
+          "base_matched": false,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 821,
+        "context_packet_utf8": 2405,
+        "citation_frame_utf8": 4399,
+        "delivered_utf8": 6806
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1195,
+        "context_packet_utf8": 3007,
+        "citation_frame_utf8": 4946,
+        "delivered_utf8": 7955
+      },
+      "framed_delta_utf8": 1149,
+      "extra_passage_reads": 1,
+      "extra_passage_utf8_bytes": 374,
+      "source_binding_reads": 1,
+      "source_binding_utf8_bytes": 21056,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 1833.6584629999998,
+          "stats_setup_ms": 717.0479840000044,
+          "search_minus_stats_ms": 1116.6104789999954,
+          "get_context_ms": 0.18117599999823142
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 1.22358499999973,
+        "lookup_ms": 1.6899750000011409,
+        "passage_read_ms": 2.1074420000004466,
+        "completion_ms": 60.516098000000056
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "H5",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "Why can a Raycaster miss a mesh face when the ray approaches it from behind?",
+      "base_passed": true,
+      "completed_passed": true,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "H5-exact-evidence",
+          "path": "api/Raycaster.md",
+          "start_line": 88,
+          "end_line": 88,
+          "text_sha256": "d1b79e69b98a04476e98a043a66c8313da9abdb2433fcb89b8db9160e494c82f",
+          "eligible_ids": [
+            "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+          ],
+          "base_candidate_ids": [
+            "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+          ],
+          "base_delivered_ids": [
+            "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+          ],
+          "completed_delivered_ids": [
+            "8b7dc36e9911b4c426219558e113d523976bcfcbd34d62e6b22cd704ca54ed58"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 4020,
+        "context_packet_utf8": 5959,
+        "citation_frame_utf8": 4427,
+        "delivered_utf8": 10388
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 4020,
+        "context_packet_utf8": 5959,
+        "citation_frame_utf8": 4427,
+        "delivered_utf8": 10388
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 1879.2791500000021,
+          "stats_setup_ms": 699.8944679999986,
+          "search_minus_stats_ms": 1179.3846820000035,
+          "get_context_ms": 1.373053000002983
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.14751200000137032,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 29.48350699999901
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "F5",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "When a RenderTarget is no longer used, what releases its GPU resources?",
+      "base_passed": true,
+      "completed_passed": true,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "rendertarget-dispose-resources-and-timing",
+          "path": "api/RenderTarget.md",
+          "start_line": 181,
+          "end_line": 183,
+          "text_sha256": "469d5137df0be6285940c60775251de7b10bbfc6419b92f9f562c5a4e8ee450e",
+          "eligible_ids": [
+            "3258ec6f663dcedef942a3dd598de65e7049954d5eafb0a85fe1220900c38389"
+          ],
+          "base_candidate_ids": [
+            "3258ec6f663dcedef942a3dd598de65e7049954d5eafb0a85fe1220900c38389"
+          ],
+          "base_delivered_ids": [
+            "3258ec6f663dcedef942a3dd598de65e7049954d5eafb0a85fe1220900c38389"
+          ],
+          "completed_delivered_ids": [
+            "3258ec6f663dcedef942a3dd598de65e7049954d5eafb0a85fe1220900c38389"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1248,
+        "context_packet_utf8": 2805,
+        "citation_frame_utf8": 4395,
+        "delivered_utf8": 7202
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1248,
+        "context_packet_utf8": 2805,
+        "citation_frame_utf8": 4395,
+        "delivered_utf8": 7202
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 1873.7878590000037,
+          "stats_setup_ms": 736.6635130000068,
+          "search_minus_stats_ms": 1137.1243459999969,
+          "get_context_ms": 1.2920719999819994
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.07120700000086799,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 26.99430399999983
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "H3",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "H3-exact-evidence",
+          "path": "api/PerspectiveCamera.md",
+          "start_line": 90,
+          "end_line": 96,
+          "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+          "eligible_ids": [
+            "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+          ],
+          "base_candidate_ids": [
+            "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+          ],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1936,
+        "context_packet_utf8": 3745,
+        "citation_frame_utf8": 4438,
+        "delivered_utf8": 8185
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1936,
+        "context_packet_utf8": 3745,
+        "citation_frame_utf8": 4438,
+        "delivered_utf8": 8185
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 1970.7806999999957,
+          "stats_setup_ms": 785.5473929999935,
+          "search_minus_stats_ms": 1185.2333070000022,
+          "get_context_ms": 1.2753850000008242
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06377599999905215,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 31.513302000001204
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "F6",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "ccdikhelper-dispose-and-explicit-base-link",
+          "path": "api/CCDIKHelper.md",
+          "start_line": 67,
+          "end_line": 71,
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872",
+          "eligible_ids": [
+            "5faf843688b36cd5782aee0fd48c475d8ff237bce7fc80bccfa54d457449552d"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        },
+        {
+          "id": "object3d-dispose-separate-shared-assets",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc",
+          "eligible_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_candidate_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_delivered_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "completed_delivered_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 2742,
+        "context_packet_utf8": 4586,
+        "citation_frame_utf8": 4510,
+        "delivered_utf8": 9098
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 2742,
+        "context_packet_utf8": 4586,
+        "citation_frame_utf8": 4510,
+        "delivered_utf8": 9098
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 2206.2838880000054,
+          "stats_setup_ms": 880.8453549999977,
+          "search_minus_stats_ms": 1325.4385330000077,
+          "get_context_ms": 1.3233309999923222
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06334500000048138,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 26.774081999999908
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "N1",
+      "kind": "fresh-worker",
+      "variant": "full",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "base_passed": false,
+      "completed_passed": true,
+      "base_preserved": true,
+      "unchanged": false,
+      "added_ids": [
+        "6a2c91d022a14ca3d54b5cbb74e4818f04dfe7326e30430e000a3309d014e0f0"
+      ],
+      "reason": "one_passage_appended",
+      "passages": [
+        {
+          "id": "N1-manager-depth-mesh-referral",
+          "path": "api/WebXRManager.md",
+          "start_line": 85,
+          "end_line": 91,
+          "text_sha256": "845e224d1403548b65cafefc287d794e84017c236da020aeb8f356852965d7fb",
+          "eligible_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_candidate_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_delivered_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "completed_delivered_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        },
+        {
+          "id": "N1-depth-plane-visualization",
+          "path": "api/WebXRDepthSensing.md",
+          "start_line": 37,
+          "end_line": 45,
+          "text_sha256": "a1a304a4b99c07a98b95de37dc9847c19cbfca4c1465ea4e8fd3eafa92d4454a",
+          "eligible_ids": [
+            "6a2c91d022a14ca3d54b5cbb74e4818f04dfe7326e30430e000a3309d014e0f0"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [
+            "6a2c91d022a14ca3d54b5cbb74e4818f04dfe7326e30430e000a3309d014e0f0"
+          ],
+          "base_matched": false,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1140,
+        "context_packet_utf8": 2894,
+        "citation_frame_utf8": 4426,
+        "delivered_utf8": 7322
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1302,
+        "context_packet_utf8": 3279,
+        "citation_frame_utf8": 4983,
+        "delivered_utf8": 8264
+      },
+      "framed_delta_utf8": 942,
+      "extra_passage_reads": 1,
+      "extra_passage_utf8_bytes": 162,
+      "source_binding_reads": 1,
+      "source_binding_utf8_bytes": 1160,
+      "timing": {
+        "base": {
+          "kind": "fresh-worker",
+          "search_ms": 1440.4562380000007,
+          "get_context_ms": 1.5441360000004352,
+          "citation_binding_ms": 2.3640359999990324
+        },
+        "base_is_historical": false,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.4826840000005177,
+        "lookup_ms": 1.7609110000012151,
+        "passage_read_ms": 1.6987179999996442,
+        "completion_ms": 35.67842000000019
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "N2",
+      "kind": "fresh-worker",
+      "variant": "full",
+      "query": "What does BloomPass.render do, and what obligation does its overridden base method place on derived passes?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "N2-bloom-render-owner-and-referral",
+          "path": "api/BloomPass.md",
+          "start_line": 82,
+          "end_line": 106,
+          "text_sha256": "29def8a56dafa14bdec5af799dbfca150f4fd1b143b9ddad1b70106510cddb1b",
+          "eligible_ids": [
+            "a3b07c75353326b667671789433d7e16dcb92433b3a14630647fd1d96040b91a"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        },
+        {
+          "id": "N2-derived-render-obligation",
+          "path": "api/Pass.md",
+          "start_line": 59,
+          "end_line": 61,
+          "text_sha256": "fcf9225d2a8c7689747e2e30bcef29f6c780271e208098d70c2a1fbd5fa6d79a",
+          "eligible_ids": [
+            "756d8c0483cbd9c8b813ae6c8e24511be25b9c0c2d83cd68d649565ea5e1916d"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1981,
+        "context_packet_utf8": 3735,
+        "citation_frame_utf8": 4403,
+        "delivered_utf8": 8140
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1981,
+        "context_packet_utf8": 3735,
+        "citation_frame_utf8": 4403,
+        "delivered_utf8": 8140
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "fresh-worker",
+          "search_ms": 1409.223567000001,
+          "get_context_ms": 1.282814000001963,
+          "citation_binding_ms": 3.4920879999990575
+        },
+        "base_is_historical": false,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06561800000054063,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 27.870958999999857
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "N3",
+      "kind": "fresh-worker",
+      "variant": "full",
+      "query": "What does Vector3.normalize do to direction and length, and does it return the same vector?",
+      "base_passed": true,
+      "completed_passed": true,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "N3-normalize-direction-length-and-return",
+          "path": "api/Vector3.md",
+          "start_line": 498,
+          "end_line": 502,
+          "text_sha256": "fb103256bc68a182f0124ae2cb7dc237acc9cdff1ffaa3621d7779261bca79c4",
+          "eligible_ids": [
+            "71556dd52a3c57159b9b4f4432a1f6398294b46fd3ce28dfb77b51c2de6c60c0"
+          ],
+          "base_candidate_ids": [
+            "71556dd52a3c57159b9b4f4432a1f6398294b46fd3ce28dfb77b51c2de6c60c0"
+          ],
+          "base_delivered_ids": [
+            "71556dd52a3c57159b9b4f4432a1f6398294b46fd3ce28dfb77b51c2de6c60c0"
+          ],
+          "completed_delivered_ids": [
+            "71556dd52a3c57159b9b4f4432a1f6398294b46fd3ce28dfb77b51c2de6c60c0"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1842,
+        "context_packet_utf8": 3535,
+        "citation_frame_utf8": 4375,
+        "delivered_utf8": 7912
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1842,
+        "context_packet_utf8": 3535,
+        "citation_frame_utf8": 4375,
+        "delivered_utf8": 7912
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "fresh-worker",
+          "search_ms": 1584.2885940000015,
+          "get_context_ms": 1.309560000001511,
+          "citation_binding_ms": 3.1550309999984165
+        },
+        "base_is_historical": false,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.1583759999994072,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 33.511843000000226
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "N4",
+      "kind": "fresh-worker",
+      "variant": "full",
+      "query": "What does ViewHelper.dispose do, including the limitations of the method it overrides?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "N4-viewhelper-dispose-and-referral",
+          "path": "api/ViewHelper.md",
+          "start_line": 59,
+          "end_line": 63,
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872",
+          "eligible_ids": [
+            "4b151b0c4eaf4f5892e7eac4754c285aeee1e4ced51874fd6e7add0e9fdb51f2"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        },
+        {
+          "id": "N4-object3d-shared-resource-caveat",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc",
+          "eligible_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1332,
+        "context_packet_utf8": 2984,
+        "citation_frame_utf8": 4379,
+        "delivered_utf8": 7365
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1332,
+        "context_packet_utf8": 2984,
+        "citation_frame_utf8": 4379,
+        "delivered_utf8": 7365
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "fresh-worker",
+          "search_ms": 1463.0487269999976,
+          "get_context_ms": 1.2630189999981667,
+          "citation_binding_ms": 1.9721610000015062
+        },
+        "base_is_historical": false,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06593900000007125,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 30.664894000001368
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "N5",
+      "kind": "fresh-core",
+      "variant": "target_denied",
+      "query": "What does WebXRManager.getDepthSensingMesh return, and what does its linked mesh method actually visualize?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "not_eligible_or_missing_document",
+      "passages": [
+        {
+          "id": "N5-manager-depth-mesh-referral",
+          "path": "api/WebXRManager.md",
+          "start_line": 85,
+          "end_line": 91,
+          "text_sha256": "845e224d1403548b65cafefc287d794e84017c236da020aeb8f356852965d7fb",
+          "eligible_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_candidate_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_delivered_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "completed_delivered_ids": [
+            "de48dd429645dd306a2e9a58ea2b672298ad041e5a82a5ed1aa001792fcb1489"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        },
+        {
+          "id": "N5-depth-plane-visualization",
+          "path": "api/WebXRDepthSensing.md",
+          "start_line": 37,
+          "end_line": 45,
+          "text_sha256": "a1a304a4b99c07a98b95de37dc9847c19cbfca4c1465ea4e8fd3eafa92d4454a",
+          "eligible_ids": [],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1140,
+        "context_packet_utf8": 2894,
+        "citation_frame_utf8": 4426,
+        "delivered_utf8": 7322
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1140,
+        "context_packet_utf8": 2894,
+        "citation_frame_utf8": 4426,
+        "delivered_utf8": 7322
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "fresh-core-target-scope-control",
+          "search_ms": 1311.9964839999993
+        },
+        "base_is_historical": false,
+        "metadata_view_build_ms": 7.777899000000616,
+        "trigger_ms": 0.13587399999960326,
+        "lookup_ms": 1.7287710000018706,
+        "passage_read_ms": 0,
+        "completion_ms": 27.7285120000015
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    }
+  ],
+  "controls": [
+    {
+      "id": "AC0",
+      "reason": "already_selected",
+      "passed": true,
+      "extra_passage_reads": 0,
+      "unchanged": true,
+      "base_framed_utf8": 1994
+    },
+    {
+      "id": "AM0",
+      "reason": "ambiguous_heading",
+      "passed": true,
+      "extra_passage_reads": 0,
+      "unchanged": true,
+      "base_framed_utf8": 1040
+    },
+    {
+      "id": "SC0",
+      "reason": "not_eligible_or_missing_document",
+      "passed": true,
+      "extra_passage_reads": 0,
+      "unchanged": true,
+      "base_framed_utf8": 1052
+    },
+    {
+      "id": "F6_AM0",
+      "reason": "ambiguous_heading",
+      "passed": true,
+      "extra_passage_reads": 0,
+      "unchanged": true,
+      "base_framed_utf8": 1116
+    }
+  ],
+  "qualification": {
+    "fresh_gains": [
+      "N1"
+    ],
+    "lost_complete_cases": [],
+    "required_incomplete": [],
+    "base_complete_preservation_failures": [],
+    "main_control_failures": [],
+    "derived_controls_passed": true,
+    "scope_leaks": 0,
+    "budget_overruns": [],
+    "every_base_pick_preserved": true,
+    "passed": true
+  },
+  "journal": {
+    "events": 69,
+    "independently_recomputed_complete_response_digests": 6
+  },
+  "separate_diagnostics": [
+    {
+      "id": "H3",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "Can I set a PerspectiveCamera's near clipping plane to zero?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "H3-exact-evidence",
+          "path": "api/PerspectiveCamera.md",
+          "start_line": 90,
+          "end_line": 96,
+          "text_sha256": "f9743ce2d8a29ba901ba67774098b224bc6724001b7a446b28938f864b10081a",
+          "eligible_ids": [
+            "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+          ],
+          "base_candidate_ids": [
+            "004e5ce33012bb32f63b2ff59cab79a921cb51e63af280f23ddfe0315d3d9755"
+          ],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 1936,
+        "context_packet_utf8": 3745,
+        "citation_frame_utf8": 4438,
+        "delivered_utf8": 8185
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 1936,
+        "context_packet_utf8": 3745,
+        "citation_frame_utf8": 4438,
+        "delivered_utf8": 8185
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 1970.7806999999957,
+          "stats_setup_ms": 785.5473929999935,
+          "search_minus_stats_ms": 1185.2333070000022,
+          "get_context_ms": 1.2753850000008242
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06377599999905215,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 31.513302000001204
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    },
+    {
+      "id": "F6",
+      "kind": "retained-C",
+      "variant": "full",
+      "query": "What does CCDIKHelper.dispose promise to free, and what limitation does the disposal method it overrides state about shared geometries, materials and textures?",
+      "base_passed": false,
+      "completed_passed": false,
+      "base_preserved": true,
+      "unchanged": true,
+      "added_ids": [],
+      "reason": "no_trigger",
+      "passages": [
+        {
+          "id": "ccdikhelper-dispose-and-explicit-base-link",
+          "path": "api/CCDIKHelper.md",
+          "start_line": 67,
+          "end_line": 71,
+          "text_sha256": "6bb565129b720bbf20f4c21dcbd39c5f756ce7d15dd57a6c3bad7cdfd6b16872",
+          "eligible_ids": [
+            "5faf843688b36cd5782aee0fd48c475d8ff237bce7fc80bccfa54d457449552d"
+          ],
+          "base_candidate_ids": [],
+          "base_delivered_ids": [],
+          "completed_delivered_ids": [],
+          "base_matched": false,
+          "completed_matched": false
+        },
+        {
+          "id": "object3d-dispose-separate-shared-assets",
+          "path": "api/Object3D.md",
+          "start_line": 292,
+          "end_line": 296,
+          "text_sha256": "2271b43d442f01817191fee3b0cdbcbf60d352267af0c339e3c3aab4b3eb3bcc",
+          "eligible_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_candidate_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_delivered_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "completed_delivered_ids": [
+            "f6425012a13f61ac682f81bbda9f01c208fe420bac9d8ba809722dc844c91ae8"
+          ],
+          "base_matched": true,
+          "completed_matched": true
+        }
+      ],
+      "base_bytes": {
+        "selected_bodies_utf8": 2742,
+        "context_packet_utf8": 4586,
+        "citation_frame_utf8": 4510,
+        "delivered_utf8": 9098
+      },
+      "completion_bytes": {
+        "selected_bodies_utf8": 2742,
+        "context_packet_utf8": 4586,
+        "citation_frame_utf8": 4510,
+        "delivered_utf8": 9098
+      },
+      "framed_delta_utf8": 0,
+      "extra_passage_reads": 0,
+      "extra_passage_utf8_bytes": 0,
+      "source_binding_reads": 0,
+      "source_binding_utf8_bytes": 0,
+      "timing": {
+        "base": {
+          "kind": "historical-retained-C",
+          "search_ms": 2206.2838880000054,
+          "stats_setup_ms": 880.8453549999977,
+          "search_minus_stats_ms": 1325.4385330000077,
+          "get_context_ms": 1.3233309999923222
+        },
+        "base_is_historical": true,
+        "metadata_view_build_ms": 8.333569999999781,
+        "trigger_ms": 0.06334500000048138,
+        "lookup_ms": 0,
+        "passage_read_ms": 0,
+        "completion_ms": 26.774081999999908
+      },
+      "budgets": {
+        "base": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "completion": {
+          "slots": true,
+          "source_cap": true,
+          "estimated": true,
+          "framed": true
+        },
+        "passed": true
+      }
+    }
+  ],
+  "totals": {
+    "cases": 10,
+    "base_complete": 3,
+    "completed_complete": 5,
+    "extra_passage_reads": 2,
+    "base_framed_utf8": 79740,
+    "completed_framed_utf8": 81831
+  },
+  "limits": [
+    "Exact source evidence and framing are audited, not generated answers or model tokens.",
+    "Retained baseline timings are historical and are not added to newly measured completion times.",
+    "Compacted search/load/full-core response hashes cannot all be recomputed from their compact representations."
+  ],
+  "raw_sha256": "cf90bd0b963bf64b16ef5e8779e3012a92e605ba2d3d5937396f640494f6afe6",
+  "raw_bytes": 1069487
+}
