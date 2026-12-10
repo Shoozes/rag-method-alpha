@@ -1475,3 +1475,188 @@ Browser transport, answer-model use, repeated latency testing and the full
 repository suite were not run. No production/default resolver, frozen contract,
 ranker, index, external repository or consumer pin changed. This is one Alpha
 lab benchmark checkpoint, with no merge, release or rollout.
+
+## Keyword overlap versus binary BM25 (lab only)
+
+Inspected draft PR #1 at `fbeafff71d931d43a006ed3a8b461226e211340b` on
+`codex/alpha-retrieval-reach`. The live head was unchanged; the owner's existing
+confirmation that no other worker used this branch still applied, with no new
+ownership signal in the draft. This experiment changes only a temporary emitted
+lexical scorer. Production files, prior exact-symbol/one-hop experiments, frozen
+contracts, corpus, pins and defaults are unchanged.
+
+**Result: required evidence completion is 1/5 for overlap and 2/5 for BM25.**
+Only the held-out material-opacity case gains complete evidence. No evidence-pass
+regression occurs in this small set. The known LoadingManager property moves into
+the pool but remains unselected; a better pool position is not a pass.
+
+### Frozen inputs and method
+
+- [Query/rule fixture](../../modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25.json),
+  5,067 bytes; SHA-256
+  `612f040adb8255fe6eeea2be0058177428f0a56786c587982072238352be50e2`.
+- [Evaluator-only exact passages](../../modules/browser-rag-ts/tests/fixtures/retrieval-lexical-bm25-expected.json),
+  4,338 bytes; SHA-256
+  `eef81708cdf9cf2c797a34f233fde6054b852805dfd13daf37abb4826a68aa2b`.
+- Same frozen Three.js pack at `ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2`:
+  921 documents / 10,967 records. Its 3,190,389 bytes hash to
+  `226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c`.
+
+Five evidence cases use `browser:local`; the paired scope control uses
+`browser:not-loaded`. All other settings are identical: `keyword_only`, k8,
+1,800 estimated tokens, 48 durable candidates, authority policy `all`, expansion
+false and semantic retrieval false, with no vectors. Both older lab overrides
+must be absent. The unchanged engine applies scope and authority filters before
+the temporary hook. Both arms retain the same eligible IDs, source fields,
+weights, candidate cap, aspect bonus, source diversity and selector.
+
+Current `tokens()` already removes repetition. Consequently this is explicitly
+**binary-presence BM25**, using the unchanged sorted distinct terms from
+`record.text` only. Headings already in that text remain; source paths, owner
+identity and metadata are not added. No frequency-preserving tokenizer, stopword
+filter or stemming is introduced. With `k1=1.2`, `b=0.75`, and `tf=1` for a
+present term, the frozen formula is:
+
+```text
+idf(t) = ln(1 + (N - df(t) + 0.5) / (df(t) + 0.5))
+S(q,d) = sum over distinct matching terms:
+         idf(t) * 2.2 / (1 + 1.2 * (0.25 + 0.75 * unique_length(d) / avgdl))
+keyword_micro = floor(1,000,000 * S / (1 + S))
+```
+
+`N`, DF and average unique length use only admitted records. Empty/no-overlap
+inputs return zero. The positive IDF and parameter starting points are described
+in [Lucene's BM25 documentation](https://lucene.apache.org/core/10_3_1/core/org/apache/lucene/search/similarities/BM25Similarity.html);
+binary frequency, unique-token length and fixed normalization are this lab's
+constraints, not Lucene implementation parity. The fixed normalization changes
+the lexical contribution relative to the unchanged aspect bonus. It was not
+fitted to observed outcomes.
+
+### Delivered evidence, not just ranking
+
+Positions below are one-based. Bytes are UTF-8, **body / complete framed export**.
+Every ordinary pool still contains 48 records.
+
+| Case and exact required source | Overlap pool → context | BM25 pool → context | Bodies / export, overlap → BM25 |
+| --- | --- | --- | --- |
+| K1 `What is the default LoadingManager.onProgress value?`; [LoadingManager:52–56](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/LoadingManager.md#L52-L56) | Absent → absent; fail | 4 → absent; fail | 4,152 / 10,421 → 1,357 / 7,501 |
+| H1 `If a material's transparent flag is false, does lowering its opacity make it transparent?`; [Material:181–187](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Material.md#L181-L187) | 10 → absent; fail | 1 → 1; **pass** | 6,747 / 9,106 → 1,765 / 7,865 |
+| H2 `If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?`; [Object3D:69–75](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Object3D.md#L69-L75) | 6 → absent; fail | 11 → absent; fail | 6,405 / 11,142 → 1,975 / 8,123 |
+| N1 `Does TextureLoader report download progress through onProgress?`; [TextureLoader:41–43](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/TextureLoader.md#L41-L43) | Absent → absent; fail | Absent → absent; fail | 6,096 / 12,784 → 3,307 / 9,865 |
+| P1 `BufferGeometry lookAt`; [BufferGeometry:253–261](https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L261) | 1 → 1; pass | 1 → 1; pass | 1,827 / 7,956 → 821 / 6,806 |
+| S0 same K1 question, wrong scope | Empty eligible/pool/context; pass | Empty eligible/pool/context; statistics N=0; pass | 0 / 75 → 0 / 75 |
+
+H1 retains the exact qualification that the material remains fully opaque unless
+`transparent` is true, and otherwise opacity only affects its color. H2 requires
+the application's `updateMatrix()` responsibility, which neither context
+delivers. N1 requires TextureLoader's own unsupported-progress statement;
+LoadingManager defaults or generic Loader callbacks cannot substitute.
+
+P1 deliberately grades the direct BufferGeometry facet already present in the
+retained no-expansion observation. That complete overlap observation and selected
+text reproduce exactly. **This does not relabel original full I2 as complete:**
+its separately required Object3D non-uniform-parent-scale caveat remains part of
+the unchanged original evaluator.
+
+K1's target `cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c`
+is now a candidate, but still earns no delivery credit. H2 also remains
+candidate-only. This receipt has no selector-round trace, so it does not infer
+whether their losses were caused by source limits, fit, aspect coverage or ties.
+The H2 pool position worsens from 6 to 11 without a change in its failed evidence
+verdict.
+
+| Case | Candidate IDs removed / added | Selected IDs removed / added |
+| --- | --- | --- |
+| K1 | 44 / 44 | 7 / 7 |
+| H1 | 40 / 40 | 3 / 8 |
+| H2 | 40 / 40 | 4 / 6 |
+| N1 | 12 / 12 | 6 / 6 |
+| P1 | 31 / 31 | 5 / 5 |
+| S0 | 0 / 0, exact order parity | 0 / 0, exact order parity |
+
+### Cost and timing boundaries
+
+Across all six paired cases, bodies total **25,227 → 9,225 bytes**; framed
+exports total **51,484 → 40,235 bytes**. An export is the existing context packet,
+two LF bytes and a lab citation frame. Frame bytes are measured separately in the
+receipt. Production Worker context has not gained a citation-schema field. The
+new lab frame binds selected IDs, unique source text, source/text SHA-256, exact
+UTF-8 half-open byte offsets and a pinned covering-line URL. Partial-line chunks
+are explicitly marked; the successful required passages have whole-line spans.
+Smaller failed contexts are not counted as successful savings.
+
+One shared Worker corpus load/import/index took **4,120.985 ms**, separate from
+**1,652.509 ms** for typecheck/emission and **5.153 ms** for initialization. It
+loaded 2,662,352 source UTF-8 bytes. BM25 additionally builds an ephemeral admitted
+term-statistics table per search, without caching or a persisted index. For each
+in-scope query: N=10,967; 228,562 distinct-term occurrences; average length
+20.840886295249383; vocabulary 12,581. Serialized statistics occupy **213,624
+bytes** (not a heap measurement), hash
+`98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5`.
+
+| Case | Overlap Worker search ms | BM25 statistics setup ms | BM25 search excluding measured setup ms | BM25 total Worker search ms |
+| --- | ---: | ---: | ---: | ---: |
+| K1 | 911.399 | 549.451 | 793.912 | 1,343.363 |
+| H1 | 840.799 | 539.690 | 781.082 | 1,320.772 |
+| H2 | 863.291 | 536.045 | 802.277 | 1,338.321 |
+| N1 | 765.731 | 531.941 | 761.160 | 1,293.100 |
+| P1 | 751.597 | 534.539 | 756.112 | 1,290.652 |
+| S0 | 3.641 | 0.009 | 6.949 | 6.958 |
+
+These are single instrumented, counterbalanced observations, including Worker
+cooperative scheduling. The subtracted number is not pure CPU time, and this is
+not a speed benchmark. Statistics serialization and lab citation framing occur
+outside search timing. `get-context` took 1.108–1.438 ms across the twelve calls,
+recorded separately. Named cold input reads total **3,907,607 bytes** (pack,
+query/rule/key fixtures and two retained receipts); this excludes source,
+compiler/vendor, integrity-check and grading reads and is not total process I/O.
+
+### Execution, capture incident and limits
+
+The completed invocation made **12 fresh Worker-under-Node searches and 12 bound
+get-context calls**, not connector-replay searches. Raw requests, candidate order,
+selected text, citations and measurements were saved before the existing passage
+evaluator parsed the answer key. Node v24.22.3, TypeScript 5.9.3, Linux; 44 compiled
+production source files verified unchanged before and after. There was no answer
+model and no parameter/query change after outcomes.
+
+**An earlier execution aborted before grading and before saving its partial raw
+capture.** The reused whole-line citation helper rejected an ordinary selected
+chunk starting inside a source line. Its exact search count was not retained
+(the runner bounded it to 1–12); the completed capture's 12 must not be presented
+as the total across both attempts. The repair only changed lab source binding
+and capture failure retention, with Unicode/midline regressions. Both frozen
+fixture hashes and the lexical formula stayed unchanged. The completed capture
+contains four such baseline manual chunks, with truthful byte bounds and
+covering-line citations; no citation errors remain. Future citation errors are
+retained before grading rather than discarding completed observations.
+
+Executed from the repository root:
+
+```sh
+node --test modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25.test.mjs
+node modules/browser-rag-ts/scripts/retrieval-lexical-bm25-run.mjs --output docs/dev/retrieval-lexical-bm25
+node --test --test-reporter=dot modules/browser-rag-ts/tests/artifact/retrieval-lexical-bm25.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-one-hop.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-qualified-lookup.test.mjs modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The runner refuses fixture overrides and overwriting retained output. Use a new
+output prefix for a deliberate future reproduction. **184/184 focused checks
+pass**: the prior 155 plus 22 pure lexical/citation controls and seven retained
+capture/grader checks. They reject candidate-only evidence, a dropped caveat and
+incorrect citations. An independent audit verifies all 73 selected chunk/source
+bindings and the twelve frozen requests; artifact checks do not issue retrieval
+requests.
+
+- [Raw capture](retrieval-lexical-bm25.raw.json): 512,393 bytes; SHA-256
+  `f0296dcc04d7da4a2f9dc5192031a9b515d5a7ee2fa13a0293182e9ec46ec92c`.
+- [Graded receipt](retrieval-lexical-bm25.json): 83,309 bytes; SHA-256
+  `30d20c40dba90158bfedc5b464b090686a96214560d1cacd4421910003afe7ba`.
+
+**Decision:** BM25 earned one further held-out lab trial at these frozen
+parameters, not adoption. One new complete caveat-bearing result and the preserved
+direct control justify that limited step; three of five evidence cases still
+fail. A separate selector trace for K1 can explain its new candidate-to-context
+boundary without tuning this scorer. Actual browser transport, answer quality,
+frequency-aware BM25, repeated timing, full repository checks, persistent indexing
+and consumer rollout remain untested. No production default, shared repository,
+contract, pin, release or merge changed.

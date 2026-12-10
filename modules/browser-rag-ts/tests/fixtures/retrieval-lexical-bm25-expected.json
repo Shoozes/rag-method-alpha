@@ -1,0 +1,103 @@
+{
+  "schema": "rag-method-retrieval-reach-expected-v1",
+  "corpus": {
+    "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+    "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+    "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+    "document_count": 921
+  },
+  "sources": [
+    {
+      "path": "api/LoadingManager.md",
+      "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6"
+    },
+    {
+      "path": "api/Material.md",
+      "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec"
+    },
+    {
+      "path": "api/Object3D.md",
+      "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110"
+    },
+    {
+      "path": "api/TextureLoader.md",
+      "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c"
+    },
+    {
+      "path": "api/BufferGeometry.md",
+      "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095"
+    }
+  ],
+  "cases": [
+    {
+      "id": "K1",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "required_passages": [
+        {
+          "id": "K1-exact-evidence",
+          "path": "api/LoadingManager.md",
+          "start_line": 52,
+          "end_line": 56,
+          "text": "### .onProgress : function | undefined\n\nExecutes when single items have been loaded.\n\nDefault is `undefined`.",
+          "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940"
+        }
+      ]
+    },
+    {
+      "id": "H1",
+      "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+      "required_passages": [
+        {
+          "id": "H1-exact-evidence",
+          "path": "api/Material.md",
+          "start_line": 181,
+          "end_line": 187,
+          "text": "### .opacity : number\n\nDefines how transparent the material is. A value of `0.0` indicates fully transparent, `1.0` is fully opaque.\n\nIf the [Material#transparent](Material.md#transparent) is not set to `true`, the material will remain fully opaque and this value will only affect its color.\n\nDefault is `1`.",
+          "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd"
+        }
+      ]
+    },
+    {
+      "id": "H2",
+      "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+      "required_passages": [
+        {
+          "id": "H2-exact-evidence",
+          "path": "api/Object3D.md",
+          "start_line": 69,
+          "end_line": 75,
+          "text": "### .matrixAutoUpdate : boolean\n\nWhen set to `true`, the engine automatically computes the local matrix from position, rotation and scale every frame. If set to `false`, the app is responsible for recomputing the local matrix by calling `updateMatrix()`.\n\nThe default values for all 3D objects is defined by `Object3D.DEFAULT_MATRIX_AUTO_UPDATE`.\n\nDefault is `true`.",
+          "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a"
+        }
+      ]
+    },
+    {
+      "id": "N1",
+      "query": "Does TextureLoader report download progress through onProgress?",
+      "required_passages": [
+        {
+          "id": "N1-exact-evidence",
+          "path": "api/TextureLoader.md",
+          "start_line": 41,
+          "end_line": 43,
+          "text": "**onProgress**\n\nUnsupported in this loader.",
+          "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb"
+        }
+      ]
+    },
+    {
+      "id": "P1",
+      "query": "BufferGeometry lookAt",
+      "required_passages": [
+        {
+          "id": "P1-exact-evidence",
+          "path": "api/BufferGeometry.md",
+          "start_line": 253,
+          "end_line": 261,
+          "text": "### .lookAt( vector : Vector3 ) : BufferGeometry\n\nRotates the geometry to face a point in 3D space. This is typically done as a one time operation, and not during a loop. Use [Object3D#lookAt](Object3D.md#lookAt) for typical real-time mesh rotation.\n\n**vector**\n\nThe target point.\n\n**Returns:** A reference to this instance.",
+          "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0"
+        }
+      ]
+    }
+  ]
+}

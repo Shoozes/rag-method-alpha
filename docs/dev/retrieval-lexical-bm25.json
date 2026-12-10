@@ -1,0 +1,1883 @@
+{
+  "inspection_ref": "fbeafff71d931d43a006ed3a8b461226e211340b",
+  "lane": "fresh-worker-under-node-with-temporary-lexical-hook",
+  "fixture_sha256": "612f040adb8255fe6eeea2be0058177428f0a56786c587982072238352be50e2",
+  "expected_sha256": "eef81708cdf9cf2c797a34f233fde6054b852805dfd13daf37abb4826a68aa2b",
+  "raw_capture_sha256": "f0296dcc04d7da4a2f9dc5192031a9b515d5a7ee2fa13a0293182e9ec46ec92c",
+  "raw_capture_bytes": 512393,
+  "capture_before_grading": true,
+  "unchanged_production_sources": true,
+  "unchanged_prior_lab_files": true,
+  "equal_admitted_records": true,
+  "overlap_retained_P1_observation_parity": true,
+  "search_calls": 12,
+  "corpus_loads": 1,
+  "evaluations": {
+    "overlap": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/LoadingManager.md",
+          "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+          "verified": true
+        },
+        {
+          "path": "api/Material.md",
+          "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        },
+        {
+          "path": "api/TextureLoader.md",
+          "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+          "verified": true
+        },
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 5,
+        "passed": 1,
+        "failed": 4
+      },
+      "results": [
+        {
+          "id": "K1",
+          "query": "What is the default LoadingManager.onProgress value?",
+          "query_id": "lexical-3",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "K1-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "K1-exact-evidence",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        },
+        {
+          "id": "H1",
+          "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+          "query_id": "lexical-9",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H1-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H1-exact-evidence",
+              "path": "api/Material.md",
+              "start_line": 181,
+              "end_line": 187,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "eligible_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "candidate_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+          "query_id": "lexical-11",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H2-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H2-exact-evidence",
+              "path": "api/Object3D.md",
+              "start_line": 69,
+              "end_line": 75,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "eligible_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "candidate_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "N1",
+          "query": "Does TextureLoader report download progress through onProgress?",
+          "query_id": "lexical-17",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "N1-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "N1-exact-evidence",
+              "path": "api/TextureLoader.md",
+              "start_line": 41,
+              "end_line": 43,
+              "source_content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+              "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "eligible_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        },
+        {
+          "id": "P1",
+          "query": "BufferGeometry lookAt",
+          "query_id": "lexical-19",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    },
+    "bm25_binary": {
+      "schema": "rag-method-retrieval-reach-evaluation-v1",
+      "corpus": {
+        "identity_sha256": "845ef40e642ed05c1fee4c7037e8c277490a79770110aeb966671f2f1f939fe7",
+        "source_revision": "ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2",
+        "pack_sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c",
+        "document_count": 921
+      },
+      "source_checks": [
+        {
+          "path": "api/LoadingManager.md",
+          "content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+          "verified": true
+        },
+        {
+          "path": "api/Material.md",
+          "content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+          "verified": true
+        },
+        {
+          "path": "api/Object3D.md",
+          "content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+          "verified": true
+        },
+        {
+          "path": "api/TextureLoader.md",
+          "content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+          "verified": true
+        },
+        {
+          "path": "api/BufferGeometry.md",
+          "content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+          "verified": true
+        }
+      ],
+      "summary": {
+        "cases": 5,
+        "passed": 2,
+        "failed": 3
+      },
+      "results": [
+        {
+          "id": "K1",
+          "query": "What is the default LoadingManager.onProgress value?",
+          "query_id": "lexical-5",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "K1-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "K1-exact-evidence",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "H1",
+          "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+          "query_id": "lexical-7",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "H1-exact-evidence",
+              "path": "api/Material.md",
+              "start_line": 181,
+              "end_line": 187,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd",
+              "matched": true,
+              "context_chunk_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "indexed_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "eligible_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "candidate_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "selected_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        },
+        {
+          "id": "H2",
+          "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+          "query_id": "lexical-13",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "H2-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "H2-exact-evidence",
+              "path": "api/Object3D.md",
+              "start_line": 69,
+              "end_line": 75,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "eligible_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "candidate_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected"
+            }
+          ]
+        },
+        {
+          "id": "N1",
+          "query": "Does TextureLoader report download progress through onProgress?",
+          "query_id": "lexical-15",
+          "passed": false,
+          "evidence_complete": false,
+          "receipt_errors": [],
+          "missing_passage_ids": [
+            "N1-exact-evidence"
+          ],
+          "passages": [
+            {
+              "id": "N1-exact-evidence",
+              "path": "api/TextureLoader.md",
+              "start_line": 41,
+              "end_line": 43,
+              "source_content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+              "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "eligible_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate"
+            }
+          ]
+        },
+        {
+          "id": "P1",
+          "query": "BufferGeometry lookAt",
+          "query_id": "lexical-21",
+          "passed": true,
+          "evidence_complete": true,
+          "receipt_errors": [],
+          "missing_passage_ids": [],
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context"
+            }
+          ]
+        }
+      ]
+    }
+  },
+  "results": [
+    {
+      "id": "K1",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "kind": "known_miss",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "K1-exact-evidence",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate",
+              "candidate_positions": [],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1303,
+          "bytes": {
+            "selected_bodies_utf8": 4152,
+            "context_packet_utf8": 6005,
+            "citation_frame_utf8": 4414,
+            "delivered_utf8": 10421,
+            "get_context_response_json_utf8": 6552
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 911.3992169999992,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 911.3992169999992,
+            "get_context_elapsed_ms": 1.4382610000002387
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "K1-exact-evidence",
+              "path": "api/LoadingManager.md",
+              "start_line": 52,
+              "end_line": 56,
+              "source_content_sha256": "0334a55dba9fcd3c4442d186c739ffad100a6f5fde926a00a9a68d500c61e5e6",
+              "text_sha256": "fd07ff0776299c20b36913fc5893d992ca923e676f918e0a9ea5003cc1042940",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "eligible_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "candidate_record_ids": [
+                "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                4
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 602,
+          "bytes": {
+            "selected_bodies_utf8": 1357,
+            "context_packet_utf8": 3104,
+            "citation_frame_utf8": 4395,
+            "delivered_utf8": 7501,
+            "get_context_response_json_utf8": 3510
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1343.3630930000008,
+            "bm25_stats_setup_ms": 549.4510409999993,
+            "search_excluding_measured_setup_ms": 793.9120520000015,
+            "get_context_elapsed_ms": 1.266512000000148
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "default",
+                "df": 2648
+              },
+              {
+                "term": "is",
+                "df": 4301
+              },
+              {
+                "term": "loadingmanager",
+                "df": 72
+              },
+              {
+                "term": "onprogress",
+                "df": 68
+              },
+              {
+                "term": "the",
+                "df": 7423
+              },
+              {
+                "term": "value",
+                "df": 987
+              },
+              {
+                "term": "what",
+                "df": 56
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "ef257a30ac4b24a8606f448d8eb88a2f60dd34bce6eecbd809ca4d282cf0f3d7",
+            "8f20ad38fe42a364736e7a3a6587bced868ea5c71ab11f134d95144ade369e38",
+            "89513cc7cbc785436bf21dd812a2fd56008d78ee46d825d14f9ed5bd681e682a",
+            "bbe8f94579e71db2d0820c8d54691873eec7b4aae2c64588b1da286089180ea2",
+            "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+            "cc243feb91a8191a9fbee667e75904b039bd421ac4d8a7470577ffc8718e9d16",
+            "a7893e6f7d2f385be59513841bedc6c3a57ca965186a6a47e574c1ca6d4da829",
+            "21a754c22478c13bb9d061a67e20af3cdb8ce7ef2b441faef32b047306fccf10",
+            "9ebe8a0d8a8322a1fa72cac067d504f9a303c21521682a3254838a3381e3f111",
+            "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782",
+            "34f7a1686e35ac0f60842eb21d1476340ce908a85c3c77f3ece9d6dc540c9bc3",
+            "66d9152f855627149624968871b117dbd11d8219921725bd95aac173ee0c2a84",
+            "b938c56a0b5c55ecb9f7b058dca59def4c30e0a00c989642355231b61727381b",
+            "a06c16bf840162782645064d195e8a3ec76a4961d0eea510322434d3ff6ae8d1",
+            "84b6de5dda9fe23f083370f8f5f0c79b5a296e61c554476733c7d702bb4ea3ff",
+            "ee853b9b3f1336cc06288361a682ef64e2568b68e4c59d077b5632f0616aa69e",
+            "5968429f4fcd5471125d34b7d663ab90a82aa08df91b5731c4e8b970541a2e6c",
+            "4ef22ca4df746f52a4c1519d2e403b5b0f4f491764c369fbc692e44fec439f5d",
+            "2ce5537c373dbdbb946fd61e2845b949227d0ac7389cdf1b64e0317c484fa4c8",
+            "6a439cf75ddc0d4ba667bc1ea1f4d2b8a13801041e0c8c0e69bac1f859c8b4e7",
+            "8c8df4fe16773db203288dfa7a8e163f8fb1a9689b7c994487c67db8b24a157f",
+            "f5676e427d2f494d039c53ab18e41582a5f9a6389aa26135f7fe70f6ef4c8572",
+            "a7ab572fa3a01ddd23f24498a10672fb3c7be4b37ab1138bd6189c66f4154cff",
+            "3f153dc74101ccb6120488edec86c9fddd950fb58aaa9e2c5ed22c1ae778adf2",
+            "bb624b6d9366974b0bca898d04a76b7785eb0f00dd27faf7b262a3d616540cb2",
+            "46cf0b0564d81ade4b1820ebcb2314a465e7092622f90b553d9673772d1cb40a",
+            "ec50813b68db9592867a0c3a595c622a816683d0278882fa3735dbf7f8dde1e5",
+            "7c736116f7e805b38410f1af51c8d79c4ffb75262af371c0e1336c478a36bc8e",
+            "d9ccdbc2edaaa1e4b491eb977c03e312d23d095d229418d82ab68a067a3a1759",
+            "4325fb12a07c87798e519edef96d6d66f704bc23b6308d0cd1e5874f81ab2739",
+            "40c503d0eb876ecaff4751ef52342267d7371468975ea8eb6f00b151676e87e9",
+            "ea1e7fadcd3bac6eac15747de84ebfae14ee96af5ca42e6b136e512e340479c0",
+            "2515207053b584cca2faf4ed1a0362b58d6cd39c069dd5ad08a9fafcb5591213",
+            "bfd2de22c84a9afa621b81363cd763da056d1feb2d0e49973ee22eafb11eeb44",
+            "9daed7dcdc42b01efc0102903ae3a8f21c92d85444453b01b7e7d6b306d9f6f3",
+            "cb736c3e0cd314db8fe0914573fc2101652a04a97eae4f237d2c6e738a054391",
+            "2556b85f9879b359c8d40d0a3de962f2e673185396cc209e1eb4ff53ccf7eb13",
+            "fa755194a2a90d068554dd7b4b0b94b613654e19caa58cd56ca467393ce1369b",
+            "66e3989eaa7eb938a355b5f0ea5275dcfca61aa18e6b11afe23a6514bd446dc0",
+            "d56905ccddaa2cddecc8ac73579a8b952df5ab00817b0a8b18d4057f2343b842",
+            "2623a71f53c6f3958993c21297ea0254ca91205f4eef4c58daac876ab9d8481b",
+            "2becc3830784968362ae936cbe26650007206ad9abbdcdff83808f39cf672cc5",
+            "18d78c872a8f17d024dac9deaea2ac0896a614bd0a2c2eec560071c7df33451f"
+          ],
+          "added": [
+            "e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f",
+            "2b2c8bdb1ed19ffb0fd4e71308b344e582894e8a703dabaa6b502f00f50014d0",
+            "e0d0203e0bf500f61eb2c1c310116077c82cc729925e8284f072ceabb0b16985",
+            "cdb4a603e98a9207153f9013aeabe772c1b67bddd11c5796a33e113569d41f6c",
+            "b567c713b1ccf2a77f2976146786d5c454e61edb8cff0ff95ebb7b301a84751f",
+            "66d6d38dc8eff69f6a98c0efb33007cf29d9d300c5e71891265953d942956126",
+            "52402757d635aab8e03f1c1c3ce6fa82fcef8148d9a757f9aff376de07dcc05b",
+            "25fb70adde2f292d2e1b0630e15959959b71a754f32749a45af3f573e9f43943",
+            "6349740e8dcef8cd9d16dd906fb43bb6e9884d63435d176717ce65f5a4b2cc9c",
+            "5fca12e125f0cd11a8bef659e4cc160b7a309ff691aa721f06dda5a51fb08a22",
+            "7018f4599d8d7c94dcb98106cca5ecd11667055a4217c758ccbdc3690f1c1ad8",
+            "d8552c111264e38c5b6c9001c5f3e336c2dbc3efc2083de6652aa2167c3cdd4b",
+            "0fca623b9edb65c9e3753f7ef0179187347b827b4b34a8551e0fe48d842c98c8",
+            "024486e3c427c1e3b77f361a71851a928644055c2ec7a4b15f2e0e6c798ce924",
+            "040b1d2b2ed3e6239c28fda703392c24f54712827f83a3e44820916ef540f963",
+            "2508ac5018dda17b3a8a33fd0ddfc4cbc37d8d1395626214d86c0992a077cdd3",
+            "f9e3439b482513b831cd7b155493f32954a7e611fbe1477be24e5cf92887d9e5",
+            "7aa94bef1347282e55c0682d2425198619f2dcce96c43ba4c45b897d183a82a5",
+            "eca7097efd551aafa5a2328bdda21f5f93922e7fc2e91c2f97bd5beb3055bb56",
+            "77c595579c8f4e337763a7cc9e55e2321a134573edcdc7e819c6b0e061a42028",
+            "d3453c0a11b37db42c1affbe4906ea9973135a0fc49ebb558d67440b548b57e8",
+            "03f33315c0420965553637e8c03bd4fac1e33508c40e6b1ac4b81f746939cc63",
+            "8e5139c5185c158857986c7612b4f16af6113e61d158391d1a5b50123460aea6",
+            "2c7e57e07f0babebefbc5a729948c80325be48670d876dcf23d2151507ad215c",
+            "d10ea2c816a12df71e51c4fb82bf82eef26e8829f0a8a0c64c8879b58003b678",
+            "b11bba6d32847049c0a940c4c71d2d5131d1f206a06b111ee215efeefc45eb30",
+            "8e47abfbafef94a0d35a0cb7145558aee1b5316930c817cdcb55c8dfc36da6b3",
+            "c6dc4232bb1abf41863f2e0a1955104d7f89384e6d732a52f8131ad823982e45",
+            "777e0705d903f50c4492d14c8af2f60ad8d0c4be5fd309eda244e38a40d4b7a7",
+            "939cf5920965f5d89cf6b822ef4007db53f403490cdfc253c30f62f2f2494cf5",
+            "5e707980dd453d5e4dc9e104caf9aac854a1c6d11e32b5c69fe4295eb9dd64b3",
+            "63b3a17cf2f656907f9dbd5bc54a7c89e362964cf1dab265e9d7440a6a6c3c02",
+            "68d16c5c55bd92b7be2b6ba3a463d766f2f52cda1536420e3b46d04f77b06ed8",
+            "1dc4adffa689a9544b2550c49c6edf2318e416f19c0c40c63ac58d4969aaecb1",
+            "cccc3d4de945d45be6268151c8f2f0d34575c494d12dd1f838176b09007d4a41",
+            "ced2593767d6d919920f5b0cba49b851104e8a34bd4ca4c7d89a6eb93c650a9f",
+            "df868525d886e68ab493dad8aa7efb4acd803a353fcf984a110850c8462337ce",
+            "8e2bb5402fbdb05568063e1bd4df05b14fb4be9bf245723cb6ac4b531b15c02a",
+            "ff1bda80807430700d8ed4164e3fff292da1002beda28f65468ce5cbc480021e",
+            "a869a7e92e9663a4049a6ee298630a5318796b0c017c7a386a144c092c6b4c76",
+            "e1d55f50740863347061a90a3199aa650abac58a3c380979ad77dbe4f79f92df",
+            "7fdebcc0bd904cfc33aa4311f0da5c32f0076f130ea6af650502567fdb6978d4",
+            "36ceaf298a38627c16b43e37165f959d35eb02aa71f64c649c261d0fb90225e0",
+            "659f206dd20cf4b9a790739a54adcb3c1ca38d3ba9d18ad1a964d9fe3350374e"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "9bb5223de2aeb8c3d25456f2f3ad7f6d7a3c296bde14153e51c7b042429cd8a9",
+            "3f153dc74101ccb6120488edec86c9fddd950fb58aaa9e2c5ed22c1ae778adf2",
+            "2becc3830784968362ae936cbe26650007206ad9abbdcdff83808f39cf672cc5",
+            "fa755194a2a90d068554dd7b4b0b94b613654e19caa58cd56ca467393ce1369b",
+            "18d78c872a8f17d024dac9deaea2ac0896a614bd0a2c2eec560071c7df33451f",
+            "84b6de5dda9fe23f083370f8f5f0c79b5a296e61c554476733c7d702bb4ea3ff"
+          ],
+          "added": [
+            "52402757d635aab8e03f1c1c3ce6fa82fcef8148d9a757f9aff376de07dcc05b",
+            "e30d3fc8d69f5cc6dd3f30b4c64a60d4dbbe17e8908036502b0df63a0a56a78f",
+            "e0d0203e0bf500f61eb2c1c310116077c82cc729925e8284f072ceabb0b16985",
+            "b567c713b1ccf2a77f2976146786d5c454e61edb8cff0ff95ebb7b301a84751f",
+            "66d6d38dc8eff69f6a98c0efb33007cf29d9d300c5e71891265953d942956126",
+            "b4d8d9cb776414bf8c56e02d03cbc1c007192c42794733e95f276d1507a6a795",
+            "9001c907588c764e4da8f9964658eb77c1371d5a012e0899eb511f2729a1c10c"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H1",
+      "query": "If a material's transparent flag is false, does lowering its opacity make it transparent?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H1-exact-evidence",
+              "path": "api/Material.md",
+              "start_line": 181,
+              "end_line": 187,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "eligible_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "candidate_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                10
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 3,
+          "estimated_tokens": 1785,
+          "bytes": {
+            "selected_bodies_utf8": 6747,
+            "context_packet_utf8": 7418,
+            "citation_frame_utf8": 1686,
+            "delivered_utf8": 9106,
+            "get_context_response_json_utf8": 7839
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 840.7988329999989,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 840.7988329999989,
+            "get_context_elapsed_ms": 1.2412940000012895
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H1-exact-evidence",
+              "path": "api/Material.md",
+              "start_line": 181,
+              "end_line": 187,
+              "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+              "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd",
+              "matched": true,
+              "context_chunk_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "indexed_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "eligible_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "candidate_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "selected_record_ids": [
+                "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47",
+                  "path": "api/Material.md",
+                  "start_line": 181,
+                  "end_line": 187,
+                  "whole_lines": true,
+                  "source_utf8_start": 6776,
+                  "source_utf8_end_exclusive": 7084,
+                  "source_content_sha256": "42e2ce58ee78e52101a230f61d134f4044a5a75f99f46c2f234c0faff86835ec",
+                  "text_sha256": "c8d8463eee194cad69f5281e1fbcae33c320109990dc30f39ef144d7eb1a97bd",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/Material.md#L181-L187"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 708,
+          "bytes": {
+            "selected_bodies_utf8": 1765,
+            "context_packet_utf8": 3442,
+            "citation_frame_utf8": 4421,
+            "delivered_utf8": 7865,
+            "get_context_response_json_utf8": 3850
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1320.771795999999,
+            "bm25_stats_setup_ms": 539.6896500000003,
+            "search_excluding_measured_setup_ms": 781.0821459999988,
+            "get_context_elapsed_ms": 1.2350550000010116
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "a",
+                "df": 4316
+              },
+              {
+                "term": "does",
+                "df": 90
+              },
+              {
+                "term": "false",
+                "df": 398
+              },
+              {
+                "term": "flag",
+                "df": 305
+              },
+              {
+                "term": "if",
+                "df": 819
+              },
+              {
+                "term": "is",
+                "df": 4301
+              },
+              {
+                "term": "it",
+                "df": 521
+              },
+              {
+                "term": "its",
+                "df": 257
+              },
+              {
+                "term": "lowering",
+                "df": 2
+              },
+              {
+                "term": "make",
+                "df": 73
+              },
+              {
+                "term": "material",
+                "df": 777
+              },
+              {
+                "term": "opacity",
+                "df": 49
+              },
+              {
+                "term": "s",
+                "df": 974
+              },
+              {
+                "term": "transparent",
+                "df": 65
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": true,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "35b9ce90ccc92ae419f639bab0354410f41e1feee5ad99fd39cf3d7b76d6a905",
+            "18e12df276089802a8f9e38c4224a459d421dca3e7f8c0fe00f481760db725fc",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "bb88ccb580920b6203e703c085b81d2214907a1173f3247fd9244780ea14c600",
+            "d54cb046e1af484456204477a2d47e0f611eecfca86879c91b4c10c5a26760c6",
+            "cc16d0c83f5093c6c31336878882848975b79426bf9d05a01772bd0872847c99",
+            "24a15a7b05f815ef51d82ac4447f2c9db565853fb4bd3f276f4c07117df10b60",
+            "c6f29faaed57d2b9a4b0631229b3d66c5420bcf792473f033fca4b63ebe86a0e",
+            "5bb8342b100ec6f231c859e15f06850c6a3d90b1fbc9b72d54437fb62eb76d56",
+            "04d4cfb682e5d9e9270596555b505bfc94658a865a8042e9008003aa0fc64c81",
+            "16379d0bcbc668d7f21712aa91207d7b7439b771a51c2685d0f0ca7e67045eed",
+            "9b59e87ebe84376c1722fe74cbdbc9b32cfe34ee1c8b7d367045a3759a9f5f84",
+            "efc2c385189d4bbab34904a8988360c874fad006e58d196e44a5eda4abd6c5b4",
+            "532d6d39643816a443a19b4ff5bef236513fa234b4eec7215e8f926b58be41b9",
+            "894d6ff59e017497762347e79dadaa7a8a246f4fae397a65ae96f37ff94191d1",
+            "257bcd4c6c6207fc9219740163c20895ec1e3e20fa300b53a42af34813b2647a",
+            "24c4dd2f353e99577cdbdcb8291fb50f8ace3b8c93802f8891209cb6f3556e6b",
+            "c0faa19d08350511b54c65e7bbf177164fad1b96713ba8ae7b1a021df74f0677",
+            "2bb0ef5cc759331cd19b773756448963d06f1dc9c1293e3d3a7b772f0f77e879",
+            "f12c872ea1aacd9bffe95dd391be6951b6a81f47157ef8c82eb23c1f8b4e0a3f",
+            "121f8a1e64859cf46c78d096d5a3ba756a967bec3f0af3a0c0942c9e99b3fde8",
+            "07e00c03e9984fed9d67e1d06635c10aa7c259637fbcd0a1a864ee894c7b8d89",
+            "ade0fd621298444d30afc2b912d0871da5e67a13836beee17523d07ed122b869",
+            "fd7c4e5740f2dd6182a3aaa65ac63d2fb591d79bf14e05b5e80ee2414a07bcfb",
+            "1e329221535f2c4310eccc7b82b1efb4932ed23cafb241e153f52f7aedd99d24",
+            "1407c7be2269a9778953f3e599b12be318ddac8410bd86621e162d757a70e929",
+            "84c29ca94da06368353923cee9d415dd12d3fa2a7419da7df25336ad9b683970",
+            "9fdf401d4ac63e6985de99f13774af3f40083ab304dc818f6af8e93b05e0f353",
+            "16f85d816d2c83ad1e5c02e6125b78365a47a76ae6515c8ebe49b6006f8a3f80",
+            "8a26e74045da16b0846630435e85cd4c32ea7acbd898bc0c3ce79028fdc91ff7",
+            "f8fee4d53a05d6c76aa9ac7036a064d3265d47e38edaa835f68747b6af144ce0",
+            "ddd0f1ce05933d84d33000eb6597a5863cc256aecb9a0e12150ff5160f9f2e0e",
+            "78492305d467af7427c4b13f807bd42fcc0ab9d6d6f99942be6046b1582ab593",
+            "b328c0c98ac121e386be4d394781949e0e87e5745583180e46004b01e78b0973",
+            "31f41d0794cb133b4e43f5f9d8e98a99da8c1935b7d85e9e99f4032790a088ed",
+            "cd6e9f5e2563287e35cbbc9481c5c819b2cf621e0a7712b86b00930afd20238f",
+            "7f3424f8521400c4e9f2544b57f6b63637e79fb8e0f95a5f58cba06555f45cd4",
+            "e86b10365a17e4fbf329d019040cf07b0e7898608bbbe478eb57d2722cb62c52",
+            "f13e9473a58fc6fb657737cfce0d57f3621c5fb8b8806be3a291630f4cb64719",
+            "5ef39a122e8781986ab9986c87ffb50792219542ebb2192ff7acb0c0ea6c4bac"
+          ],
+          "added": [
+            "ee518258a8bdd52a2140d6f25ace6178f9c6254c938117c5ae04fff2405d2a94",
+            "a4117b96786d8476c35c0a60dbab2e49254a5bdb6b0969d609306ef6b9bb3f38",
+            "2b963240d606346b56871969898a832806d22a5b68ee1c3129bdca3953dc6af4",
+            "00f83b68f294c4398de5fc82e01bb3f4845f51ce0a0a330f2cf51732d850c0f3",
+            "199dd5c049d71b34dce0cc2607c39b8bedbdb36056f2b5a0a31fe01b395cfa5c",
+            "37360ed7e3d5aab6c139c8beda0d1f89d6e6bd1423e980ff3eb947ba47cd957a",
+            "27eaa5363ace8d8e74accbba66052075e0ac028109cb4a8d5a7ab7bd4f6b28c8",
+            "a60b13bf64b3eeb321c1e6292c2d31ae5c0d94a1fc1370152bdd54f6d55255a9",
+            "e14d5ff5faa3ffc653d08f30095c32137e06b40b17a52871593e90ede88cdece",
+            "97ce8f2fa6b69c0ec697ab49259b611a5fd3001d81f5c8c9d061296c92c3ffc9",
+            "8ea5d35947d3835274a2cd912b0c79a8af6fd12a986e8743707d5f364ee19741",
+            "df3ef7407cfe4c691c19b63e8b0ebdda3abaea9761adba1229bde940a2e064ac",
+            "9ff9e75135e5a52932b28ab9f2b3dda61a96a054f37f8ed5f8e519dc14d04dfd",
+            "29beadcbf11265eda3d518c89321d4bd461f6b5cfbe62a8e42081c9dc076251a",
+            "3647d7e358bf5577854983858421491beb0b2681915093e8576d89568e59ee19",
+            "6b569d505ea7c3df30e4b7c4a0e5e2dc5fe17a0066e2622020eede3ed1f998dc",
+            "3c92268945bbb11c45d213a9012c72636b5fc7232b2605b4954559346551ccd6",
+            "ce0830efeca9d6d6818048ca40a78c3ec9086a4d5f9382a1ac00896722ef1204",
+            "e8dc121c875f0f35783b775787d3627a5c921ba2baefc49fc0b1396368740b76",
+            "a0d6f04876e32357b9233753ad1056d92fd6ab1bace2a2ef08c94ea4ed4f2390",
+            "ab60cff5434b9e3727d8b267e49bdb8c77aa3f09410ba81b604b26cccc76d71c",
+            "29137373294acb38670aa86d0f22e70233f62ae2698f93be81e7422690c2d3bb",
+            "ec352411a8b44f70caf0ac38914666decb0a00909d5c423ab51647f250afc5fb",
+            "5d42cc917288357e7175e86aa4d688b535c0f357b9f93fd9d328b69bee3a0c86",
+            "4c7c4623b935d1124d8689bef640fde773d9c3936d9c8b0f5edea841f90e3696",
+            "54263d40e3f012bef4eb8002faec502266e773139a2400f8579c1cae567c18fb",
+            "ce819740b175ebef16f046eaae5dc7aaaccd8c35d5644f1b77f4cc13e85847f9",
+            "8a9544748b2f1ba88cb35ae1184a375acd97ebf601f0eb6b8b49d5b8f0db1fe3",
+            "52952a432760c57c209e17559091a1d1326696454872253b6b20d80218e12cba",
+            "95f6f535ad17403d3c889f8609925198d69d23747a8182040cf4a0f72eb19b23",
+            "baf41db0dae3bbf8c01f381f1048de51cc108ca08ffee382b05351127d8c0f05",
+            "2d25403b0e1925247aa9e741d83f485378f4725a7c005cb0c6d3bb8a8b1dff2b",
+            "e2b63aff2cd0b75340759a1d65c0a0dd5e0cabdf21434aeab8c236bb790c0030",
+            "ce744ae3afe032f6e7d53ddf8ad672f615407505c4c120b60361bb2db02e039f",
+            "aa307d2443e9f6138ef9b9d19d8ebad362004df876ab4860fee4fd6940cc7da4",
+            "580e89afebe6b2da45695b1d77d419a9ec537397d2fcb455b6344231da5e2247",
+            "f490946b426d2cbaa97f0579c35023c111e6f7f001cd90887ff2de4ace73c2c6",
+            "a4c2232dca464ee1417f3bef848a278cdaaa4e2811aa2541058ea8c846e2d714",
+            "2ad862de711de5538d45047cd3b86655c64241f7f7ab811520f6ab62467d7604",
+            "7acc974098c00bd0ce710e575db0fcbabb535cee6a856125520f0db7111716d1"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "35b9ce90ccc92ae419f639bab0354410f41e1feee5ad99fd39cf3d7b76d6a905",
+            "76e8ad11ee121acec393182251aee625148dd348dc85a8d74611973cb1c5c44f",
+            "18e12df276089802a8f9e38c4224a459d421dca3e7f8c0fe00f481760db725fc"
+          ],
+          "added": [
+            "ca66ad5390f74ea4cd39fe30c3701f1695c547c07b5b34683e7682accbc0fe47",
+            "199dd5c049d71b34dce0cc2607c39b8bedbdb36056f2b5a0a31fe01b395cfa5c",
+            "9a07c38bc0061c90fbc8d3002b794dd73f90ba5596e712ee2a43e3c792744a2e",
+            "a60b13bf64b3eeb321c1e6292c2d31ae5c0d94a1fc1370152bdd54f6d55255a9",
+            "ee518258a8bdd52a2140d6f25ace6178f9c6254c938117c5ae04fff2405d2a94",
+            "5438a68fe211a5c29171ee26c910fc8202dfcba61ac21d84a751487f81c06782",
+            "a4117b96786d8476c35c0a60dbab2e49254a5bdb6b0969d609306ef6b9bb3f38",
+            "00f83b68f294c4398de5fc82e01bb3f4845f51ce0a0a330f2cf51732d850c0f3"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "H2",
+      "query": "If I disable automatic matrix updates on an Object3D, who recomputes the local matrix?",
+      "kind": "held_out_natural",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H2-exact-evidence",
+              "path": "api/Object3D.md",
+              "start_line": 69,
+              "end_line": 75,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "eligible_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "candidate_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                6
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 6,
+          "estimated_tokens": 1798,
+          "bytes": {
+            "selected_bodies_utf8": 6405,
+            "context_packet_utf8": 7803,
+            "citation_frame_utf8": 3337,
+            "delivered_utf8": 11142,
+            "get_context_response_json_utf8": 8250
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 863.29126,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 863.29126,
+            "get_context_elapsed_ms": 1.2515000000003056
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "H2-exact-evidence",
+              "path": "api/Object3D.md",
+              "start_line": 69,
+              "end_line": 75,
+              "source_content_sha256": "24c39dc52b960e513e82c3dcb111807db473c452ddd1ce7151c97a7f07bd3110",
+              "text_sha256": "efd53da7bfad543176fe30f63bb6a62a5101edbf449ce19c6ab9382d6bc8436a",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "eligible_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "candidate_record_ids": [
+                "cb11a01eb37f00b201fd373c3565c6255cba87b13247a7c2114e73730d4c84ac"
+              ],
+              "selected_record_ids": [],
+              "status": "candidate_not_selected",
+              "candidate_positions": [
+                11
+              ],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 756,
+          "bytes": {
+            "selected_bodies_utf8": 1975,
+            "context_packet_utf8": 3720,
+            "citation_frame_utf8": 4401,
+            "delivered_utf8": 8123,
+            "get_context_response_json_utf8": 4138
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1338.32136,
+            "bm25_stats_setup_ms": 536.0447159999985,
+            "search_excluding_measured_setup_ms": 802.2766440000014,
+            "get_context_elapsed_ms": 1.2236680000005435
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "an",
+                "df": 1360
+              },
+              {
+                "term": "automatic",
+                "df": 15
+              },
+              {
+                "term": "disable",
+                "df": 40
+              },
+              {
+                "term": "i",
+                "df": 53
+              },
+              {
+                "term": "if",
+                "df": 819
+              },
+              {
+                "term": "local",
+                "df": 88
+              },
+              {
+                "term": "matrix",
+                "df": 224
+              },
+              {
+                "term": "object3d",
+                "df": 335
+              },
+              {
+                "term": "on",
+                "df": 553
+              },
+              {
+                "term": "recomputes",
+                "df": 1
+              },
+              {
+                "term": "the",
+                "df": 7423
+              },
+              {
+                "term": "updates",
+                "df": 125
+              },
+              {
+                "term": "who",
+                "df": 0
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "ec8a7add054c365f8f9fe5794602e2a353b80bd86c330e91040b478926b6808a",
+            "cc16d0c83f5093c6c31336878882848975b79426bf9d05a01772bd0872847c99",
+            "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+            "003884e1ed6690667b7396d40ecdf36e0fea1db9fb24d37eb142d002fe986906",
+            "64164069dca3980ae84b00026fa945fb68d665dcc511642e3e3d7600dfff76fc",
+            "5227d390806d1ad7ae60785718ad737e65638903e5db33296878282c51476e2e",
+            "409b78bff189586eea928b7efc2cb294ab28deba41647170d4e3daa779fbab36",
+            "d01bae64aeadccbb6736273ec4d2e6eb8117a99bbe816ddf21d97a6e2b3b2ff0",
+            "7a53e4c10cb93cea4a58644a71c6ee8c442b9ab7be791e88b06d497bbd71b240",
+            "e86b10365a17e4fbf329d019040cf07b0e7898608bbbe478eb57d2722cb62c52",
+            "f2367fdd1a672d7d906a44c18f70072eec6a76679c95e7a90e5c3100e54aec62",
+            "20a9cc1f81cee1234b474e9af2c83f70b8c55b6f6a0ec3b96e66a07f6e58746d",
+            "f06146ceee337fcf87cc121bbf97fc11fe5542abb3878a53874c130a876ef21e",
+            "bf3202a7730301a4a06beb0fa1aa5f9cd7d0a7e06e6beb48be18c22cf0fb2142",
+            "c0faa19d08350511b54c65e7bbf177164fad1b96713ba8ae7b1a021df74f0677",
+            "bb88ccb580920b6203e703c085b81d2214907a1173f3247fd9244780ea14c600",
+            "f12c872ea1aacd9bffe95dd391be6951b6a81f47157ef8c82eb23c1f8b4e0a3f",
+            "5ec946c8d31d1c2eeb8a850cf98946b948d83f64ac63fec60ad2d48e0437ca71",
+            "ade0fd621298444d30afc2b912d0871da5e67a13836beee17523d07ed122b869",
+            "9bb840b6e50580bf77f2f5770c259b6e29172c81e436778c1b24937695016aae",
+            "baf41db0dae3bbf8c01f381f1048de51cc108ca08ffee382b05351127d8c0f05",
+            "cde54621d2b7c1602641e93ea7b071f8707bb68fd043d2ab5bb9f500f9cb1255",
+            "e4b3a849a873010e3ed490bda2da802c90b7cfed71bbd908bbe54c891c70b01b",
+            "1e3e1862e726d3a43289a413edabdffdadf897e62552da1e53021dd34a339759",
+            "1a583dafcd084b50b072e1da7621eaa36f656f11b0d9487bdd6a851b7d0370cd",
+            "1bc4411c6db96cc8a3c8c50b1a04d7f0327f26867e1b51c44b6dde92ec2618fd",
+            "6292a4ec588b4bc8a5abb8afc585b195c0eaea8f3a2243f5d852f53388d1f5bf",
+            "dde7a84a5903ff281b24ecaa1e5481ff682d17954a2f657f1a50ceb854129813",
+            "f6b64035d77ea3bb75f2adbe41f67efe4afba4a7cdc5736e1053bb86323c1829",
+            "125b2ad74747bf0335100693183e235e05926be92c75ba169d6011279dfb9f53",
+            "e70c2a0a6a1c303fe59ee5b39dce6600deafdfdc86c68a43e87aaa10900fbccf",
+            "77bc05cace5645e820aed3e1ae8219ab04a22c1a30b32c22bda3c649d95b2c53",
+            "261a25440df7ea52ee339c22c5335dadfbe63f1bd2249761fd0c771210e5c8c5",
+            "6ddad2bea37642f45aefeef022e97a84fb29ce8181d86a21c9e7a6d0a3d4b41e",
+            "458b3c5a284783f8e5af8c49d44eb69ddab65fc297a8d83b5f6b8a6987d0fbd0",
+            "d3674d234cf5ba3f92901fc33e7c8ccc333ea3c7004b488158393260024f9a27",
+            "64cb7e0a326ce51ea0ba421f1bcaa8bca1db4464882604f25d7d499b625aa61c",
+            "9d02040105ccaae86d09bc27b82505243190c855ee8888a527a194e39f6a560d",
+            "2eaf03c2601c8d43415c7266720ac3b9ec9e52c59cd42ca3bef9624ce1add366",
+            "c3d109c8e52c657ba2555c71c344c90d063aa3c25ec07c30a0bc39909c0f81c9"
+          ],
+          "added": [
+            "d0d083a76a33bb68b43220af317d71a761e6d5ffe4e0cec62c43eefcaa1bb0c5",
+            "e6289e826e4669f2996b7bf4269510648587339715561dab9c91a4293ba21063",
+            "821de3a994e92913c63db12d014f54288df6757f70330fa160120dcfa0678ff9",
+            "ea1768f903166f9c5d05911918374dd82b1892eda469b66949d409529b6561ea",
+            "f3d38613544448c2cf7f953986cdf1f9c5976d9bd31920011e145f7cb7b089cd",
+            "ad58b08a0dd0487dc23c61c0109d196a1ac881087067cf1875d1c6db45827ba0",
+            "6ad65ca081c6b6bee0ca7dee902790b88fe37914dccec971332335183ff56694",
+            "3af7da5fada99fc747517e73483e71e7db1618bdb470335484181ba36051c783",
+            "8961edcecc7da27ac37ff6b4126396698da80a4fd6a22dd2d4d236d99030248c",
+            "7307b1c18d2d178e85934d294c3a0cc137b2ccc2dda979d0a3d832d521fb51b7",
+            "3d60d7c09aba19a5595498deb4602241f86753c99f7c9b2fb8cb268864c5f78a",
+            "6a47a2ed6d987476ed2c1d92906790256f6c9fd591b6f242f4936112cc5e6da8",
+            "c2a48f4332fb77876dc9013a3666c64f371b6c68d20178edec686e3a1888cf62",
+            "e80d0e9edf1f2ca865a5cae6a6534546df193e9e1ece1b0dcc80e8269d629cd3",
+            "a9d52aa8255a06f663b2ca59be99fbff2476f31487f3fc337accf8c74c2c7ae5",
+            "c8d6d1062528852b17ea6788ae6860cb08cebe4430f712eb564f6dd34f8f00b8",
+            "4b223aac2854ac76bba3f3be2def7b5bffef47cf9b7d3fb91998be26979e98ed",
+            "c28d06daa902ba02b1b4380d8e155e959cbe318cc42d3f915634f04bee9ec0a0",
+            "1dc6469a0599603b52a2e245dc09366294ec958b5a68b64bf6787ea920f42428",
+            "cffc86918f7026d12c1f69c2fd844895f71b9192a2ebd38ca91a98b49f6440fb",
+            "f7c43d3743b7421eb5a63b6b09d57086e85cb3208e1a492852546656dcfdbee8",
+            "efbf018d9564eeb7e66bd251c2ad40c14973171dee60ba41b47471d53a616d5f",
+            "78164b310abc84507cdc5c883b38e9dd08b510edb015dafacd01b20d60c9703d",
+            "27d693dea187ae7726887eb9bc1a4c18992feb607cbaa0c0777ac3d4d83a9bef",
+            "6041e07d01466372c6f1e3967f3436efb370fb23fc9a7b0fb44293759f203536",
+            "92988fe8e3f62487ecd54bd0722883b0e81c3f8da981db5ece9492b0382cb5d1",
+            "97a7e9f42ba05d1dc01d3ffbbe94266628bb84eadf883c8bbadb69aa558ae14f",
+            "325b2c5d03e1ea5d454554e7019428a952a12d7c4532deb331c09cfd7cd9aac2",
+            "6b0e625d4e2e0a8a1f3bec72c95639dd89a83935d35571c7cba2b38b8a0904e5",
+            "2dc948bab688c7ab3858d056a09c7abe567e9dd6e3d75de391273c07a1e1c87f",
+            "44ae152aef76552b9d87f22a321a478d41b51bd8ff10510f971d7a3be158719f",
+            "15c13f1cd362bb3f838be24a14764d84e394dd352c163c5c64eaff1d29063902",
+            "7fea0af654f28a9ad6af0eec7a7dcf08d30bd6b01e4687199009d62805f6277f",
+            "fe3734741c8b8ce5167ba0d1768f2ac6146a1348d73c38d82afb21589364c30b",
+            "4c4ce61f0d2e4bc817edaefd3a6157453551b3e8560a29a2258b860bd4117e56",
+            "6090146e80080c5756ad06b6ee97a72a939bb8b155a71d7d8a8e27d99058b743",
+            "070d2e81c6f4266a3b933bf0180542f5f6a241b43c4769d1fe60f81e250eca67",
+            "92c5897481abbfac4d6413da4bd0e21cbd41e429c0260ffa25c49ae09706ab66",
+            "b1ab2f9e50279ab7674b0bba166fef502d2f23eda6d3a72c5201a287698ff21f",
+            "c298981cd6d098a442bcb1724ded032f41d9759d2da072d1ecbe95bdc081ebd9"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "ec8a7add054c365f8f9fe5794602e2a353b80bd86c330e91040b478926b6808a",
+            "78ad6831f1ecf008dcb295520801b43a78e398a318779d78a5af109a8f8ceb05",
+            "5ec946c8d31d1c2eeb8a850cf98946b948d83f64ac63fec60ad2d48e0437ca71",
+            "e86b10365a17e4fbf329d019040cf07b0e7898608bbbe478eb57d2722cb62c52"
+          ],
+          "added": [
+            "3af7da5fada99fc747517e73483e71e7db1618bdb470335484181ba36051c783",
+            "07507bdb67c870c04a4269e191eba6d02ee4e0ed7be979f882555fa390e201e7",
+            "e7041ddf64802c433e305ac244a0e6bd3a01e77d4a48bc9331c53f864e70b18f",
+            "e6289e826e4669f2996b7bf4269510648587339715561dab9c91a4293ba21063",
+            "821de3a994e92913c63db12d014f54288df6757f70330fa160120dcfa0678ff9",
+            "ea1768f903166f9c5d05911918374dd82b1892eda469b66949d409529b6561ea"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "N1",
+      "query": "Does TextureLoader report download progress through onProgress?",
+      "kind": "misleading_near_match",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "N1-exact-evidence",
+              "path": "api/TextureLoader.md",
+              "start_line": 41,
+              "end_line": 43,
+              "source_content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+              "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "eligible_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate",
+              "candidate_positions": [],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1791,
+          "bytes": {
+            "selected_bodies_utf8": 6096,
+            "context_packet_utf8": 8352,
+            "citation_frame_utf8": 4430,
+            "delivered_utf8": 12784,
+            "get_context_response_json_utf8": 8947
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 765.7314499999993,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 765.7314499999993,
+            "get_context_elapsed_ms": 1.2466119999990042
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": false,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "N1-exact-evidence",
+              "path": "api/TextureLoader.md",
+              "start_line": 41,
+              "end_line": 43,
+              "source_content_sha256": "8fec96f20d10592ddbee8382d31cdb65a850002102f1d2257a7073a9a628554c",
+              "text_sha256": "0bb3f34876d6f084f01cbd2c5f1e8bec1e1e56699c4f8f6383d116548695b7cb",
+              "matched": false,
+              "context_chunk_ids": [],
+              "indexed_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "eligible_record_ids": [
+                "f7ff3a3eae42bf50d562eabbae36bc8137517eaaae09bd9611f17a4247cb47b2"
+              ],
+              "candidate_record_ids": [],
+              "selected_record_ids": [],
+              "status": "eligible_not_candidate",
+              "candidate_positions": [],
+              "selected_positions": [],
+              "delivered_citations": []
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 1093,
+          "bytes": {
+            "selected_bodies_utf8": 3307,
+            "context_packet_utf8": 5444,
+            "citation_frame_utf8": 4419,
+            "delivered_utf8": 9865,
+            "get_context_response_json_utf8": 5926
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1293.100477,
+            "bm25_stats_setup_ms": 531.9408930000009,
+            "search_excluding_measured_setup_ms": 761.1595839999991,
+            "get_context_elapsed_ms": 1.3038480000013806
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "does",
+                "df": 90
+              },
+              {
+                "term": "download",
+                "df": 7
+              },
+              {
+                "term": "onprogress",
+                "df": 68
+              },
+              {
+                "term": "progress",
+                "df": 64
+              },
+              {
+                "term": "report",
+                "df": 3
+              },
+              {
+                "term": "textureloader",
+                "df": 28
+              },
+              {
+                "term": "through",
+                "df": 58
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "dec75fa36019dcfb34d5fff53f5c9a807d9e9a4d269e8f90cb948c578955010f",
+            "1648a9e4250a83210ccabafc8b5a3f86e1c219dacb27dede6897c31f28f5b4ad",
+            "83450d9ff2a54f51d1b8d79b5d10f84b9183820f01aa045fa8b6e4fbc6bc28ea",
+            "fa867569a27a4cce4854b334a7286fed3f9cd0a8eabf0562c5845085decddd90",
+            "67667ea8e09e9133cbbc2ffdfe8cf1aa17d08e188f038bb47d831a6c6f3bee0e",
+            "a90212decec776d72d4e3e68c08d42fac0c066e44768323f9c1aa205ad91c608",
+            "16abc9602eed16db3ca6c5054ba070edee7823752f135c3591c8022b2a9f8a5d",
+            "7ea7c8e72d92e65fddb8d87ba507e130279d46ff62e31684a5807920bedb27e5",
+            "233950d9aacb454890acbc27866d4696221039da375b60046ea90b1e48a052d0",
+            "63c731c1099a94d8b7f679dad5871d5015bf8b9137779464bd1f923aadcc7b42",
+            "5019898182b887bf0dbf6640cf259adece6cf35e6a8c22f361336cb81751a2fc",
+            "427fd00ba162b3b78f90d687e33de3dd2f03a064475890ca7d19d6ad4838b6e9"
+          ],
+          "added": [
+            "6256893c6db1651085b41f70e8c471931313a50b61209c2299b60185eef45a76",
+            "3679c5d515ad12fb6ad2d90f072f032a9bbcaa27546edb637a8c1e23554cc0da",
+            "2efe326da6b1c8b9b5d8280acf578d388260ff11bbdb1227025a988b3f370e3d",
+            "72e113e0c7407b96f3e9a86c7866aafae1a34616746b0484b6deb0b410bab1eb",
+            "1b0cbbf8e183e22ccae52be9ca018f5475674fa7281c140b180b3b8633589a4d",
+            "ff5cd5523de9af7f5f276b755c27a48f3cbed0f3b2f1ee07ceb9700b92df6337",
+            "d622f9b8752bbe8dc074feba832e01a3cecbe2b05c91de8eed866d7569b3b16f",
+            "48be6941a85d59197c289a3ba7ea5601d057a3d3d65763df0cc9b65b19d0c551",
+            "f50a6c0fa8f93d1fc704c926ad27f574291059639fe60b8f98d3e8fed87f288d",
+            "008b26b16af4330c9d2495cc3a05494eaf5e564f6ffb9b02a25c641673ed9c97",
+            "43b3c263ca4ceea93b6ded95e56f5718d931b885d774b226c0ffc1b1502ebe77",
+            "04ce4c3bf9e9d2ebb7f486e905b3d137628a2dc3cbb9117d21e87136977f2589"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "dec75fa36019dcfb34d5fff53f5c9a807d9e9a4d269e8f90cb948c578955010f",
+            "aea07c60d03a660e7287027935f6ee1586f5372bec3d3999bedb83372de43be1",
+            "dc791b553b58ac0d0d8ba104bc9d8c7e7fd1afe9439ee585bf87ba9f792844da",
+            "40100edaf8b89168d988e379d9ecaab7b7cbc535fb542936693ac9ae8bbd2404",
+            "d5a674492280f745ad4dd79246307abdb7eea986ea6920838270fc90cb5f2363",
+            "83450d9ff2a54f51d1b8d79b5d10f84b9183820f01aa045fa8b6e4fbc6bc28ea"
+          ],
+          "added": [
+            "6256893c6db1651085b41f70e8c471931313a50b61209c2299b60185eef45a76",
+            "41eedfa7255d95dff511a6993c3aebd1bd8ec8c4a50acd2b658f8916c208d7b2",
+            "72e113e0c7407b96f3e9a86c7866aafae1a34616746b0484b6deb0b410bab1eb",
+            "c3d5f864b228ad6f1dd4f8c4cac2f8e30e2fd9e7d9e70834e5e0d65c2a3a35a8",
+            "330612b8dcc76a12cc9c6609731bc848bdf368db74438a9a3a12f270b082736b",
+            "0ecdc3a2acd18619c00783c34351451a96c03b29cb1b6c25eaccc457f72363f0"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "P1",
+      "query": "BufferGeometry lookAt",
+      "kind": "already_delivered_direct_facet",
+      "include_scopes": [
+        "browser:local"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7",
+                  "path": "api/BufferGeometry.md",
+                  "start_line": 253,
+                  "end_line": 261,
+                  "whole_lines": true,
+                  "source_utf8_start": 7795,
+                  "source_utf8_end_exclusive": 8119,
+                  "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+                  "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L261"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 725,
+          "bytes": {
+            "selected_bodies_utf8": 1827,
+            "context_packet_utf8": 3532,
+            "citation_frame_utf8": 4422,
+            "delivered_utf8": 7956,
+            "get_context_response_json_utf8": 3968
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 751.5967220000002,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 751.5967220000002,
+            "get_context_elapsed_ms": 1.275906999999279
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": true,
+          "control_passed": null,
+          "passages": [
+            {
+              "id": "P1-exact-evidence",
+              "path": "api/BufferGeometry.md",
+              "start_line": 253,
+              "end_line": 261,
+              "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+              "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+              "matched": true,
+              "context_chunk_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "indexed_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "eligible_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "candidate_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "selected_record_ids": [
+                "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7"
+              ],
+              "status": "selected_context",
+              "candidate_positions": [
+                1
+              ],
+              "selected_positions": [
+                1
+              ],
+              "delivered_citations": [
+                {
+                  "record_id": "24e964c52c69e2e5da0064f221c90b66fff42cbf6bc0f4a697983304445199c7",
+                  "path": "api/BufferGeometry.md",
+                  "start_line": 253,
+                  "end_line": 261,
+                  "whole_lines": true,
+                  "source_utf8_start": 7795,
+                  "source_utf8_end_exclusive": 8119,
+                  "source_content_sha256": "1306df46995fcb1b726d6c3d14f1eac35ebd42249f174793cb9951d96e6cd095",
+                  "text_sha256": "b1638d5f2ca79cdc171dd8d5a200835f7661be17e4258b333bbe430d318ec1d0",
+                  "source_url": "https://github.com/Shoozes/rag-method-alpha/blob/ca55f6ec6ba3fa714397a1e4d6805624e8e39fe2/corpora/threejs-docs/vault/api/BufferGeometry.md#L253-L261"
+                }
+              ]
+            }
+          ],
+          "candidate_count": 48,
+          "selected_count": 8,
+          "estimated_tokens": 471,
+          "bytes": {
+            "selected_bodies_utf8": 821,
+            "context_packet_utf8": 2405,
+            "citation_frame_utf8": 4399,
+            "delivered_utf8": 6806,
+            "get_context_response_json_utf8": 2787
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 1290.651518999999,
+            "bm25_stats_setup_ms": 534.5394539999979,
+            "search_excluding_measured_setup_ms": 756.1120650000012,
+            "get_context_elapsed_ms": 1.194394000001921
+          },
+          "stats": {
+            "N": 10967,
+            "total_terms": 228562,
+            "avgdl": 20.840886295249383,
+            "unique_terms": 12581,
+            "serialized_utf8_bytes": 213624,
+            "serialized_sha256": "98e645e979790b6da3189a1cb3225548dfca67544bae38708295160d5e5643e5",
+            "query_df": [
+              {
+                "term": "buffergeometry",
+                "df": 150
+              },
+              {
+                "term": "lookat",
+                "df": 10
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [
+            "cd9cf37d154e13508a851d5dcb4a0741488a311de459159018f2667de6f197f6",
+            "706145b784d1f1c4e3729e9a1351d39cc0f68f556bbbdd9ff11678244cb28a68",
+            "8ada2c09c4db56e745bdd0571cb02c1b87b83dc301f70532ac383b4f6d46e267",
+            "12e8e5eaf111ddc67dc22e7e347efa564236c10e17ef4307adf3a1de55e42d29",
+            "9a57e753f92170c40fbec12c88636ada24daad5f1205d773a3ea02880db22125",
+            "be7d1255843b1aa8ee229a50946ab655cf91215f6dc746f5f8ffef9c650ef714",
+            "06943b5d16793e3d5f4c25470f34f4965ba60c3ef3be0fe1c24e724e72ff7cc4",
+            "069f5309c05905ddd606c9ce8a9419ff93a3700ee4397546cb3938b6364db513",
+            "53401f4c6fe0a29c15c3536a1250e3ed7e017c2aeeb37c244fe6e5eed88c813e",
+            "ddcd6e81e764bce2fb7a2f1a075b0742c1f2dbb471409ee2d3ec51e267a8ec43",
+            "693ed0eda261f0f70221c3363225f0cf5e0cb04537d04bf7477b8855c839d751",
+            "b83de1004fee74d3e4226def878a3c910ef23c931cfee0263b37afd67e1084ac",
+            "6b44db2235a684adefc99b89eeb25d996bffce8b4f175571bd5d4b8976ea48b1",
+            "af3fa05378f66dd992b68bae60a0f91bb14d0c0693678b8b2660716f6a5c24d4",
+            "cb0b1a35011dddbd4c948911f090844adef60ec7f507cf0022170a86cb07777f",
+            "ff6a9160dc6ac0cfd2fdb5778434f71433c64bb55378156e6cc60c7f830b7512",
+            "8052245ad79698f245c950726bbf58ff28ca8c625d649dbf82a5861463c21873",
+            "dde7a84a5903ff281b24ecaa1e5481ff682d17954a2f657f1a50ceb854129813",
+            "d6195dc43349b3a864f69fad39c04a4cc281a30ba8b5621673e1f334d0d7c10f",
+            "5968429f4fcd5471125d34b7d663ab90a82aa08df91b5731c4e8b970541a2e6c",
+            "500d002ce40bb5c65881c2c529cd42c8ecf71b8c0ebe4294d899b81c1515f0ca",
+            "0fa1522e4f0f2619afcbe96c8fca1c4cb840a711d89a54452dc760d37b30a8c8",
+            "d88ed446c333b069feb3544d4e3ddb5e77b1206d41e87fef2343b3eb69fd3d5e",
+            "16d180804abb265cd85bd484c7ec8ed882b6b27818cdd699599ec6755fb53a2f",
+            "84bb09bbb078eff169d2b1013917d22a995ba63235c153d71951d0446a592c46",
+            "64ce94c9b81e1be69770a5532cb0e5b52c492e821f5d96b987afba15aa114d54",
+            "a5aa493f73a4333ed7e50a5ad1c9c8d800a78be7b1f0223e8984dfac75d0cc15",
+            "695af26709960ba84702fa6c831a9e7fb12571a3031d0d400b73af37fd7f3f07",
+            "5688375460a3e815ef04aa86880ecc11e128e1a3c269ae7480f92acb98f57bef",
+            "6cacc1ffd272176e53f3d3a15281aee00ebf8e36158c5e3b1a119e8a018a3a77",
+            "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e"
+          ],
+          "added": [
+            "00d46a8341207157f9b53ed6c9306dda02eb53630bd97b65d7fab8ca033ada57",
+            "7ad274df81ce0a8304389ff8c5ab44f762ceaeffbf0a2b5e7ca25387276f2b3a",
+            "27a023efa80cd670f5128a2109f14d2315d3687fbbe3a4bb4f706259b8ec54c3",
+            "c461f28438e73f4fe9a4e08b2b64f00838379cbf6c897c94f454828dd055b48c",
+            "b60ce2baa1c964067a02bf7700361b1a52f56fdc72d4f0ff3a165027d2362f3b",
+            "19e3fd02453ec788af26e69db5cc6448b37cf1aed762420da12c0e674823d5ae",
+            "b22790bdd5d8f7d40d66c994cc6c2afec0c598aeb17242ec9192804348815371",
+            "a2e7d4ae057293df2d73efa047c64cb02562518e02879b654cdbabc21bca0f9c",
+            "d26a7cd5ed29036cc3ccb20ad3499f8bf4b3c4d94297e4391325868930941669",
+            "0cdcbb14c9de7cab2cd294354c4d2b9ab3ee4490d7b26ac8236cc46c0ad5dd30",
+            "d20d0b49fdd48b9400e541b3973cd64e3e7bcb74419708231e53dc9f0231d0f0",
+            "ebdfdad7f98582a1a3ead6ed35d754a10189d2cda527600c06eebe93686248d5",
+            "2c839a93680db5e5c16b48289754024a8c6a6f4269143c8db626244155caf9c8",
+            "d288d7c41a93f0c57d67b0365cef7e1eb92bf617c31d54f343a87e53adc86190",
+            "dda4f388e6b66865e13926e9653a9912d2e91ddd1ed458fee1886d62af644db3",
+            "e2f73c4ecbcbe4793e33ee8c60587d4196b7fd40cb10be40621b4da8b339de1b",
+            "b3066de95e7a57657967cd439317fbdc99392bb03ec172347c19a358dd58b0e4",
+            "b23a1ced2881a7eb37f07b6d80f333a14d73bd92ea0536946acda8d51970370f",
+            "c2049d879df0e890a39d01ba53f8c07a96ff2c95bcbc6fd71d8779e237d801b3",
+            "11883a26e260a787bc07d1b871fcee2600e0998f4dfeb6674ae811c98b070117",
+            "0b083c286c1f03a8e489e6ba6f22156ce69d9a748ee3253f55c1f64402be59b0",
+            "ff7596659d60b751284e51be56cba069099d550742a2bac704f8c3921435c537",
+            "6ca72f1d1873ca0f86f978284cc1a42461cfb1197c70cda7245671407867e08b",
+            "ffaf0dab562363d85d074e73fdd058aba63df0b785a69b89f453251211e68f75",
+            "f3d5eccabbd6aea7102073b61359bcca6a70ab2021e5e608a3d59dbc4408cb58",
+            "aedfef7eb690d51dc874e0dac028f40d8a7db5101ccd3b153c27f44c14ba60b8",
+            "39280c91d48d8d37da454d5e3d11e3f8f3a1a1e7fea30281d9c2757028dd3a12",
+            "16e61f98c24adaae02dce529e7cab4472be9c7380ec63bff6d611fad7696d153",
+            "d6d6dda0db7d44a1128b5a16461abc299bea0b1490a08cd3d37b24ca8ebb21b2",
+            "ee41c32d6d77b03226b942ddd543d983655f2e0344949c7302d3b97b2a51ec6a",
+            "84b02df6be95224e84b2a1b2cb1f0dcba0962fe2d3cbe7a299a1e3f34753f378"
+          ],
+          "same_order": false
+        },
+        "selected": {
+          "removed": [
+            "d88ed446c333b069feb3544d4e3ddb5e77b1206d41e87fef2343b3eb69fd3d5e",
+            "695af26709960ba84702fa6c831a9e7fb12571a3031d0d400b73af37fd7f3f07",
+            "80a55171ca4229619b456caa9cab284ea688d3488daaf23a9a45a8193f30b49e",
+            "84bb09bbb078eff169d2b1013917d22a995ba63235c153d71951d0446a592c46",
+            "5f86d6b4652c6719e574efc3e9e6ee999049ab6eaebb3479a3fe2730da5be5d1"
+          ],
+          "added": [
+            "00d46a8341207157f9b53ed6c9306dda02eb53630bd97b65d7fab8ca033ada57",
+            "dda4f388e6b66865e13926e9653a9912d2e91ddd1ed458fee1886d62af644db3",
+            "0cdcbb14c9de7cab2cd294354c4d2b9ab3ee4490d7b26ac8236cc46c0ad5dd30",
+            "7ad274df81ce0a8304389ff8c5ab44f762ceaeffbf0a2b5e7ca25387276f2b3a",
+            "c2049d879df0e890a39d01ba53f8c07a96ff2c95bcbc6fd71d8779e237d801b3"
+          ],
+          "same_order": false
+        }
+      }
+    },
+    {
+      "id": "S0",
+      "query": "What is the default LoadingManager.onProgress value?",
+      "kind": "wrong_scope",
+      "include_scopes": [
+        "browser:not-loaded"
+      ],
+      "arms": [
+        {
+          "arm": "overlap",
+          "evidence_passed": null,
+          "control_passed": true,
+          "passages": [],
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "citation_frame_utf8": 14,
+            "delivered_utf8": 75,
+            "get_context_response_json_utf8": 200
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 3.6412969999983034,
+            "bm25_stats_setup_ms": 0,
+            "search_excluding_measured_setup_ms": 3.6412969999983034,
+            "get_context_elapsed_ms": 1.1078139999990526
+          },
+          "stats": null
+        },
+        {
+          "arm": "bm25_binary",
+          "evidence_passed": null,
+          "control_passed": true,
+          "passages": [],
+          "candidate_count": 0,
+          "selected_count": 0,
+          "estimated_tokens": 0,
+          "bytes": {
+            "selected_bodies_utf8": 0,
+            "context_packet_utf8": 59,
+            "citation_frame_utf8": 14,
+            "delivered_utf8": 75,
+            "get_context_response_json_utf8": 200
+          },
+          "timing": {
+            "worker_search_elapsed_ms": 6.957878999997774,
+            "bm25_stats_setup_ms": 0.009102999996684957,
+            "search_excluding_measured_setup_ms": 6.948776000001089,
+            "get_context_elapsed_ms": 1.129966999997123
+          },
+          "stats": {
+            "N": 0,
+            "total_terms": 0,
+            "avgdl": 0,
+            "unique_terms": 0,
+            "serialized_utf8_bytes": 41,
+            "serialized_sha256": "9a8f5a1a7306ebf0e77b8e78dad8cada33e7aaa7853dc28ead260d86eb27394c",
+            "query_df": [
+              {
+                "term": "default",
+                "df": 0
+              },
+              {
+                "term": "is",
+                "df": 0
+              },
+              {
+                "term": "loadingmanager",
+                "df": 0
+              },
+              {
+                "term": "onprogress",
+                "df": 0
+              },
+              {
+                "term": "the",
+                "df": 0
+              },
+              {
+                "term": "value",
+                "df": 0
+              },
+              {
+                "term": "what",
+                "df": 0
+              }
+            ]
+          }
+        }
+      ],
+      "regression": false,
+      "gain": false,
+      "displacement": {
+        "candidates": {
+          "removed": [],
+          "added": [],
+          "same_order": true
+        },
+        "selected": {
+          "removed": [],
+          "added": [],
+          "same_order": true
+        }
+      }
+    }
+  ],
+  "totals": {
+    "overlap": {
+      "evidence_passes": 1,
+      "selected_bodies_utf8": 25227,
+      "delivered_utf8": 51484
+    },
+    "bm25_binary": {
+      "evidence_passes": 2,
+      "selected_bodies_utf8": 9225,
+      "delivered_utf8": 40235
+    }
+  },
+  "regressions": [],
+  "gains": [
+    "H1"
+  ],
+  "setup": {
+    "typecheck_and_emit_ms": 1652.508796,
+    "worker_initialize_ms": 5.153117000000066,
+    "shared_worker_corpus_load_ms": 4120.985222,
+    "note": "One shared native document import/index. BM25 adds an ephemeral scoped DF/unique-length table per B query, timed inside that search. Statistics serialization and citation framing occur after search timing. No cache."
+  },
+  "cold_named_input_bytes": {
+    "rule_and_queries": 5067,
+    "evaluator_only_expected": 4338,
+    "corpus_pack": 3190389,
+    "retained_manifest_comparison": 323656,
+    "prior_hop_capture": 384157
+  },
+  "limits": [
+    "Binary-presence BM25 on unchanged unique tokens; not frequency-aware BM25 or Lucene parity.",
+    "Only record.text participates. Owner paths/metadata, exact-symbol override, expansion and vectors are absent.",
+    "Fixed normalization changes lexical contribution relative to unchanged selector aspect bonus; no fitting after outcomes.",
+    "Five source-bound evidence cases; P1 is the already-delivered direct facet, not the original full I2 gate.",
+    "Single counterbalanced pairs with instrumented wall time and repeated ephemeral stats setup; no speed claim.",
+    "Lab citations frame actual selected chunks. Production Worker response schema is unchanged.",
+    "No answer model, real browser transport, persisted BM25 index, model-token measurements or consumer changes."
+  ]
+}
