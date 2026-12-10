@@ -1025,3 +1025,115 @@ query. These passing checks preserve the failed native retrieval result. D1/I1/I
 fixtures, the original receipts, and successful manager-default/lookAt support
 controls remain unchanged; those controls were checked from retained evidence,
 not searched again. No production retrieval, ranker, schema or consumer changes.
+
+## Candidate admission trace (lab only)
+
+Inspected head `74e5c8e78615494c880176b49a039c7f9924a7e5`. The
+[admission receipt](retrieval-loadingmanager-admission.json) comes from one real
+core replay under Node `v24.22.3`, TypeScript `5.9.3`. It first reproduced the
+retained Worker's **48 candidate IDs in order, eight selected chunks byte for
+byte, every observation field, and complete response hash**. Only after those
+assertions passed did it interpret captured admission inputs. This was not a
+fresh Worker request, connector search, chooser trial or answer-model run.
+
+The query and options remained exactly those in the preceding capture:
+`What is the default LoadingManager.onProgress value?`, `keyword_only`,
+`browser:local`, expansion on, k8, 1,800 estimated tokens, semantic retrieval off.
+The same frozen pack was reconstructed in memory through the unchanged importer
+and resolver. No persistent index, new corpus generation, manifest, metadata or
+record change was created. All 47 compiled source files match the existing
+implementation identity.
+
+### Actual scoring inputs and cutoff
+
+The normalized string is `what is the default loadingmanager.onprogress value?`.
+The actual term set passed through the engine is:
+
+`default`, `is`, `loadingmanager`, `onprogress`, `the`, `value`, `what`.
+
+There are no stop words. Keyword scoring reads **only `record.text`**. The literal
+Markdown heading is part of that text, but `path`, `source_name` and
+`metadata.heading` are not separately included in lexical matching.
+
+| Record | Matched query terms | Keyword micro-score | Total pre-cap micro-score | Rank before expansion → before candidate cap |
+| --- | --- | ---: | ---: | ---: |
+| LoadingManager `.onProgress` | `default`, `is`, `onprogress` | 428,571 | 214,285 | 867 → 871 |
+| LoadingManager `.addHandler` | `default`, `is`, `loadingmanager`, `the`, `what` | 714,285 | 257,142 | 1 → 3 |
+| ConstNode constructor, last retained | `default`, `is`, `the`, `value` | 571,428 | 235,714 | 46 → 48 |
+| ContextNode `.value`, first excluded | `default`, `is`, `the`, `value` | 571,428 | 235,714 | 47 → 49 |
+
+These are integer ranking components in millionths, not confidence values.
+All four records have identical scope/provenance/authority components of
+1,000,000 each, weighted at 50,000 each; other pre-cap components are zero.
+The keyword component is `floor(overlap * 1,000,000 / 7)` at weight 150,000.
+The resulting score is `floor(keyword * 150,000 / 1,000,000 + 150,000)`.
+
+For the required property, `onprogress` matches its text heading and `default`
+plus `is` match its body. `loadingmanager` exists in the path and source name,
+which are not lexical inputs. For `.addHandler`, `loadingmanager` appears in the
+literal signature, and its body contains `default`, `is`, `the` and `what`.
+It therefore outranks the property without mentioning `onprogress`.
+
+The cutoff tie uses the real key: descending score, descending scope priority,
+then source name, text, source ID and record ID in ascending scalar order.
+`ConstNode.md` sorts before `ContextNode.md` at equal 235,714 scores. The required
+property has a strictly lower score, so this cutoff tie does not cause its loss.
+
+### First exclusion and expansion
+
+Of 10,967 eligible records, **8,417 have positive retrieval signal**, all durable.
+The property passes that signal filter. The first decision that actually removes
+it is `candidatePool`'s `deterministicOrder(durable).slice(0, 48)`: its pre-cap
+rank is **871**, beyond the frozen 48-record durable limit. It never reaches
+the eight-slot selector, so selected-context budget or source-diversity rules
+cannot be the first cause of this miss. `.addHandler` is candidate 3 and selected
+chunk 1. The retrieval result remains `eligible_only`, with the previous 0/1
+required-passage failure intact.
+
+The real `referenceSignals` call emitted four unique targets. It performed zero
+`records.get(targetId)` lookups for either tracked LoadingManager record and
+returned no signal for either. Both also have **zero incoming resolved references
+from eligible anchors** in this snapshot. Thus expansion did not rescue the
+property; merely observing the four-target limit does not establish that the
+limit excluded it. Lookup counts are actual calls, not inferred traversal. The
+cap check occurs before lookup; this instrumentation does not count an edge
+enumerated immediately before a cap return.
+
+### Commands, verification and next test
+
+Executed from the repo root:
+
+```sh
+node modules/browser-rag-ts/scripts/retrieval-admission-trace.mjs > /workspace/scratch/f2fe624c3c74/loadingmanager-admission.raw.json
+node --test modules/browser-rag-ts/tests/artifact/retrieval-reach-evaluator.test.mjs
+```
+
+The diagnostic wraps the existing compiled `referenceSignals`, `candidatePool`
+and `selectResults`, returning their original results unchanged. Real
+`deterministicOrder` supplies the diagnostic ranks; no alternate scorer or
+selector is substituted. It issues one `searchAsync`, verifies parity before
+interpretation, and accepts no query/options overrides.
+
+**110/110 focused tests pass**, including all prior 104 checks. Six additions
+bind the receipt/parity, exact field matches, score arithmetic and cutoff ranks,
+actual expansion observations, rejection of altered parity inputs, and CLI
+override rejection. Existing manager-default/lookAt controls remain retained
+evidence checks, not additional searches. No ranking, scope, k, budget, frozen
+contract or consumer change was made.
+
+The retained trace is 21,388 bytes, SHA-256
+`4a336895f9b66bea8b2e062f940861827b9410cf8517437c4f53ffe8fed1a321`.
+It binds the preceding Worker capture SHA-256
+`c815371db704b9b2f70c122a4bbf0bb1cf9a4464e6808deaf5195b4b27cf57fb`.
+Selected text and the existing 1,242-token estimate are unchanged by parity;
+no model-token or performance claim is made.
+
+**Smallest fix worth testing, not implemented:** an opt-in lab route for an
+explicit qualified symbol such as `LoadingManager.onProgress`. After existing
+scope/authority filtering, match the owner from the existing path and the member
+from the existing heading before broad keyword admission. Use the matching
+records with the existing selector and unchanged k/context budget. This needs
+no new indexed metadata or model. Require the exact passage to reach selected
+context; candidate admission alone would not qualify the experiment. Keep the
+frozen v2/default route as the control and require held-out qualified-symbol and
+existing D1/I1/I2 checks before considering reusable behavior.

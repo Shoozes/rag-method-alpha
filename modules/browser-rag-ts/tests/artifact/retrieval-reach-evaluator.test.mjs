@@ -12,6 +12,7 @@ import { createI1SelectedDelivery, createI1RecoveryPacket, verifyI1RecoveryPacke
 import { buildCandidateMenu, enforceMenuCapacity, menuBinding, fetchMenuPassage, bindPassageSource, verifyMenuPacket } from "../../scripts/retrieval-candidate-menu.mjs";
 import { INTENT_RULE, mechanicalIntent } from "../../scripts/retrieval-intent-readback.mjs";
 import { PROPERTY_QUERY, PROPERTY_OPTIONS } from "../../scripts/retrieval-property-query.mjs";
+import { requireAdmissionParity } from "../../scripts/retrieval-admission-trace.mjs";
 
 const queries = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-queries.json", import.meta.url), "utf8"));
 const expected = JSON.parse(await readFile(new URL("../fixtures/retrieval-reach-expected.json", import.meta.url), "utf8"));
@@ -2098,4 +2099,133 @@ test("property runner rejects overrides and refuses to overwrite the capture bef
   assert.notEqual(retained.status, 0);
   assert.match(retained.stderr, /refusing to overwrite a retained query capture/u);
   assert.equal(retained.stdout, "");
+});
+
+const admissionBytes = await readFile(new URL("../../../../docs/dev/retrieval-loadingmanager-admission.json", import.meta.url));
+const admissionTrace = JSON.parse(admissionBytes);
+
+test("admission trace is bound to the exact Worker capture and preserves complete candidate/selection parity", () => {
+  assert.equal(hash(admissionBytes), "4a336895f9b66bea8b2e062f940861827b9410cf8517437c4f53ffe8fed1a321");
+  assert.equal(admissionTrace.inspection_ref, "74e5c8e78615494c880176b49a039c7f9924a7e5");
+  assert.equal(admissionTrace.lane, "real-core-admission-replay-matched-to-retained-worker");
+  assert.equal(admissionTrace.capture_sha256, hash(propertyCaptureBytes));
+  assert.deepEqual(admissionTrace.request, propertyCapture.search.request);
+  assert.deepEqual(admissionTrace.corpus, queries.corpus);
+  assert.equal(admissionTrace.implementation_manifest_sha256, propertyCapture.implementation_manifest_sha256);
+  assert.deepEqual(admissionTrace.calls, { search: 1, reference_signals: 1, candidate_pool: 1, selection: 1 });
+  for (const key of ["candidate_order", "selected_order", "selected_text", "complete_observation"]) assert.equal(admissionTrace.parity[key], true);
+  assert.deepEqual(admissionTrace.parity.candidate_ids, propertyCapture.search.response.result.candidate_ids);
+  assert.deepEqual(admissionTrace.parity.selected_ids, propertyCapture.search.response.result.context_selected_ids);
+  assert.equal(admissionTrace.parity.selected_chunks_sha256, hash(JSON.stringify(propertyCapture.get_context.response.result.chunks)));
+  assert.equal(admissionTrace.parity.complete_worker_response_sha256, propertyCapture.search.complete_response_sha256);
+  assert.equal(admissionTrace.parity.context_tokens_estimate, 1242);
+  assert.equal(admissionTrace.typecheck, "passed");
+  assert.equal(admissionTrace.fresh_worker, "not_run");
+  assert.equal(admissionTrace.persistent_index, "not_created");
+  assert.equal(admissionTrace.chooser, "not_run");
+  assert.equal(admissionTrace.answer_model, "not_run");
+});
+
+test("actual property lexical matches come from heading/body text; owner metadata adds no keyword signal", () => {
+  const { normalization, target, add_handler: handler } = admissionTrace;
+  assert.equal(normalization.normalized_query, "what is the default loadingmanager.onprogress value?");
+  assert.deepEqual(normalization.actual_query_terms, ["default", "is", "loadingmanager", "onprogress", "the", "value", "what"]);
+  assert.deepEqual(normalization.stop_words, []);
+  assert.equal(target.id, progressPropertyId);
+  assert.equal(target.text, propertyResult.source.text);
+  assert.deepEqual(target.source, bindPassageSource(coverageTrace.indexed_record, {
+    path: target.path, bytes: Buffer.from(documents.get(target.path).content),
+    revision: queries.corpus.source_revision, sha256: hash(documents.get(target.path).content) }));
+  assert.deepEqual(target.matched_query_terms, ["default", "is", "onprogress"]);
+  assert.deepEqual(target.fields.text_heading, { scored: true, matches: ["onprogress"] });
+  assert.deepEqual(target.fields.text_body, { scored: true, matches: ["default", "is"] });
+  assert.deepEqual(target.fields.path, { scored: false, matches: ["loadingmanager"] });
+  assert.deepEqual(target.fields.source_name, { scored: false, matches: ["loadingmanager"] });
+  assert.deepEqual(target.fields.metadata_heading, { scored: false, matches: ["onprogress"] });
+  assert.deepEqual(handler.matched_query_terms, ["default", "is", "loadingmanager", "the", "what"]);
+  assert.deepEqual(handler.fields.text_heading.matches, ["loadingmanager"]);
+  assert.deepEqual(handler.fields.text_body.matches, ["default", "is", "the", "what"]);
+  assert.deepEqual(handler.missing_query_terms, ["onprogress", "value"]);
+  assert.equal(handler.source.start_line, 72);
+  assert.equal(handler.source.end_line, 89);
+});
+
+test("property score and real uncapped ranks explain loss at the fixed durable candidate cutoff", () => {
+  const target = admissionTrace.target, handler = admissionTrace.add_handler;
+  const last = admissionTrace.cutoff.last_retained, next = admissionTrace.cutoff.first_excluded;
+  assert.deepEqual([target, handler, last, next].map(row => [row.before_expansion.eligible_rank,
+    row.before_candidate_cap.durable_rank, row.before_candidate_cap.score_micro]),
+  [[867, 871, 214285], [1, 3, 257142], [46, 48, 235714], [47, 49, 235714]]);
+  for (const row of [target, handler, last, next]) {
+    const components = row.before_candidate_cap.components;
+    const keyword = Math.floor(row.matched_query_terms.length * 1000000 / 7);
+    assert.equal(components.keyword_micro, keyword);
+    assert.equal(components.exact_micro, 0);
+    assert.equal(components.semantic_micro, 0);
+    assert.equal(components.cross_reference_micro, 0);
+    assert.equal(components.scope_micro, 1000000);
+    assert.equal(components.provenance_micro, 1000000);
+    assert.equal(components.authority_micro, 1000000);
+    assert.equal(row.before_candidate_cap.score_micro, Math.floor(keyword * 150000 / 1000000 + 150000));
+    assert.equal(row.before_candidate_cap.has_retrieval_signal, true);
+  }
+  assert.deepEqual(last.before_candidate_cap.rank_key.slice(0, 2), next.before_candidate_cap.rank_key.slice(0, 2));
+  assert.equal(last.source_name, "ConstNode.md");
+  assert.equal(next.source_name, "ContextNode.md");
+  assert.ok(last.source_name < next.source_name, "source name is the first differing cutoff tie-break");
+  assert.equal(admissionTrace.cutoff.limit, 48);
+  assert.equal(admissionTrace.cutoff.truncated, true);
+  assert.equal(target.candidate_position, null);
+  assert.equal(target.selected_position, null);
+  assert.equal(handler.candidate_position, 3);
+  assert.equal(handler.selected_position, 1);
+  assert.deepEqual(admissionTrace.first_exclusion, { stage: "durable_candidate_cap", function: "candidatePool",
+    decision: "deterministicOrder(durable).slice(0, 48)", target_rank: 871, limit: 48 });
+});
+
+test("expansion neither looks up nor boosts the property; the positive-signal gate still admits it before clipping", () => {
+  assert.deepEqual(admissionTrace.counts, { eligible: 10967, signal_positive_before_cap: 8417,
+    durable_before_cap: 8417, memory_before_cap: 0, candidates: 48, selected: 8 });
+  assert.equal(admissionTrace.expansion.maximum, 4);
+  assert.equal(admissionTrace.expansion.emitted_unique_targets, 4);
+  assert.equal(admissionTrace.expansion.target_looked_up, false);
+  assert.equal(admissionTrace.expansion.target_signal_received, false);
+  for (const row of [admissionTrace.target, admissionTrace.add_handler]) {
+    assert.deepEqual(row.expansion, { actual_target_lookups: 0, incoming_eligible_anchor_count: 0,
+      incoming_signal_positive_anchor_count: 0, signal_received: false, anchor_id: null });
+    assert.equal(row.before_expansion.score_micro, row.before_candidate_cap.score_micro);
+    assert.equal(row.before_expansion.has_retrieval_signal, true);
+  }
+});
+
+test("admission parity gate rejects altered candidate order, delivered text and full-response identity", () => {
+  // Derived parity fixture only; no native retrieval is invoked by this test.
+  const chunks = ["a", "b"].map(id => ({ id, source_id: "source-" + id, path: id + ".md", heading: id, text: "text " + id }));
+  const full = { eligible_ids: ["a", "b"], candidate_ids: ["a", "b"], context_selected_ids: ["a", "b"], context_tokens: 7 };
+  const { eligible_ids, ...compact } = full;
+  const response = { results: chunks.map(chunk => ({ record: { ...chunk, metadata: { heading: chunk.heading } } })),
+    candidate_ids: full.candidate_ids, context_tokens: 7, observation: full };
+  const worker = { version: 1, request_id: "fixture-only-parity", status: "ok", contract: "rag-behavior-v2", result: full };
+  const capture = { search: { response: { ...worker, result: { ...compact,
+    eligible_ids_summary: { count: eligible_ids.length, sha256_of_compact_json: hash(JSON.stringify(eligible_ids)) } } },
+    complete_response_sha256: hash(JSON.stringify(worker)) }, get_context: { response: { result: { chunks } } } };
+  const observe = value => value.observation;
+  assert.equal(requireAdmissionParity(response, capture, observe).selected_text, true);
+  const reordered = structuredClone(response);
+  reordered.observation.candidate_ids.reverse();
+  assert.throws(() => requireAdmissionParity(reordered, capture, observe), /observation differs/u);
+  const changed = structuredClone(response);
+  changed.results[0].record.text = "wrong passage";
+  assert.throws(() => requireAdmissionParity(changed, capture, observe), /selected chunks differ/u);
+  const wrongHash = structuredClone(capture);
+  wrongHash.search.complete_response_sha256 = "0".repeat(64);
+  assert.throws(() => requireAdmissionParity(response, wrongHash, observe), /response hash differs/u);
+});
+
+test("admission trace refuses a query or budget override before replay", () => {
+  const script = fileURLToPath(new URL("../../scripts/retrieval-admission-trace.mjs", import.meta.url));
+  const child = spawnSync(process.execPath, [script, "--max-context-tokens", "4096"], { encoding: "utf8" });
+  assert.notEqual(child.status, 0);
+  assert.match(child.stderr, /accepts no query\/options overrides/u);
+  assert.equal(child.stdout, "");
 });
