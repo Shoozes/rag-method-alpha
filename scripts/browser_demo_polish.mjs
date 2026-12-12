@@ -39,14 +39,19 @@ export async function verifyDemoPolish(context, applicationUrl) {
                 window.polish.graphRevision = (window.polish.graphRevision ?? 0) + 1;
               }
             }
-            if (request?.operation === 'get-source' && window.polish.holdSource) {
-              window.polish.holdSource = false;
+            if (request?.operation === 'get-source' && event.data.request_id === this.heldSourceId) {
+              this.heldSourceId = null;
               window.polish.held.push((fail) => this.appListener?.(fail ? { data: { version: 1, request_id: event.data.request_id, status: 'error', contract: null, error: { code: 'worker_failed', message: 'injected old source failure' } } } : event));
             } else this.appListener?.(event);
           });
         }
         postMessage(message, ...args) {
           this.requests.set(message.request_id, message);
+          // An earlier selection may still be in flight when the next read is armed.
+          if (message.operation === 'get-source' && window.polish.holdSource) {
+            window.polish.holdSource = false;
+            this.heldSourceId = message.request_id;
+          }
           if (message.operation === 'search') window.polish.searches.push(message.payload.query);
           const send = () => super.postMessage(message, ...args);
           if (message.operation === 'get-graph') setTimeout(send, 250);

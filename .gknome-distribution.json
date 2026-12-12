@@ -1,0 +1,10 @@
+{
+  "schema": "gknome_source_distribution_v1",
+  "reason": "The public Windows launcher delegates directly to the standalone Node product runner.",
+  "standalone_product_tooling": [
+    {
+      "path": "run.cmd",
+      "sha256": "0be6954fa9d8d28058fd3be7da05a4c709a2eb425794d3868040963515db7a17"
+    }
+  ]
+}

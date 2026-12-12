@@ -9,10 +9,14 @@ export function deterministicOrder(results: Iterable<RetrievalResult>): Retrieva
   return [...results].sort((left, right) => left.score_micro !== right.score_micro ? right.score_micro - left.score_micro : left.scope_priority !== right.scope_priority ? right.scope_priority - left.scope_priority : compareText(left.record.source_name, right.record.source_name) || compareText(left.record.text, right.record.text) || compareText(left.record.source_id, right.record.source_id) || compareText(left.record.id, right.record.id));
 }
 
-export function candidatePool(results: Iterable<RetrievalResult>, limits: RagLimits): { readonly values: RetrievalResult[]; readonly truncated: boolean } {
+export function candidatePool(results: Iterable<RetrievalResult>, limits: RagLimits, preferred?: ReadonlySet<string>): { readonly values: RetrievalResult[]; readonly truncated: boolean } {
   const values = [...results];
-  const durable = deterministicOrder(values.filter((result) => !result.record.is_memory)).slice(0, limits.durable_candidate_limit);
-  const memory = deterministicOrder(values.filter((result) => result.record.is_memory)).slice(0, limits.memory_candidate_limit);
+  const order = (items: RetrievalResult[]) => {
+    const sorted = deterministicOrder(items);
+    return preferred?.size ? sorted.sort((a, b) => Number(preferred.has(b.record.id)) - Number(preferred.has(a.record.id))) : sorted;
+  };
+  const durable = order(values.filter((result) => !result.record.is_memory)).slice(0, limits.durable_candidate_limit);
+  const memory = order(values.filter((result) => result.record.is_memory)).slice(0, limits.memory_candidate_limit);
   const retained = deterministicOrder([...durable, ...memory]);
   return { values: retained, truncated: retained.length < values.length };
 }
@@ -22,7 +26,7 @@ export function estimatedContextTokens(result: RetrievalResult): number {
   return Math.floor((Array.from(record.text).length + Array.from(record.source_name).length + Array.from(record.pocket).length + record.scopes.reduce((sum, scope) => sum + Array.from(scope).length, 0) + 99) / 4);
 }
 
-export function selectResults(results: Iterable<RetrievalResult>, queryTerms: ReadonlySet<string>, knownRecordTerms: ReadonlyMap<string, ReadonlySet<string>>, topK: number, maxContextTokens: number, limits: RagLimits, profile: RagProfile): { readonly selected: RetrievalResult[]; readonly truncated: boolean; readonly contextTokens: number } {
+export function selectResults(results: Iterable<RetrievalResult>, queryTerms: ReadonlySet<string>, knownRecordTerms: ReadonlyMap<string, ReadonlySet<string>>, topK: number, maxContextTokens: number, limits: RagLimits, profile: RagProfile, preferred?: ReadonlySet<string>): { readonly selected: RetrievalResult[]; readonly truncated: boolean; readonly contextTokens: number } {
   const candidates = [...results];
   const recordTerms = new Map(candidates.map((candidate) => [candidate.record.id, knownRecordTerms.get(candidate.record.id) ?? new Set(tokens(candidate.record.text))]));
   const covered = new Set<string>();
@@ -30,10 +34,13 @@ export function selectResults(results: Iterable<RetrievalResult>, queryTerms: Re
   const selected: RetrievalResult[] = [];
   let usedTokens = 0;
   while (selected.length < topK && candidates.length) {
-    const hasNewSource = candidates.some((candidate) => (sourceCounts.get(candidate.record.source_id) ?? 0) === 0 && usedTokens + estimatedContextTokens(candidate) <= maxContextTokens);
+    const hasPreferred = preferred?.size && candidates.some(({ record }, i) => preferred.has(record.id) &&
+      (sourceCounts.get(record.source_id) ?? 0) < limits.max_per_source && usedTokens + estimatedContextTokens(candidates[i]!) <= maxContextTokens);
+    const hasNewSource = !hasPreferred && candidates.some((candidate) => (sourceCounts.get(candidate.record.source_id) ?? 0) === 0 && usedTokens + estimatedContextTokens(candidate) <= maxContextTokens);
     let best: { key: [number, number, string, string]; index: number; aspect: number } | null = null;
     for (let index = 0; index < candidates.length; index += 1) {
       const candidate = candidates[index]!;
+      if (hasPreferred && !preferred!.has(candidate.record.id)) continue;
       const sourceCount = sourceCounts.get(candidate.record.source_id) ?? 0;
       if (sourceCount >= limits.max_per_source || (hasNewSource && sourceCount > 0)) continue;
       const estimated = estimatedContextTokens(candidate);

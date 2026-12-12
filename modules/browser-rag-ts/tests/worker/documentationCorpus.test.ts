@@ -4,6 +4,7 @@ import test from "node:test";
 import { handleRequest } from "../../src/worker/rag.worker.js";
 import type { GetContextResult, GetSourceResult, LoadDocumentsResult, WorkerResponse } from "../../src/worker/protocol.js";
 import { documentationPresets } from "../../src/application/documentationPrompts.js";
+import type { PositionedGraph } from "../../src/application/layoutGraph.js";
 import { assertContextMatches, formatContextPacket } from "../../src/application/contextPacket.js";
 import type { RetrievalObservation } from "../../src/reports/reportTypes.js";
 
@@ -27,17 +28,61 @@ test("the pinned documentation pack loads through the real importer and meets it
   assert.equal(loaded.documents, 921);
   // V2 link labels split one paragraph in primitives and one in textures.
   assert.equal(loaded.records, 10_967);
-  const pathByRecord = new Map(loaded.chunks.map((chunk) => [chunk.id, chunk.path]));
   for (const [index, evaluationCase] of evaluation.cases.entries()) {
+    const queryId = `docs-query-${index}`;
     const observation = ok(await handleRequest({
       version: 1,
-      request_id: `docs-query-${index}`,
+      request_id: queryId,
       operation: "search",
       payload: { query: evaluationCase.query, options: { mode: "keyword_only", include_scopes: ["browser:local"], top_k: 8, expand: true } },
-    })) as { ordered_ids: string[] };
-    const paths = new Set(observation.ordered_ids.map((id) => pathByRecord.get(id)).filter((path): path is string => path !== undefined));
-    if (!evaluationCase.relevant_paths.length) assert.equal(observation.ordered_ids.length, 0, evaluationCase.id);
-    else assert.equal(evaluationCase.relevant_paths.some((path) => paths.has(path)), true, `${evaluationCase.id}: ${[...paths].join(", ")}`);
+    })) as RetrievalObservation;
+    const context = ok(await handleRequest({
+      version: 1, request_id: `docs-context-${index}`, operation: "get-context",
+      payload: { query_id: queryId, expected_query: evaluationCase.query, expected_record_ids: observation.context_selected_ids },
+    })) as GetContextResult;
+    assertContextMatches(context, queryId, evaluationCase.query, observation);
+    assert.deepEqual(context.chunks.map((chunk) => chunk.id), observation.ordered_ids);
+    assert.ok(context.estimated_tokens <= 1800 && context.chunks.length <= 8);
+    const paths = new Set(context.chunks.map((chunk) => chunk.path));
+    if (!evaluationCase.relevant_paths.length) assert.equal(paths.size, 0, evaluationCase.id);
+    for (const path of evaluationCase.relevant_paths) {
+      assert.ok(paths.has(path), `${evaluationCase.id}: missing ${path} from ${[...paths].join(", ")}`);
+    }
+    if (evaluationCase.query === documentationPresets[0].query) {
+      const graph = ok(await handleRequest({
+        version: 1, request_id: "docs-first-trace", operation: "get-graph",
+        payload: { view: "folders", preferred_record_ids: observation.ordered_ids },
+      })) as PositionedGraph;
+      assert.ok(graph.clipped && graph.nodes.length <= 500);
+      const visible = new Set(graph.nodes.filter((node) => node.kind === "source").map((node) => node.source_id));
+      for (const chunk of context.chunks) assert.ok(visible.has(chunk.source_id), chunk.path);
+    }
+  }
+  const memberQueries = [
+    ["How do Raycaster.setFromCamera and Raycaster.intersectObjects handle coordinates and recursive picking?",
+      ["Raycaster.setFromCamera", "Raycaster.intersectObjects"]],
+    ["Compare colorSpace on Texture with outputColorSpace on WebGLRenderer when displaying an image",
+      ["Texture.colorSpace", "WebGLRenderer.outputColorSpace"]],
+    ["When do I set Texture.needsUpdate versus Material.needsUpdate?",
+      ["Texture.needsUpdate", "Material.needsUpdate"]],
+  ] as const;
+  for (const [index, [query, targets]] of memberQueries.entries()) {
+    const queryId = `members-${index}`;
+    const observation = ok(await handleRequest({
+      version: 1, request_id: queryId, operation: "search",
+      payload: { query, options: { mode: "keyword_only", include_scopes: ["browser:local"], top_k: 8, expand: true } },
+    })) as RetrievalObservation;
+    const context = ok(await handleRequest({
+      version: 1, request_id: `members-context-${index}`, operation: "get-context",
+      payload: { query_id: queryId, expected_query: query, expected_record_ids: observation.context_selected_ids },
+    })) as GetContextResult;
+    assertContextMatches(context, queryId, query, observation);
+    assert.ok(context.estimated_tokens <= 1800 && context.chunks.length <= 8 && observation.candidate_ids.length <= 48);
+    for (const target of targets) {
+      const [owner, member] = target.split(".");
+      assert.ok(context.chunks.some((chunk) => chunk.path === `api/${owner}.md` &&
+        chunk.heading?.split(/[\s(:]/u)[0] === "." + member), target);
+    }
   }
   const uniformChunk = loaded.chunks.find((chunk) => chunk.path === "api/UniformsGroup.md");
   if (!uniformChunk) throw new Error("Expected the bundled UniformsGroup source");

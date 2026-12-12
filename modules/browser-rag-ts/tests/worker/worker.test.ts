@@ -2,7 +2,8 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { handleRequest } from "../../src/worker/rag.worker.js";
 import { BrowserRagWorkerClient, WorkerRequestTimeoutError } from "../../src/worker/client.js";
-import { WorkerProtocolError, WorkerRequest, validateRequest } from "../../src/worker/protocol.js";
+import { GetContextResult, WorkerProtocolError, WorkerRequest, validateRequest } from "../../src/worker/protocol.js";
+import type { RetrievalObservation } from "../../src/reports/reportTypes.js";
 
 function request(value: Record<string, unknown>): WorkerRequest {
   return validateRequest({ version: 1, ...value });
@@ -12,6 +13,141 @@ function okResult(response: Awaited<ReturnType<typeof handleRequest>>): unknown 
   assert.equal(response.status, "ok");
   if (response.status !== "ok") throw new Error("expected worker success");
   return response.result;
+}
+
+test("an active guide delivers its named dependencies ahead of lookalikes within the requested budget", async () => {
+  const documents = [
+    { path: "guide.md", content: "# Current\nSolar meter calibration protocol.\nInput: live/read.txt\nOutput: live/write.txt\nApproval: live/check.md" },
+    { path: "live/read.txt", content: "Sample at dawn." },
+    { path: "live/write.txt", content: "Save a timestamp." },
+    { path: "live/check.md", content: "Compare both readings." },
+    ...Array.from({ length: 6 }, (_, i) => ({ path: `archive/${i}.md`, content: `Meter log ${i}` })),
+  ].map((doc) => ({ ...doc, format: doc.path.endsWith(".md") ? "markdown" : "text" }));
+  okResult(await handleRequest(request({ request_id: "guide-load", operation: "load-documents", payload: { documents } })));
+  const query = "solar meter calibration protocol";
+  for (const expand of [true, false]) {
+    const id = `guide-search-${expand}`;
+    const observation = okResult(await handleRequest(request({ request_id: id, operation: "search",
+      payload: { query, options: { mode: "keyword_only", top_k: 4, max_context_tokens: 240, expand } },
+    }))) as RetrievalObservation;
+    const context = okResult(await handleRequest(request({ request_id: `guide-context-${expand}`, operation: "get-context",
+      payload: { query_id: id, expected_query: query, expected_record_ids: observation.context_selected_ids },
+    }))) as GetContextResult;
+    assert.ok(context.estimated_tokens <= 240);
+    assert.equal(context.chunks[0]?.path, "guide.md");
+    const linked = context.chunks.filter((chunk) => chunk.path.startsWith("live/"));
+    assert.deepEqual(new Set(linked.map((chunk) => chunk.text)), new Set(expand ? documents.slice(1, 4).map((doc) => doc.content) : []));
+    for (const chunk of linked) {
+      assert.equal(observation.scores.find((score) => score.id === chunk.id)?.cross_reference_from_id, context.chunks[0]!.id);
+    }
+  }
+});
+
+test("explicit status protects current linked evidence under candidate and context pressure", async () => {
+  const query = "current north garden irrigation schedule opening time valve pressure";
+  const documents = [
+    { path: "site/register.md", content: "North garden irrigation schedule.\nStatus: active\nSee field/dawn.md and field/pump.md." },
+    { path: "field/dawn.md", content: "Opening time: 05:20." },
+    { path: "field/pump.md", content: "Valve pressure: 2 bar." },
+    ...Array.from({ length: 65 }, (_, i) => ({
+      path: `catalog/p${i}.md`, content: `# Garden memo ${i}\nStatus: retired. ${query}\n${"For reference use only. ".repeat(48)}`,
+    })),
+  ].map((document) => ({ ...document, format: "markdown" }));
+  okResult(await handleRequest(request({ request_id: "garden-load", operation: "load-documents", payload: { documents } })));
+  const result = okResult(await handleRequest(request({ request_id: "garden-search", operation: "search",
+    payload: { query, options: { mode: "keyword_only", top_k: 8, expand: true, include_scopes: ["browser:local"] } },
+  }))) as RetrievalObservation;
+  const context = okResult(await handleRequest(request({ request_id: "garden-context", operation: "get-context",
+    payload: { query_id: "garden-search", expected_query: query, expected_record_ids: result.context_selected_ids },
+  }))) as GetContextResult;
+  assert.equal(result.candidate_ids.length, 48);
+  assert.ok(context.chunks.length <= 8 && context.estimated_tokens <= 1800);
+  for (const doc of documents.slice(0, 3)) assert.ok(context.chunks.some((chunk) => chunk.text === doc.content), doc.path);
+});
+
+test("ticket searches retrieve body declarations and cited evidence under keyword pressure", async () => {
+  const documents = [
+    { path: "greenhouse/record.md", content: "# Misting procedure\nStatus: approved\nIncident: GH-410\nConsult greenhouse/valve.md." },
+    { path: "greenhouse/valve.md", content: "Valve timing is five seconds." },
+    { path: "archive/record.md", content: "# Misting procedure\nIssue ID: GH-410\nThe old threshold was twenty seconds." },
+    ...Array.from({ length: 52 }, (_, index) => ({
+      path: `examples/example-${index}.md`,
+      content: `# Misting procedure example ${index}\nGH-410 current approved threshold valve timing.\nArchived misting procedure comparison, current versus previous.`,
+    })),
+  ].map((document) => ({ ...document, format: "markdown" }));
+  okResult(await handleRequest(request({ request_id: "ticket-pressure-load", operation: "load-documents", payload: { documents } })));
+  for (const [index, query] of [
+    "current approved GH-410 misting procedure threshold valve timing",
+    "compare current versus archived GH-410 misting procedure threshold valve timing",
+  ].entries()) {
+    const queryId = `ticket-pressure-${index}`;
+    const result = okResult(await handleRequest(request({ request_id: queryId, operation: "search",
+      payload: { query, options: { mode: "keyword_only", top_k: 8, expand: true, include_scopes: ["browser:local"] } },
+    }))) as RetrievalObservation;
+    const context = okResult(await handleRequest(request({ request_id: queryId + "-context", operation: "get-context",
+      payload: { query_id: queryId, expected_query: query, expected_record_ids: result.context_selected_ids },
+    }))) as GetContextResult;
+    const paths = new Set(context.chunks.map((chunk) => chunk.path));
+    assert.ok(paths.has("greenhouse/record.md"));
+    assert.ok(paths.has("greenhouse/valve.md"));
+    if (index === 1) assert.ok(paths.has("archive/record.md"));
+    assert.ok(result.candidate_ids.length <= 48 && context.chunks.length <= 8 && context.estimated_tokens <= 1800);
+    assert.ok(result.scores.filter((score) => score.components.cross_reference_micro > 0).length <= 4);
+  }
+});
+
+test("a selected guide can retain two cited sections without raising result or source limits", async () => {
+  const query = "current orchard irrigation pressure timing";
+  const documents = [
+    { path: "guide.md", content: "Current orchard irrigation: [pressure](manual.md#pump) and [timing](manual.md#clock)" },
+    { path: "manual.md", content: "# Pump\nPressure is 12.\n## Clock\nTiming is noon." },
+    ...Array.from({ length: 10 }, (_, i) => ({ path: `memo/${i}.md`, content: `Orchard notes ${i}` })),
+  ].map((doc) => ({ ...doc, format: "markdown" }));
+  okResult(await handleRequest(request({ request_id: "orchard-load", operation: "load-documents", payload: { documents } })));
+  for (const expand of [true, false]) {
+    const id = `orchard-${expand}`;
+    const result = okResult(await handleRequest(request({ request_id: id, operation: "search",
+      payload: { query, options: { mode: "keyword_only", top_k: 4, expand, max_context_tokens: 200 } },
+    }))) as RetrievalObservation;
+    const context = okResult(await handleRequest(request({ request_id: id + "-context", operation: "get-context",
+      payload: { query_id: id, expected_query: query, expected_record_ids: result.context_selected_ids },
+    }))) as GetContextResult;
+    assert.equal(context.chunks.length, 4);
+    assert.ok(context.estimated_tokens <= 200);
+    assert.ok(context.chunks.some((chunk) => chunk.path === "guide.md"));
+    assert.ok(context.chunks.every((chunk) => result.candidate_ids.includes(chunk.id)));
+    const sections = context.chunks.filter((chunk) => chunk.path === "manual.md");
+    if (expand) assert.deepEqual(sections.map((chunk) => chunk.heading).sort(), ["Clock", "Pump"]);
+    else assert.ok(sections.length <= 1);
+  }
+});
+
+for (const [count, current] of [[10, true], [65, true], [10, false]] as const) {
+  test(`${current ? "current" : "neutral"} parallel guides retain independently matching leaves against ${count} distractors`, async () => {
+    const query = (current ? "current " : "") + "greenhouse schedule west east humidity fan watering hours cutoff temperature";
+    const documents = [
+      { path: "active/start.md", content: "Current greenhouse schedule west east humidity fan watering. See ops/w.md and ops/e.md" },
+      { path: "ops/w.md", content: current ? "West: west/h.md west/f.md" : "West greenhouse schedule watering hours cutoff west/h.md west/f.md" },
+      { path: "ops/e.md", content: current ? "East: east/h.md east/f.md" : "East greenhouse schedule watering hours cutoff east/h.md east/f.md" },
+      ...["west", "east"].flatMap((side) => [
+        { path: side + "/h.md", content: "Humidity: 30." },
+        { path: side + "/f.md", content: "Fan: 45." },
+      ]),
+      ...Array.from({ length: count }, (_, i) => ({ path: `memo/${i}.md`, content: "Humidity fan temperature schedule hours " + i })),
+    ].map((doc) => ({ ...doc, format: "markdown" }));
+    okResult(await handleRequest(request({ request_id: `branches-load-${current}-${count}`, operation: "load-documents", payload: { documents } })));
+    const result = okResult(await handleRequest(request({ request_id: `branches-search-${current}-${count}`, operation: "search",
+      payload: { query, options: { mode: "keyword_only", top_k: 8, expand: true, include_scopes: ["browser:local"] } },
+    }))) as RetrievalObservation;
+    const context = okResult(await handleRequest(request({ request_id: `branches-context-${current}-${count}`, operation: "get-context",
+      payload: { query_id: `branches-search-${current}-${count}`, expected_query: query, expected_record_ids: result.context_selected_ids },
+    }))) as GetContextResult;
+    assert.equal(result.scores.filter((score) => score.components.cross_reference_micro).length, 4);
+    assert.equal(context.chunks.length, 8);
+    assert.ok(result.candidate_ids.length <= 48 && context.estimated_tokens <= 1800);
+    assert.ok(context.chunks.every((chunk) => result.candidate_ids.includes(chunk.id)));
+    for (const doc of documents.slice(0, 7)) assert.ok(context.chunks.some((chunk) => chunk.path === doc.path), doc.path);
+  });
 }
 
 test("Worker searches admit prototype-like scope priority keys and preserve query reports", async () => {

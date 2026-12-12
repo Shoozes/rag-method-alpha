@@ -26,16 +26,20 @@ export interface PositionedGraph {
 
 export function selectRagGraphWindow(
   projection: RagGraphProjection,
-  preferredRecordIds: readonly string[] = [],
+  preferredIds: readonly string[] = [],
 ): Pick<RagGraphProjection, "nodes" | "links"> {
   const nodeById = new Map(projection.nodes.map((node) => [node.id, node]));
-  const nodeByRecordId = new Map(projection.nodes.flatMap((node) => node.record_id ? [[node.record_id, node] as const] : []));
-  const preferred = preferredRecordIds.map((id) => nodeByRecordId.get(id)).filter((node) => node !== undefined);
-  const preferredIds = new Set(preferred.map((node) => node.id));
+  const byIdentity = new Map<string, RagGraphNode>();
+  for (const node of projection.nodes) {
+    const id = projection.view === "folders" ? node.source_id : node.record_id;
+    if (id) byIdentity.set(id, node);
+  }
+  const preferred = preferredIds.map((id) => byIdentity.get(id)).filter((node) => node !== undefined);
+  const preferredNodeIds = new Set(preferred.map((node) => node.id));
   const neighborIds = new Set<string>();
   for (const link of projection.links) {
-    if (preferredIds.has(link.source)) neighborIds.add(link.target);
-    if (preferredIds.has(link.target)) neighborIds.add(link.source);
+    if (preferredNodeIds.has(link.source)) neighborIds.add(link.target);
+    if (preferredNodeIds.has(link.target)) neighborIds.add(link.source);
   }
   const admittedNodes = [] as RagGraphNode[];
   const seen = new Set<string>();
@@ -107,10 +111,10 @@ function positionedResult(
 
 export function layoutRagGraph(
   projection: RagGraphProjection,
-  preferredRecordIds: readonly string[] = [],
+  preferredIds: readonly string[] = [],
   requestGeneration = 0,
 ): PositionedGraph {
-  const window = selectRagGraphWindow(projection, preferredRecordIds);
+  const window = selectRagGraphWindow(projection, preferredIds);
   const graph = createHeadlessForceGraph({ layout: { seed: 20260919, dimensions: 2, autoStart: false } });
   const started = performance.now();
   const layoutSteps = window.nodes.length <= 1 ? 0 : window.nodes.length <= 100 ? 160 : 80;
@@ -129,12 +133,12 @@ export function layoutRagGraph(
 
 export async function layoutRagGraphAsync(
   projection: RagGraphProjection,
-  preferredRecordIds: readonly string[],
+  preferredIds: readonly string[],
   requestGeneration: number,
   checkpoint: () => void,
   yieldControl: () => Promise<void>,
 ): Promise<PositionedGraph> {
-  const window = selectRagGraphWindow(projection, preferredRecordIds);
+  const window = selectRagGraphWindow(projection, preferredIds);
   const graph = createHeadlessForceGraph({ layout: { seed: 20260919, dimensions: 2, autoStart: false } });
   const started = performance.now();
   const layoutSteps = window.nodes.length <= 1 ? 0 : window.nodes.length <= 100 ? 160 : 80;

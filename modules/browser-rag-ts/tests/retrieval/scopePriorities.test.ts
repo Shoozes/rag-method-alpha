@@ -6,6 +6,40 @@ import { conformanceRecord } from "../conformance/fixtures.js";
 
 const prototypeNames = ["constructor", "toString", "__proto__"];
 
+test("query-local priorities equal independently prepared records and never change the next search", async () => {
+  const records = [
+    conformanceRecord("left", "shared marker", { source_id: "both", scopes: ["allowed"] }),
+    conformanceRecord("right", "shared marker", { source_id: "both", scopes: ["allowed"] }),
+    conformanceRecord("hidden", "shared marker", { source_id: "hidden", scopes: ["excluded"] }),
+    conformanceRecord("other", "unrelated", { source_id: "other", scopes: ["allowed"] }),
+  ];
+  const engine = new RagEngine(records);
+  const options = { mode: "keyword_only" as const, exclude_scopes: ["excluded"], scope_priorities: { allowed: -10 } };
+  const before = engine.search("marker", options);
+  const priorities = new Map([["right", 100], ["hidden", 100], ["other", 100]]);
+  const prepared = new RagEngine(records.map((record) => ({ ...record, priority: priorities.get(record.id) ?? record.priority })));
+  const actual = await engine.searchAsync("marker", options, async () => undefined, priorities);
+  assert.deepEqual(actual, prepared.search("marker", options));
+  assert.deepEqual(actual.results.map((result) => result.record.id), ["right", "left"]);
+  assert.deepEqual(engine.search("marker", options), before);
+  await assert.rejects(engine.searchAsync("marker", options, async () => undefined, new Map([["left", 101]])), /priority/u);
+});
+
+test("a replacement that cannot fit leaves the original bounded selection intact", async () => {
+  const engine = new RagEngine([
+    conformanceRecord("one", "orchard timing"),
+    conformanceRecord("two", "orchard"),
+    conformanceRecord("large", "orchard " + "large ".repeat(100)),
+  ]);
+  const options = { mode: "keyword_only" as const, top_k: 2, max_context_tokens: 100 };
+  const baseline = engine.search("orchard timing", options);
+  assert.equal(baseline.results.length, 2);
+  assert.ok(baseline.candidate_ids.includes("large"));
+  const refined = await engine.searchAsync("orchard timing", options, async () => undefined, undefined,
+    () => new Set(["one", "large"]));
+  assert.deepEqual(refined, baseline);
+});
+
 test("prototype-like scopes have zero default priority and finite retrieval scores", () => {
   for (const scope of prototypeNames) {
     const engine = new RagEngine([conformanceRecord("note", "scope priority beacon", { scopes: [scope] })]);

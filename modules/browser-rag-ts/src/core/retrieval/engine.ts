@@ -31,6 +31,13 @@ export interface SearchOptions {
   readonly checkpoint?: CancellationCheckpoint;
 }
 
+export type CandidateFilter = (pool: readonly RetrievalResult[], selected: readonly RetrievalResult[]) => ReadonlySet<string> | undefined;
+
+export interface EvidencePreferences {
+  readonly records: ReadonlySet<string>;
+  readonly citationAnchors: ReadonlySet<string>;
+}
+
 export type SearchScheduler = (step: SearchStep) => Promise<void>;
 
 function scopeValues(values: readonly string[] | undefined, field: string): readonly string[] {
@@ -89,8 +96,8 @@ export class RagEngine {
     }
   }
 
-  async searchAsync(query: string, options: SearchOptions, scheduler: SearchScheduler): Promise<RetrievalResponse> {
-    const steps = this.searchSteps(query, options);
+  async searchAsync(query: string, options: SearchOptions, scheduler: SearchScheduler, recordPriorities?: ReadonlyMap<string, number>, filter?: CandidateFilter, preferences?: EvidencePreferences): Promise<RetrievalResponse> {
+    const steps = this.searchSteps(query, options, recordPriorities, filter, preferences);
     for (;;) {
       const next = steps.next();
       if (next.done) return next.value;
@@ -98,7 +105,7 @@ export class RagEngine {
     }
   }
 
-  private *searchSteps(query: string, options: SearchOptions): Generator<SearchStep, RetrievalResponse, void> {
+  private *searchSteps(query: string, options: SearchOptions, recordPriorities?: ReadonlyMap<string, number>, filter?: CandidateFilter, preferences?: EvidencePreferences): Generator<SearchStep, RetrievalResponse, void> {
     const validatedQuery = validateQuery(query, this.limits.max_query_chars, this.limits.max_query_utf8_bytes);
     const modeInput = options.mode ?? "hybrid";
     assertValidUnicodeScalars(modeInput, "mode");
@@ -134,7 +141,10 @@ export class RagEngine {
         yield "filter.batch";
       }
       const record = this.records[index]!;
-      if (allowedByScope(record, includes, excludes) && allowedByAuthority(record, authorityPolicy)) eligible.push(record);
+      if (!allowedByScope(record, includes, excludes) || !allowedByAuthority(record, authorityPolicy)) continue;
+      // Apply query-local record inputs without rebuilding the corpus or mutating later searches.
+      const priority = recordPriorities?.get(record.id);
+      eligible.push(priority === undefined ? record : recordFromMapping({ ...recordToMapping(record), priority }));
     }
     const eligibleIds = eligible.map((record) => record.id).sort(compareUnicodeScalars);
     const exactEnabled = ["exact_only", "hybrid", "scoped_hybrid"].includes(mode);
@@ -182,10 +192,24 @@ export class RagEngine {
       const initial = { record, score_micro: 0, exact_micro: exact, semantic_micro: semantic, keyword_micro: keyword, scope_micro: scopeScore(record, includes), provenance_micro: provenanceScore(record), authority_micro: authorityScore(record, this.profile), priority_micro: priorityScore(record.priority + scopePriority), aspect_coverage_micro: 0, cross_reference_micro: 0, scope_priority: scopePriority, cross_reference_from_id: null };
       candidates.push(resultWithSignal({ ...initial, score_micro: totalScore(initial, this.profile) }));
     }
+    const preferred = new Set(preferences?.records);
     if (expand && candidates.length) {
       checkpoint(options.checkpoint, "cross_reference.before");
       yield "cross_reference.before";
-      const signals = referenceSignals(deterministicOrder(candidates), this.recordsById, this.limits.max_reference_expansion, new Set(eligibleIds));
+      const ordered = deterministicOrder(candidates);
+      const citationAnchors = preferences?.citationAnchors;
+      if (citationAnchors?.size) {
+        ordered.sort((left, right) =>
+          Number(citationAnchors.has(right.record.id)) - Number(citationAnchors.has(left.record.id)));
+      }
+      const signals = referenceSignals(ordered, this.recordsById, this.limits.max_reference_expansion, new Set(eligibleIds));
+      let referenceSlots = requestedTopK - preferred.size;
+      for (const [target, anchor] of signals) {
+        if (referenceSlots > 0 && citationAnchors?.has(anchor) && !preferred.has(target)) {
+          preferred.add(target);
+          referenceSlots -= 1;
+        }
+      }
       for (let index = 0; index < candidates.length; index += 1) {
         if (index % COOPERATIVE_BATCH_SIZE === 0) {
           yield "cross_reference.batch";
@@ -198,11 +222,17 @@ export class RagEngine {
       checkpoint(options.checkpoint, "cross_reference.after");
       yield "cross_reference.after";
     }
-    const pooled = candidatePool(candidates.filter((candidate) => candidate.has_retrieval_signal), this.limits);
+    const pooled = candidatePool(candidates.filter((candidate) => candidate.has_retrieval_signal), this.limits, preferred);
     const candidateIds = pooled.values.map((candidate) => candidate.record.id);
     checkpoint(options.checkpoint, "selection.start");
     yield "selection.start";
-    const selected = selectResults(pooled.values, queryTerms, recordTerms, requestedTopK, contextLimit, this.limits, this.profile);
+    const select = (pool: readonly RetrievalResult[]) => selectResults(pool, queryTerms, recordTerms, requestedTopK, contextLimit, this.limits, this.profile, preferred);
+    let selected = select(pooled.values);
+    const keep = filter?.(pooled.values, selected.selected);
+    if (keep) {
+      const refined = select(pooled.values.filter(({ record }) => keep.has(record.id)));
+      if (refined.selected.length === selected.selected.length) selected = { ...refined, truncated: true };
+    }
     checkpoint(options.checkpoint, "return");
     yield "return";
     return { results: selected.selected, mode, eligible_ids: eligibleIds, candidate_ids: candidateIds, context_tokens: selected.contextTokens, truncated: pooled.truncated || selected.truncated, semantic_state: semanticState, semantic_fallback_reason: fallbackReason, errors: [...new Set(errors)] };
