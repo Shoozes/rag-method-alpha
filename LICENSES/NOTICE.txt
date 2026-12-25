@@ -1,0 +1,12 @@
+RAG Method Documentation Vault Showcase notices
+
+@rag-method/browser-rag-ts@0.1.0 — MIT
+  LICENSES/rag-method.txt
+
+@ours/forcegraph-tsl@0.3.0-alpha.1 — MIT
+  LICENSES/forcegraph-tsl.txt
+
+three@0.185.0 — MIT
+  LICENSES/three.txt
+
+These files preserve the complete license text for the application, the pinned Three.js documentation corpus, and runtime dependencies incorporated into the browser bundle.

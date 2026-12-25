@@ -1,0 +1,175 @@
+{
+  "schema": "browser-rag-ts-static-artifact-v3",
+  "artifact": {
+    "name": "rag-method-documentation-vault-showcase",
+    "version": "0.1.0",
+    "subpath": "/rag-method-alpha/",
+    "entrypoint": "index.html",
+    "identity_sha256": "ffe529ae008c45bf64a74d26959050fef8aaca5c8094be9cc6674e0b2eb7447d"
+  },
+  "source": {
+    "kind": "source-snapshot",
+    "fingerprint_sha256": "21b715a90da1e0506acd74b937b472a8889e4d2118c2239180c048c405e6c658"
+  },
+  "dependencies": {
+    "@ours/forcegraph-tsl": {
+      "version": "0.3.0-alpha.1",
+      "license": "MIT",
+      "integrity": "sha512-+fnhNCU7du6G5jN2A8pzHthjMVYSpmguLXC884KISAA3iT6tKL1ES87DbWeRFsXN9Zd5PgMwVnSIF9LmPCbtAQ==",
+      "source": {
+        "kind": "source-snapshot",
+        "fingerprint_sha256": "413d366cc4f37d42836f7c2aaf4b72c1276efd5fd75eeef9524749a66cbaee41",
+        "base_commit": "8c59170f7bab1b77157a4f4687a868a8aba5539f"
+      },
+      "archive_sha256": "ff8fdd7167bf30dc0ab392c8054564bc83eb255c0f260b5a0a362f4b8fb9ebb8",
+      "archive_bytes": 313331
+    },
+    "three": {
+      "version": "0.185.0",
+      "license": "MIT",
+      "integrity": "sha512-+yRrcRO2iZa8uzvNNl0d7cL4huhgKgBvVJ0njcTe8xFqZ6DMAFZdCKDP91SEAuj25bNAj7k1QQdf+srZywVK6w=="
+    }
+  },
+  "notices": [
+    {
+      "id": "rag-method",
+      "package_name": "@rag-method/browser-rag-ts",
+      "version": "0.1.0",
+      "license": "MIT",
+      "path": "LICENSES/rag-method.txt",
+      "sha256": "1a897e0ee6f1fc65889976eadb848acefac9db7f9c97274a6c490f52390cd474"
+    },
+    {
+      "id": "@ours/forcegraph-tsl",
+      "package_name": "@ours/forcegraph-tsl",
+      "version": "0.3.0-alpha.1",
+      "license": "MIT",
+      "path": "LICENSES/forcegraph-tsl.txt",
+      "sha256": "1a897e0ee6f1fc65889976eadb848acefac9db7f9c97274a6c490f52390cd474"
+    },
+    {
+      "id": "three",
+      "package_name": "three",
+      "version": "0.185.0",
+      "license": "MIT",
+      "path": "LICENSES/three.txt",
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    }
+  ],
+  "files": [
+    {
+      "path": "assets/aurel-gold-BMEqKHdM.js",
+      "bytes": 711,
+      "sha256": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0"
+    },
+    {
+      "path": "assets/aurel-gold-DReys-He.css",
+      "bytes": 1414,
+      "sha256": "b852594214df6b606bb26f5cf7988d70641cff21b56e48397ad16aae489b4844"
+    },
+    {
+      "path": "assets/browser-CSiLPXZ9.css",
+      "bytes": 33306,
+      "sha256": "04eb8793e36b2b21291a8ff295000c41833eb82cbe13baacdad4bbd95600974a"
+    },
+    {
+      "path": "assets/browser-tmPwttLD.js",
+      "bytes": 112305,
+      "sha256": "8000efdcc67b6c33349537593f56d233ffdf3fb98173537e6c1fe291da9ccec3"
+    },
+    {
+      "path": "assets/explorer-preview-BkDnVi19.png",
+      "bytes": 627480,
+      "sha256": "3c9fd601a09fa96eb16ae17579388001bb4627d9029627f939c0ed54cf72ab01"
+    },
+    {
+      "path": "assets/force-worker-entry-DSuL455H.js",
+      "bytes": 37450,
+      "sha256": "b10dd1511641e700678c35287c924af7b125def7d9795aca898e2277a109dbf4"
+    },
+    {
+      "path": "assets/graphPalette-B3GcAC5T.js",
+      "bytes": 1103,
+      "sha256": "78391265f3096316e152ffcbb623604c3d94f6585877bdfd6108a255d2eb32df"
+    },
+    {
+      "path": "assets/graphRenderer-Dk14iFf4.js",
+      "bytes": 1313769,
+      "sha256": "d5fbb265b832979d42912343752a29a6c605dd1b58ae179ad5b19aa105f9f3c3"
+    },
+    {
+      "path": "assets/landing-BcssBQSL.css",
+      "bytes": 2967,
+      "sha256": "1e9d228dd0b1743fec2c29fe87469c72e141fec8a625efedcf8cb4704bcd0506"
+    },
+    {
+      "path": "assets/landing-DGvNy9bl.js",
+      "bytes": 85,
+      "sha256": "9d2e2cc1a8391c14ad14f35e027343e63d5fab870468789f6ed9515ef7cc8da4"
+    },
+    {
+      "path": "assets/rag.worker-CCt65Yhu.js",
+      "bytes": 228917,
+      "sha256": "668ba5919f6d92ec0d6d9c1b6e6bf2b48ff0e6ddf46b898d5afa4f2680dd5c41"
+    },
+    {
+      "path": "browser/index.html",
+      "bytes": 815,
+      "sha256": "8c6d0d76aa093c20d2881a4dde6e8cbe14819046907fe983aea4d2d598149686"
+    },
+    {
+      "path": "corpora/threejs-docs.manifest.json",
+      "bytes": 415,
+      "sha256": "5f7d7f00244c2ad72a720565c44a457de521867f11736ab01d2a168212db47ad"
+    },
+    {
+      "path": "corpora/threejs-docs.pack.json",
+      "bytes": 3190389,
+      "sha256": "226d56cf321ce542f3cba84e86193c74b55c61d4adcc6860e1f22fd2e2dc8a0c"
+    },
+    {
+      "path": "index.html",
+      "bytes": 4748,
+      "sha256": "02e8ca9677a6f2584ce912fae2d261695c1e96b8b505ff90d183d55dd0a3815d"
+    },
+    {
+      "path": "LICENSES/forcegraph-tsl.txt",
+      "bytes": 1064,
+      "sha256": "1a897e0ee6f1fc65889976eadb848acefac9db7f9c97274a6c490f52390cd474"
+    },
+    {
+      "path": "LICENSES/NOTICE.txt",
+      "bytes": 408,
+      "sha256": "ab3639e0efb0dca535b73f8f0c6633e9685eca1f022e2b6b21299718a134545b"
+    },
+    {
+      "path": "LICENSES/rag-method.txt",
+      "bytes": 1064,
+      "sha256": "1a897e0ee6f1fc65889976eadb848acefac9db7f9c97274a6c490f52390cd474"
+    },
+    {
+      "path": "LICENSES/three.txt",
+      "bytes": 1081,
+      "sha256": "8b378ebe60e2fe500158cb0ac71cb5e8b7d92953c2abcc63a0eb90499653b5bc"
+    },
+    {
+      "path": "README.txt",
+      "bytes": 639,
+      "sha256": "2406baea0bfb07d1a37c5443599f8e398af74c21a8b0831dd8cddb5789b17e9e"
+    }
+  ],
+  "launch": {
+    "document": "README.txt",
+    "runtime": "static HTTP server",
+    "mount_path": "/rag-method-alpha/",
+    "unknown_paths": "404"
+  },
+  "exclusions": {
+    "repository_source": true,
+    "node_modules": true,
+    "operator_documents": true,
+    "credentials": true,
+    "mutable_runtime_data": true,
+    "development_caches": true
+  }
+}
