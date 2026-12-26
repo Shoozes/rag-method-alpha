@@ -1,12 +1,12 @@
 import { CONTRACT_RUNTIME } from "../contracts/generated/runtime.js";
 import { projectRagGraphAsync } from "../application/graphProjection.js";
-import { completeCitations, indexDocumentNames, resolveDocumentReferences } from "../application/documentReferences.js";
+import { createDocumentSearch } from "../application/documentSearch.js";
 import { layoutRagGraphAsync, PositionedGraph } from "../application/layoutGraph.js";
 import { BROWSER_RAG_TS_MODULE_VERSION } from "../moduleIdentity.js";
 import { indexDocument } from "../core/indexing/indexDocument.js";
 import { indexingObservation } from "../core/indexing/observations.js";
 import { assertFrozenRetrievalProfile } from "../core/retrieval/profile.js";
-import { RagEngine, type EvidencePreferences, type SearchOptions } from "../core/retrieval/engine.js";
+import { RagEngine, type SearchOptions } from "../core/retrieval/engine.js";
 import { RagRecord, recordFromMapping, recordToMapping } from "../core/shared/types.js";
 import { retrievalObservation } from "../reports/observations.js";
 import { RetrievalObservation, WorkerActualCase, WorkerActualReport, WorkerContractIdentity, WorkerExportReport, WorkerQueryReport, workerActualReport, workerQueryReport } from "../reports/reportTypes.js";
@@ -56,8 +56,7 @@ type IndexingFixture = {
 };
 
 interface RuntimeState {
-  readonly engine: RagEngine;
-  readonly documentPriorities?: ReturnType<typeof indexDocumentNames>;
+  readonly engine: Pick<RagEngine, "records" | "searchAsync">;
   readonly vectors: Readonly<Record<string, readonly number[]>>;
   readonly vectorProfileId: string;
   readonly queryVectors: Readonly<Record<string, readonly number[]>>;
@@ -276,17 +275,13 @@ async function loadDocuments(requestId: string, payload: LoadDocumentsPayload): 
   if (!records.length) throw new WorkerProtocolError("documents produced no searchable records", "invalid_payload");
   checkCancellation(requestId);
   publishProgress(progressResponse(requestId, { phase: "resolving", completed: payload.documents.length, total: payload.documents.length }));
-  let engine: RagEngine;
-  let documentPriorities: ReturnType<typeof indexDocumentNames>;
+  let engine: ReturnType<typeof createDocumentSearch>;
   try {
-    const resolved = resolveDocumentReferences(records);
-    engine = new RagEngine(resolved);
-    documentPriorities = indexDocumentNames(resolved);
+    engine = createDocumentSearch(records);
   }
   catch (error) { throw new WorkerProtocolError(error instanceof Error ? error.message : "documents could not be loaded", "invalid_payload"); }
   const next: RuntimeState = {
     engine,
-    documentPriorities,
     vectors: {},
     vectorProfileId: "browser-local-none",
     queryVectors: {},
@@ -409,23 +404,7 @@ function runtimeSearchOptions(options: SearchOptionsPayload | undefined, state: 
 async function runSearch(requestId: string, payload: SearchPayload): Promise<RetrievalObservation> {
   const state = requireRuntime();
   const options = runtimeSearchOptions(payload.options, state, requestId);
-  let complete = false;
-  let preferences: EvidencePreferences | undefined;
-  let priorities: Map<string, number> | undefined;
-  if (options.mode === "keyword_only" && state.documentPriorities) {
-    const { sources, sections, preferred, citationAnchors } = state.documentPriorities(
-      payload.query, options.expand === false ? 0 : state.engine.limits.max_reference_expansion,
-      Math.min(options.top_k ?? 5, state.engine.limits.max_top_k),
-    );
-    preferences = { records: preferred, citationAnchors };
-    priorities = new Map(sections);
-    complete = options.expand !== false;
-    for (const record of state.engine.records) {
-      const priority = sources.get(record.source_id);
-      if (priority && !priorities.has(record.id)) priorities.set(record.id, priority);
-    }
-  }
-  const response = await state.engine.searchAsync(payload.query, options, () => workerYield(requestId), priorities, complete ? completeCitations : undefined, preferences);
+  const response = await state.engine.searchAsync(payload.query, options, () => workerYield(requestId));
   const observation = retrievalObservation(response);
   await workerYield(requestId, true);
   state.queryReport = workerQueryReport(contractIdentity("rag-behavior-v2"), MODULE_VERSION, payload.query, observation);

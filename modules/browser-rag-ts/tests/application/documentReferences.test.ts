@@ -77,6 +77,21 @@ test("qualified citations select the requested section despite duplicate filenam
   }
 });
 
+test("a wiki path cannot also match an unrelated filename or rescue a missing section", async () => {
+  const card = await document("specs/card.md", "# Board\nRead first.\n## Power\nSupply 9 volts.");
+  const decoy = await document("specs-card.md", "A different board.");
+  for (const [link, expected] of [
+    ["[[specs/card#Power|ratings]]", [card.records[1]!.id]],
+    ["[[specs\\card#Power]]", [card.records[1]!.id]],
+    ["[[specs/card#missing]]", []],
+    ["[[specs-card|notes/board]]", [decoy.records[0]!.id]],
+  ] as const) {
+    const guide = await document("ops/start.md", "See " + link);
+    const [owner] = resolveDocumentReferences([...guide.records, ...decoy.records, ...card.records]);
+    assert.deepEqual(owner!.references, expected, link);
+  }
+});
+
 test("ticket hints require a whole identifier in a heading", async () => {
   const guide = await document("triage.md", "# Triage\n### Q154 status\nReview.\n### Q1549 status\nRelated to Q154.");
   const lookup = indexDocumentNames(guide.records);

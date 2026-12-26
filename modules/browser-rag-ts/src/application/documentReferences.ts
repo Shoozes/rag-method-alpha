@@ -7,7 +7,7 @@ import { DURABLE_CANDIDATE_LIMIT, MAX_REFERENCE_EXPANSION, type RagRecord } from
 const MARKDOWN_LINK = /\[[^\]]*\]\(([^)\s]+)(?:\s+"[^"]*")?\)/gu;
 // Require a directory and extension. Resolve only complete imported paths, never URLs or suffixes.
 const DOCUMENT_PATH = /(?:^|[\s:=,{]|\[(?=["']))[`"']?([\p{L}\p{N}_.-]+(?:[\\/][\p{L}\p{N}_.-]+)+\.[\p{L}\p{N}_-]+(?:#[\p{L}\p{N}_-]+)?)[`"']?(?=[.,;:\s}\]]|$)/gu;
-const QUALIFIED_WIKI_LINK = /\[\[([^\]\n|#]+\/[^\]\n|#]+(?:#[^\]\n|]+)?)(?:\|[^\]\n]*)?\]\]/gu;
+const QUALIFIED_WIKI_LINK = /\[\[([^\]\n|#]+[\\/][^\]\n|#]+(?:#[^\]\n|]+)?)(?:\|[^\]\n]*)?\]\]/gu;
 const IDENTIFIER_BOUNDARY = /(?<=[\p{Ll}\p{N}])(?=\p{Lu})|(?<=\p{Lu})(?=\p{Lu}\p{Ll})/gu;
 const MEMBER_HEADING = /^\s*\.?([\p{L}_$][\p{L}\p{N}_$]*)\s*(?:[:(]|$)/u;
 const DOCUMENT_PRIORITY = 100;
@@ -332,11 +332,15 @@ function resolvePath(ownerPath: string, target: string): string | null {
 
 /** Resolve links within the imported corpus, without changing frozen indexing. */
 export function resolveDocumentReferences(records: readonly RagRecord[]): readonly RagRecord[] {
-  const wikiResolved = resolveApplicationReferences(records);
+  // A qualified path belongs to the exact resolver below. Folding it into a
+  // filename key as well would turn "specs/card" into a match for "specs-card".
+  const wikiResolved = resolveApplicationReferences(records, (link) => !/^[^#|]*[\\/]/u.test(link));
   const ordered = [...wikiResolved].sort((left, right) =>
     Number(left.metadata.chunk_index) - Number(right.metadata.chunk_index) || compareUnicodeScalars(left.id, right.id));
   const byPath = new Map<string, RagRecord[]>();
+  const recordIds = new Set<string>();
   for (const record of ordered) {
+    recordIds.add(record.id);
     const values = byPath.get(record.path);
     if (values) values.push(record);
     else byPath.set(record.path, [record]);
@@ -344,7 +348,8 @@ export function resolveDocumentReferences(records: readonly RagRecord[]): readon
   const entry = new Map(Array.from(byPath, ([path, chunks]) =>
     [path, chunks.find((chunk) => chunk.metadata.heading_level === 1) ?? chunks[0]!]));
   return wikiResolved.map((record) => {
-    const references = [...record.references];
+    const references = record.references.filter((id) => recordIds.has(id));
+    const keptAll = references.length === record.references.length;
     function addLink(raw: string, kind: "markdown" | "wiki" | "plain"): void {
       const hash = raw.indexOf("#");
       const rawTarget = hash < 0 ? raw : raw.slice(0, hash);
@@ -367,8 +372,8 @@ export function resolveDocumentReferences(records: readonly RagRecord[]): readon
       if (kind !== "plain" || target.source_id !== record.source_id) references.push(target.id);
     }
     for (const match of record.text.matchAll(MARKDOWN_LINK)) addLink(match[1]!, "markdown");
-    for (const match of record.text.matchAll(QUALIFIED_WIKI_LINK)) addLink(match[1]!, "wiki");
+    for (const match of record.text.matchAll(QUALIFIED_WIKI_LINK)) addLink(match[1]!.replaceAll("\\", "/"), "wiki");
     for (const match of record.text.matchAll(DOCUMENT_PATH)) addLink(match[1]!.replaceAll("\\", "/"), "plain");
-    return references.length === record.references.length ? record : { ...record, references };
+    return keptAll && references.length === record.references.length ? record : { ...record, references };
   });
 }

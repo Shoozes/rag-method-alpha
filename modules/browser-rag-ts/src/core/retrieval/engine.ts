@@ -38,6 +38,17 @@ export interface EvidencePreferences {
   readonly citationAnchors: ReadonlySet<string>;
 }
 
+/** Query-local inputs may change ranking and links, never the eligible records. */
+type PrepareEvidence = (
+  eligible: readonly RagRecord[],
+  policy: { mode: RetrievalMode; topK: number; expand: boolean },
+) => {
+  readonly references?: ReadonlyMap<string, readonly string[]>;
+  readonly priorities?: ReadonlyMap<string, number>;
+  readonly preferences?: EvidencePreferences;
+  readonly filter?: CandidateFilter;
+};
+
 export type SearchScheduler = (step: SearchStep) => Promise<void>;
 
 function scopeValues(values: readonly string[] | undefined, field: string): readonly string[] {
@@ -68,6 +79,18 @@ function scopePriorities(values: Readonly<Record<string, number>> | undefined): 
   return output;
 }
 
+function searchPolicy(options: SearchOptions) {
+  const includes = scopeValues(options.include_scopes, "include_scopes");
+  const excludes = scopeValues(options.exclude_scopes, "exclude_scopes");
+  const priorities = scopePriorities(options.scope_priorities);
+  const authorityInput = options.authority_policy ?? "all";
+  assertValidUnicodeScalars(authorityInput, "authority_policy");
+  const authorityPolicy = trimPythonUnicodeWhitespace(authorityInput).toLowerCase();
+  if (!AUTHORITY_POLICIES.has(authorityPolicy)) throw new ContractError(`unsupported authority policy: ${authorityPolicy}`);
+  const eligible = (record: RagRecord) => allowedByScope(record, includes, excludes) && allowedByAuthority(record, authorityPolicy);
+  return { includes, priorities, eligible };
+}
+
 function resultWithSignal(result: Omit<RetrievalResult, "has_retrieval_signal">): RetrievalResult {
   return { ...result, has_retrieval_signal: Boolean(result.exact_micro || result.semantic_micro || result.keyword_micro || result.cross_reference_micro) };
 }
@@ -96,8 +119,11 @@ export class RagEngine {
     }
   }
 
-  async searchAsync(query: string, options: SearchOptions, scheduler: SearchScheduler, recordPriorities?: ReadonlyMap<string, number>, filter?: CandidateFilter, preferences?: EvidencePreferences): Promise<RetrievalResponse> {
-    const steps = this.searchSteps(query, options, recordPriorities, filter, preferences);
+  async searchAsync(
+    query: string, options: SearchOptions, scheduler: SearchScheduler,
+    inputs?: ReadonlyMap<string, number> | PrepareEvidence, filter?: CandidateFilter, preferences?: EvidencePreferences,
+  ): Promise<RetrievalResponse> {
+    const steps = this.searchSteps(query, options, inputs, filter, preferences);
     for (;;) {
       const next = steps.next();
       if (next.done) return next.value;
@@ -105,7 +131,10 @@ export class RagEngine {
     }
   }
 
-  private *searchSteps(query: string, options: SearchOptions, recordPriorities?: ReadonlyMap<string, number>, filter?: CandidateFilter, preferences?: EvidencePreferences): Generator<SearchStep, RetrievalResponse, void> {
+  private *searchSteps(
+    query: string, options: SearchOptions,
+    inputs?: ReadonlyMap<string, number> | PrepareEvidence, filter?: CandidateFilter, preferences?: EvidencePreferences,
+  ): Generator<SearchStep, RetrievalResponse, void> {
     const validatedQuery = validateQuery(query, this.limits.max_query_chars, this.limits.max_query_utf8_bytes);
     const modeInput = options.mode ?? "hybrid";
     assertValidUnicodeScalars(modeInput, "mode");
@@ -114,13 +143,7 @@ export class RagEngine {
     const topK = options.top_k ?? 5;
     if (!Number.isInteger(topK) || topK < 1) throw new ContractError("top_k must be a positive integer");
     const requestedTopK = Math.min(topK, this.limits.max_top_k);
-    const includes = scopeValues(options.include_scopes, "include_scopes");
-    const excludes = scopeValues(options.exclude_scopes, "exclude_scopes");
-    const priorities = scopePriorities(options.scope_priorities);
-    const authorityInput = options.authority_policy ?? "all";
-    assertValidUnicodeScalars(authorityInput, "authority_policy");
-    const authorityPolicy = trimPythonUnicodeWhitespace(authorityInput).toLowerCase();
-    if (!AUTHORITY_POLICIES.has(authorityPolicy)) throw new ContractError(`unsupported authority policy: ${authorityPolicy}`);
+    const { includes, priorities, eligible: isEligible } = searchPolicy(options);
     const semanticEnabled = options.semantic_enabled ?? true;
     if (typeof semanticEnabled !== "boolean") throw new ContractError("semantic_enabled must be a boolean");
     const fallbackInput = options.semantic_fallback_reason;
@@ -141,10 +164,7 @@ export class RagEngine {
         yield "filter.batch";
       }
       const record = this.records[index]!;
-      if (!allowedByScope(record, includes, excludes) || !allowedByAuthority(record, authorityPolicy)) continue;
-      // Apply query-local record inputs without rebuilding the corpus or mutating later searches.
-      const priority = recordPriorities?.get(record.id);
-      eligible.push(priority === undefined ? record : recordFromMapping({ ...recordToMapping(record), priority }));
+      if (isEligible(record)) eligible.push(record);
     }
     const eligibleIds = eligible.map((record) => record.id).sort(compareUnicodeScalars);
     const exactEnabled = ["exact_only", "hybrid", "scoped_hybrid"].includes(mode);
@@ -172,12 +192,22 @@ export class RagEngine {
     const candidates: RetrievalResult[] = [];
     checkpoint(options.checkpoint, "rank.start");
     yield "rank.start";
+    // Prepare document hints after the cancellable eligibility scan. The
+    // original records remain available to other searches and the graph.
+    const evidence = typeof inputs === "function"
+      ? inputs(eligible, { mode, topK: requestedTopK, expand })
+      : { priorities: inputs, references: undefined, preferences, filter };
     for (let index = 0; index < eligible.length; index += 1) {
       if (index % COOPERATIVE_BATCH_SIZE === 0) {
         checkpoint(options.checkpoint, "rank.scan");
         yield "rank.batch";
       }
-      const record = eligible[index]!;
+      const source = eligible[index]!;
+      const priority = evidence.priorities?.get(source.id);
+      const references = evidence.references?.get(source.id);
+      const record = priority === undefined && references === undefined ? source : recordFromMapping({
+        ...recordToMapping(source), priority: priority ?? source.priority, references: references ?? source.references,
+      });
       const normalizedRecord = canonicalQueryText(record.text);
       const terms = keywordEnabled ? new Set(tokens(normalizedRecord)) : new Set<string>();
       if (terms.size) recordTerms.set(record.id, terms);
@@ -192,12 +222,12 @@ export class RagEngine {
       const initial = { record, score_micro: 0, exact_micro: exact, semantic_micro: semantic, keyword_micro: keyword, scope_micro: scopeScore(record, includes), provenance_micro: provenanceScore(record), authority_micro: authorityScore(record, this.profile), priority_micro: priorityScore(record.priority + scopePriority), aspect_coverage_micro: 0, cross_reference_micro: 0, scope_priority: scopePriority, cross_reference_from_id: null };
       candidates.push(resultWithSignal({ ...initial, score_micro: totalScore(initial, this.profile) }));
     }
-    const preferred = new Set(preferences?.records);
+    const preferred = new Set(evidence.preferences?.records);
     if (expand && candidates.length) {
       checkpoint(options.checkpoint, "cross_reference.before");
       yield "cross_reference.before";
       const ordered = deterministicOrder(candidates);
-      const citationAnchors = preferences?.citationAnchors;
+      const citationAnchors = evidence.preferences?.citationAnchors;
       if (citationAnchors?.size) {
         ordered.sort((left, right) =>
           Number(citationAnchors.has(right.record.id)) - Number(citationAnchors.has(left.record.id)));
@@ -228,7 +258,7 @@ export class RagEngine {
     yield "selection.start";
     const select = (pool: readonly RetrievalResult[]) => selectResults(pool, queryTerms, recordTerms, requestedTopK, contextLimit, this.limits, this.profile, preferred);
     let selected = select(pooled.values);
-    const keep = filter?.(pooled.values, selected.selected);
+    const keep = evidence.filter?.(pooled.values, selected.selected);
     if (keep) {
       const refined = select(pooled.values.filter(({ record }) => keep.has(record.id)));
       if (refined.selected.length === selected.selected.length) selected = { ...refined, truncated: true };

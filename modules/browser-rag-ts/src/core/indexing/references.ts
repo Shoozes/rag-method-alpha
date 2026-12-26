@@ -24,7 +24,11 @@ function sourceStem(sourceName: string): string {
 }
 
 /** Resolve application wiki links to record IDs exactly like the Python adapter. */
-export function resolveApplicationReferences(records: readonly RagRecord[]): readonly RagRecord[] {
+export function resolveApplicationReferences(
+  records: readonly RagRecord[],
+  acceptLink?: (link: string) => boolean,
+): readonly RagRecord[] {
+  if (!records.some((record) => record.text.includes("[["))) return records;
   const ordered = [...records].sort((left, right) =>
     compareUnicodeScalars(left.source_id, right.source_id) || compareUnicodeScalars(left.id, right.id));
   const byReference = new Map<string, RagRecord[]>();
@@ -37,7 +41,9 @@ export function resolveApplicationReferences(records: readonly RagRecord[]): rea
   return records.map((record) => {
     const references = [...record.references];
     for (const match of record.text.matchAll(WIKI_LINK)) {
-      const targets = byReference.get(referenceKey(match[1]!)) ?? [];
+      const link = match[1]!;
+      if (acceptLink && !acceptLink(link)) continue;
+      const targets = byReference.get(referenceKey(link)) ?? [];
       const target = targets.find((candidate) => candidate.source_id !== record.source_id && !references.includes(candidate.id));
       if (target) references.push(target.id);
     }
