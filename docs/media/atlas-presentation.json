@@ -1,37 +1,72 @@
 {
   "schema": "rag-method-atlas-presentation-v1",
   "status": "pass",
-  "source_commit": "98800b702c20e4f4ba3937534436101d5b1b1773",
+  "source_commit": "unavailable",
   "source_identity": {
     "kind": "working-source",
     "review_status": "unreviewed",
-    "fingerprint_sha256": "9d45b3dcd5e69bcc2ebc0992c3cb53c352debda320cbcfe49dd2efb210398d52",
-    "artifact_identity_sha256": "2d209140abd9b51a75174146cb81ca5f7336c8a54150489fe6804be74fb084ca"
+    "fingerprint_sha256": "b408e4a95d74a9dd4c348a7c71e4346b10e5b1db1d1a70cae8ff66902c0f2371",
+    "artifact_identity_sha256": "330a91d79a87fa9abd36d6ae47bcb742d7f9b2f515526a1aa1cfd15acce107c9"
   },
+  "native_gpu_required": true,
   "runtime": {
-    "browser": "151.0.7922.34",
-    "executable": "playwright-bundled:software-webgl",
+    "browser": "159.0.8154.113",
     "playwright": "1.62.0",
-    "software_webgl_requested": true
+    "software_webgl_requested": false,
+    "graphics": {
+      "status": "native",
+      "software_webgl_requested": false
+    }
   },
   "checks": [
+    "the accepted graph can arrive before the optional 3D module",
+    "demo root starts a progressive opening on accepted results",
+    "the opening lights real connections before all nodes arrive",
+    "the guided trace starts after the camera settles",
+    "opening reaches the complete overview and leaves every node pickable",
+    "drag orbits the graph without selecting a note",
+    "wheel zoom changes the projection",
+    "keyboard pan changes the view",
+    "Home restores the exact overview",
+    "expanded view gives the graph the viewport",
+    "Escape restores the search controls",
+    "automatic orbit keeps moving",
+    "pausing holds the current camera",
+    "Overview clears the traveling lights",
+    "hover lights only real incident links",
+    "a particle advances along a visibly bent path on hover",
+    "the projected note opens the matching source",
+    "centering and camera moves preserve the accepted packet",
+    "skip restores all nodes immediately",
+    "manual navigation takes over the opening without snapping home",
+    "reduced motion opens directly at rest and disables automatic orbit",
+    "pinching zooms the graph without opening a source or scaling the page",
+    "browser and live Atlas canvas prove native GPU WebGL2",
     "real public vault loaded",
     "accepted ranked results and verbatim context exist",
     "desktop overview: no overlapping panes",
     "desktop overview: no horizontal overflow",
     "desktop overview: graph and Search remain usable",
     "desktop overview: entire chrome fits the viewport",
+    "atlas-overview: live canvas uses native GPU WebGL2",
     "selected result exposes a pinned source",
     "source text is readable",
     "desktop evidence: no overlapping panes",
     "desktop evidence: no horizontal overflow",
     "desktop evidence: graph and Search remain usable",
     "desktop evidence: entire chrome fits the viewport",
+    "atlas-evidence: live canvas uses native GPU WebGL2",
     "close evidence returns keyboard focus",
     "graph view and quiet effects preserve ranking",
     "graph view and quiet effects preserve complete context",
+    "atlas-evidence-graph: live canvas uses native GPU WebGL2",
+    "evidence labels identify owning notes and the legend switches to excerpts",
     "camera visibility restores existing evidence curves without duplicate paths",
+    "the particle switch leaves curves and the accepted packet intact",
+    "WebGL2 restores traveling particles without another search",
+    "replay clears the menu from the graph",
     "Overview settles transient node growth as well as camera motion",
+    "particles clear when the document is hidden",
     "hidden-tab signal cancels replay without changing accepted context",
     "returning to a tab does not auto-restart a cancelled replay",
     "1366x768: no overlapping panes",
@@ -45,6 +80,7 @@
     "390x844: no overlapping panes",
     "390x844: no horizontal overflow",
     "390x844: graph and Search remain usable",
+    "atlas-mobile: live canvas uses native GPU WebGL2",
     "mobile retrieval settings open and close without covering the graph",
     "844x390: no overlapping panes",
     "844x390: no horizontal overflow",
@@ -57,12 +93,15 @@
     "200% text zoom: no horizontal overflow",
     "200% text zoom: graph and Search remain usable",
     "reduced motion never starts a trace",
+    "reduced motion disables moving lights and preserves curves",
     "reduced motion preserves complete context",
     "explicit SVG fallback remains available",
+    "the SVG alternative keeps the accepted links as curves",
     "SVG overview: no overlapping panes",
     "SVG overview: no horizontal overflow",
     "SVG overview: graph and Search remain usable",
     "SVG overview: entire chrome fits the viewport",
+    "SVG uses the shared particle switch",
     "landing preview retains its complete image ratio",
     "healthy journeys report no browser errors"
   ],
@@ -336,7 +375,7 @@
       "width": 390,
       "height": 844,
       "scrollWidth": 390,
-      "scrollHeight": 973,
+      "scrollHeight": 972,
       "overlaps": [],
       "parts": {
         ".hero": {
@@ -370,9 +409,9 @@
           "x": 0,
           "y": 636.234375,
           "right": 390,
-          "bottom": 931.546875,
+          "bottom": 930.765625,
           "width": 390,
-          "height": 295.3125,
+          "height": 294.53125,
           "shown": true
         },
         ".evidence-pane": {
@@ -665,7 +704,7 @@
   "captures": [
     {
       "name": "atlas-overview",
-      "state": "Accepted documentation query; Quiet motion; complete graph overview; evidence closed.",
+      "state": "Curved vault links with traveling particles on the accepted search matches.",
       "file": "atlas-overview.png",
       "viewport": {
         "width": 1600,
@@ -675,8 +714,12 @@
       "renderer": "tsl",
       "backend": "webgl2",
       "backend_status": "Graph fitted to the current viewport.",
-      "sha256": "3c9fd601a09fa96eb16ae17579388001bb4627d9029627f939c0ed54cf72ab01",
-      "bytes": 627480
+      "sha256": "3dfbf89381392d12367ffb543ea96fe54509fdeab3a87a5c82d06910ef14896d",
+      "bytes": 943313,
+      "graphics": {
+        "status": "native",
+        "software_webgl_requested": false
+      }
     },
     {
       "name": "atlas-evidence",
@@ -690,8 +733,12 @@
       "renderer": "tsl",
       "backend": "webgl2",
       "backend_status": "Graph fitted to the current viewport.",
-      "sha256": "0089f1d4cf848ca22c62f44283b75964b12a42b47df03d0e5c5bdbf320fc930b",
-      "bytes": 687115
+      "sha256": "18a25a445f94eebdf6316daa751d208137d19b51bf2b721c2c5f48f04d443e6e",
+      "bytes": 827678,
+      "graphics": {
+        "status": "native",
+        "software_webgl_requested": false
+      }
     },
     {
       "name": "atlas-evidence-graph",
@@ -705,8 +752,12 @@
       "renderer": "tsl",
       "backend": "webgl2",
       "backend_status": "Graph fitted to the current viewport.",
-      "sha256": "da506d244a4aaec50967d00b82b68477ccc653c59328a6fbd75d0dd8a2b6687c",
-      "bytes": 412390
+      "sha256": "5fa3eb546e8d31ef28ae95cbf1a1a8d8b799f7e063f5467050ee7a483337bfaa",
+      "bytes": 620597,
+      "graphics": {
+        "status": "native",
+        "software_webgl_requested": false
+      }
     },
     {
       "name": "atlas-mobile",
@@ -720,9 +771,18 @@
       "renderer": "tsl",
       "backend": "webgl2",
       "backend_status": "Graph fitted to the current viewport.",
-      "sha256": "81fd836c905db32c543b59d58392b37367cd34a6ba0f3f59c306b0bc529010cf",
-      "bytes": 162005
+      "sha256": "cc78f7a6f7865d5141b0cdb5fcd890e6a0b67dff0f63ac819bea12edcc3de0d6",
+      "bytes": 164688,
+      "graphics": {
+        "status": "native",
+        "software_webgl_requested": false
+      }
     }
   ],
-  "errors": []
+  "errors": [],
+  "termination": {
+    "browser_closed": true,
+    "server_closed": true,
+    "server_port_released": true
+  }
 }

@@ -33,7 +33,7 @@
     "vite": "7.3.7"
   },
   "dependencies": {
-    "@ours/forcegraph-tsl": "file:vendor/ours-forcegraph-tsl-0.3.0-alpha.1.tgz",
+    "@ours/forcegraph-tsl": "file:vendor/ours-forcegraph-tsl-0.3.0-alpha.2.tgz",
     "three": "0.185.0"
   }
 }

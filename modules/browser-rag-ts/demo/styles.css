@@ -103,9 +103,9 @@ p { margin: 0; }
 .graph-surface[data-renderer="none"] .graph-tsl-canvas, .graph-surface[data-renderer="none"] .graph-canvas { display: none; }
 .graph-surface[data-renderer="tsl"] .graph-canvas { visibility: hidden; pointer-events: none; }
 .graph-surface[data-renderer="svg"] .graph-tsl-canvas { display: none; }
-.graph-canvas line { stroke: var(--rag-graph-link); stroke-width: .8; opacity: .3; transition: stroke .22s ease, opacity .22s ease, stroke-width .22s ease; }
-.graph-canvas line[data-kind="reference"] { stroke: var(--rag-graph-reference); opacity: .34; stroke-dasharray: 2 8; }
-.graph-canvas line[data-hit="true"] { stroke: var(--rag-graph-selected); stroke-width: 2.2; opacity: .88; stroke-dasharray: 5 4; filter: drop-shadow(0 0 5px rgb(var(--aurel-gold-rgb) / 60%)); }
+.graph-canvas path { fill: none; stroke: var(--rag-graph-link); stroke-width: .8; opacity: .3; transition: stroke .22s ease, opacity .22s ease, stroke-width .22s ease; }
+.graph-canvas path[data-kind="reference"] { stroke: var(--rag-graph-reference); opacity: .34; stroke-dasharray: 2 8; }
+.graph-canvas path[data-hit="true"] { stroke: var(--rag-graph-selected); stroke-width: 2.2; opacity: .88; stroke-dasharray: 5 4; filter: drop-shadow(0 0 5px rgb(var(--aurel-gold-rgb) / 60%)); }
 .graph-canvas circle { fill: var(--node-color, var(--rag-graph-chunk)); stroke: #17130d; stroke-width: 1.5; opacity: .72; filter: drop-shadow(0 0 5px rgb(var(--aurel-gold-rgb) / 10%)); transition: r .22s ease, fill .22s ease, opacity .22s ease, filter .22s ease; cursor: pointer; }
 .graph-canvas circle[data-kind="source"] { opacity: .98; filter: drop-shadow(0 0 7px color-mix(in srgb, var(--node-color) 55%, transparent)); }
 .graph-canvas circle[data-kind="folder"] { opacity: .88; }
@@ -262,4 +262,4 @@ tr[data-selected="true"] { background: rgb(var(--aurel-gold-rgb) / 10%); }
 }
 
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .001ms !important; animation-duration: .001ms !important; animation-iteration-count: 1 !important; } }
-@media (forced-colors: active) { .shell::before, .graph-surface::before, .graph-surface::after { display: none; } button, input, select, textarea, .command-panel, .evidence-pane, .disclosure-body { border-color: ButtonText; } .graph-canvas line, .graph-canvas circle { stroke: CanvasText; } }
+@media (forced-colors: active) { .shell::before, .graph-surface::before, .graph-surface::after { display: none; } button, input, select, textarea, .command-panel, .evidence-pane, .disclosure-body { border-color: ButtonText; } .graph-canvas path, .graph-canvas circle { stroke: CanvasText; } }

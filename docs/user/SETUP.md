@@ -23,10 +23,11 @@ node run.mjs run-browser
 ### Explore the graph
 
 - Drag to rotate. Shift-drag, right-drag or move two fingers to pan. Scroll, pinch or use the zoom buttons to change distance.
+- Colored lights follow the curves as the atlas opens. Gold particles then travel along the links around search matches. In **Evidence**, gold curves highlight cross-document references.
 - Hover to light up a node's connections. Select a node and choose **Center selection** to make it the camera target. **Orbit** rotates around that target until you pause it or move the camera.
 - Use the expand icon for a larger view. Escape restores the search controls. **Overview** stops playback and frames the graph.
 - With the graph focused, use the arrow keys to rotate, Shift and arrows to pan, + or − to zoom, and Home to reset.
-- **Motion Studio → Replay build** repeats the opening. **Quiet** and the system reduced-motion setting disable automatic movement. Hiding the tab stops playback. If 3D rendering is unavailable, the 2D graph and source list still work.
+- In **Motion Studio**, switch off **Traveling particles** to keep the curves and camera motion. **Replay build** repeats the opening. **Quiet** and the system reduced-motion setting disable automatic movement. Hiding the tab stops playback. If 3D rendering is unavailable, the 2D graph and source list still work.
 
 Use the RAG Method title to open the guide. The vault chooser remains available at `browser/`. On narrow screens the graph stays visible, retrieval settings expand inline, and evidence stacks below the query controls.
 

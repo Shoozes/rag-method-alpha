@@ -107,6 +107,43 @@ function monitor(page) {
   page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') errors.push(`${request.url()}: ${request.failure()?.errorText}`); });
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()}: ${response.url()}`); });
 }
+function hasParticleInk() {
+  const canvas = document.querySelector('.atlas-particles');
+  const ctx = canvas.getContext('2d');
+  const pixels = ctx.getImageData(0, 0, canvas.width, canvas.height).data;
+  for (let i = 3; i < pixels.length; i += 4) if (pixels[i] > 120) return true;
+  return false;
+}
+
+// Inspect the real particle canvas independently of the curve math and renderer diagnostics.
+async function followParticle() {
+  const path = document.querySelector('.evidence-connection');
+  const canvas = document.querySelector('.atlas-particles');
+  const ctx = canvas.getContext('2d');
+  const length = path.getTotalLength();
+  const a = path.getPointAtLength(0), b = path.getPointAtLength(length), mid = path.getPointAtLength(length / 2);
+  const bend = Math.abs((b.x - a.x) * (mid.y - a.y) - (b.y - a.y) * (mid.x - a.x)) / Math.hypot(b.x - a.x, b.y - a.y);
+  const samples = Array.from({ length: 101 }, (_, i) => path.getPointAtLength(length * i / 100));
+  const scale = canvas.width / canvas.clientWidth;
+  const bounds = path.getBBox();
+  const x = Math.floor(bounds.x * scale), y = Math.floor(bounds.y * scale);
+  const width = Math.ceil(bounds.width * scale) + 2, height = Math.ceil(bounds.height * scale) + 2;
+  const start = performance.now();
+  let first = -1;
+  while (performance.now() - start < 4200) {
+    await new Promise(requestAnimationFrame);
+    const pixels = ctx.getImageData(x, y, width, height).data;
+    // Ignore the fading tail and locate the bright leading edge.
+    const head = samples.findLastIndex(p => pixels[
+      ((Math.floor(p.y * scale) - y) * width + Math.floor(p.x * scale) - x) * 4 + 3
+    ] > 215);
+    if (head < 0) continue;
+    if (first < 0 || head < first) first = head;
+    if (head - first > 12) return { bend, length, first, last: head };
+  }
+  return { bend, length, first, last: -1 };
+}
+
 async function checkAtlasCamera(context) {
   const page = await context.newPage();
   const canvas = page.locator('#graph-tsl-canvas');
@@ -133,6 +170,9 @@ async function checkAtlasCamera(context) {
     const packet = await page.locator('#context-content').textContent();
     check('demo root starts a progressive opening on accepted results',
       partial.some(p => p.visible) && partial.some(p => !p.visible) && packet.includes('TextureLoader'));
+    await page.waitForFunction(hasParticleInk, undefined, { timeout: 6000 });
+    check('the opening lights real connections before all nodes arrive',
+      Number(await canvas.getAttribute('data-revealed')) < partial.length);
     await page.waitForFunction(() => !document.querySelector('#graph-tsl-canvas').dataset.buildActive);
     check('the guided trace starts after the camera settles',
       await page.locator('#graph-surface').getAttribute('data-trace-active') === 'true');
@@ -178,18 +218,23 @@ async function checkAtlasCamera(context) {
 
     await page.locator('#fit-graph').click();
     await frames(page);
+    check('Overview clears the traveling lights', !await page.evaluate(hasParticleInk));
     const note = points.find(p => p.node_id.startsWith('source:') && p.y > 70 && p.y < box.height - 70 &&
+      Math.abs(p.x - box.width / 2) > box.width * .16 &&
       points.every(q => p === q || Math.hypot(q.x - p.x, q.y - p.y) > 12));
     assert.ok(note, 'expected an isolated note for picking');
     const x = box.x + note.x, y = box.y + note.y;
     await page.mouse.move(x, y);
     await page.waitForFunction(id => document.querySelector('.cinematic-layer')?.dataset.focus === id, note.node_id);
     check('hover lights only real incident links', await page.evaluate(id => {
-      const links = [...document.querySelectorAll('#graph-canvas line')];
+      const links = [...document.querySelectorAll('#graph-canvas path[data-link-id]')];
       const curves = [...document.querySelectorAll('.evidence-connection')];
       return curves.length && curves.every(({ dataset: d }) => (d.sourceNodeId === id || d.targetNodeId === id) &&
         links.some(({ dataset: l }) => l.sourceNodeId === d.sourceNodeId && l.targetNodeId === d.targetNodeId));
     }, note.node_id));
+    const motion = await page.evaluate(followParticle);
+    check('a particle advances along a visibly bent path on hover',
+      motion.bend > 5 && motion.first >= 0 && motion.last > motion.first, motion);
     await page.mouse.click(x, y);
     await page.locator('#copy-source:enabled').waitFor();
     check('the projected note opens the matching source', await canvas.getAttribute('data-selected-node-id') === note.node_id &&
@@ -280,7 +325,22 @@ try {
   const packet = await page.locator('#context-content').textContent();
   check('accepted ranked results and verbatim context exist', initial.length >= 6 && packet.includes('TextureLoader'));
   await layout(page, 'desktop overview', true);
-  await capture(page, 'atlas-overview', 'Accepted documentation query; Quiet motion; complete graph overview; evidence closed.');
+  // Wait for traveling light to reach the outer branches before capturing the overview.
+  await page.locator('.motion-disclosure summary').click();
+  await page.locator('#motion-style').selectOption('full');
+  await page.locator('.motion-disclosure summary').click();
+  await page.waitForFunction(() => {
+    const canvas = document.querySelector('.atlas-particles');
+    const { width, height } = canvas;
+    const pixels = canvas.getContext('2d').getImageData(0, 0, width, height).data;
+    let bright = 0;
+    for (let i = 3; i < pixels.length; i += 4) {
+      if (pixels[i] > 180 && Math.abs((i >> 2) % width - width / 2) > width * .1 && ++bright > 50) return true;
+    }
+    return false;
+  }, undefined, { timeout: 6000 });
+  await capture(page, 'atlas-overview', 'Curved vault links with traveling particles on the accepted search matches.');
+  await quiet(page);
   await page.locator('#toggle-inspector').click();
   await page.locator('#result-list button[data-record-id]').first().click();
   await page.locator('#copy-source:enabled').waitFor();
@@ -330,6 +390,15 @@ try {
   check('camera visibility restores existing evidence curves without duplicate paths', overlays);
   await page.locator('.motion-disclosure summary').click();
   await page.locator('#motion-style').selectOption('full');
+  await page.waitForFunction(hasParticleInk, undefined, { timeout: 5000 });
+  await page.locator('#link-particles').uncheck();
+  await frames(page);
+  check('the particle switch leaves curves and the accepted packet intact',
+    !await page.evaluate(hasParticleInk) && await page.locator('.evidence-connection').count() > 0 &&
+    packet === await page.locator('#context-content').textContent());
+  await page.locator('#link-particles').check();
+  await page.waitForFunction(hasParticleInk, undefined, { timeout: 5000 });
+  check('WebGL2 restores traveling particles without another search', await page.locator('#run-query').isEnabled());
   await page.locator('#replay-build').click();
   await page.waitForFunction(() => Number(document.querySelector('#graph-tsl-canvas')?.dataset.spawnActive) > 0);
   check('replay clears the menu from the graph', !await page.locator('.motion-disclosure').evaluate(menu => menu.open));
@@ -343,6 +412,7 @@ try {
     document.dispatchEvent(new Event('visibilitychange'));
   });
   await frames(page);
+  check('particles clear when the document is hidden', !await page.evaluate(hasParticleInk));
   check('hidden-tab signal cancels replay without changing accepted context',
     await page.locator('#graph-surface').getAttribute('data-trace-active') !== 'true' && packet === await page.locator('#context-content').textContent());
   await page.evaluate(() => { delete document.hidden; document.dispatchEvent(new Event('visibilitychange')); });
@@ -375,6 +445,8 @@ try {
   await page.locator('#run-query').click();
   await ready(page);
   check('reduced motion never starts a trace', await page.locator('#graph-surface').getAttribute('data-trace-active') !== 'true');
+  check('reduced motion disables moving lights and preserves curves',
+    await page.locator('#link-particles').isDisabled() && !await page.evaluate(hasParticleInk) && await page.locator('.evidence-connection').count() > 0);
   check('reduced motion preserves complete context', packet === await page.locator('#context-content').textContent());
   const svg = await context.newPage();
   await svg.goto(`${origin}/browser/?renderer=svg`);
@@ -383,7 +455,15 @@ try {
   await ready(svg);
   await quiet(svg);
   check('explicit SVG fallback remains available', await svg.locator('#graph-surface').getAttribute('data-renderer') === 'svg');
+  check('the SVG alternative keeps the accepted links as curves', await svg.locator('#graph-canvas path[data-link-id]').evaluateAll(paths =>
+    paths.length > 0 && paths.every(p => p.dataset.sourceNodeId && p.dataset.targetNodeId && p.getAttribute('d').includes(' Q '))));
   await layout(svg, 'SVG overview', true);
+  await svg.locator('.motion-disclosure summary').click();
+  await svg.locator('#motion-style').selectOption('full');
+  await svg.waitForFunction(hasParticleInk, undefined, { timeout: 5000 });
+  await svg.locator('#link-particles').uncheck();
+  await frames(svg);
+  check('SVG uses the shared particle switch', !await svg.evaluate(hasParticleInk));
   await svg.close();
   // Check the real landing page image after loading, not merely its HTML attributes.
   const landing = await context.newPage();
@@ -435,6 +515,14 @@ else if (updateMedia) {
     await copyFile(join(OUTPUT, `${source}.png`), join(media, `${destination}.png`));
   }
   await copyFile(join(OUTPUT, 'atlas-overview.png'), join(MODULE, 'demo/media/explorer-preview.png'));
-  await copyFile(join(OUTPUT, 'manifest.json'), join(media, 'atlas-presentation.json'));
+  // Keep executable paths and detailed driver information in the local proof only.
+  const graphicsSummary = ({ status, software_webgl_requested }) => ({ status, software_webgl_requested });
+  const publicReceipt = {
+    ...manifest,
+    runtime: { browser: runtime.browser, playwright: runtime.playwright,
+      software_webgl_requested: softwareRequested, graphics: graphicsSummary(runtime.graphics) },
+    captures: captures.map(({ graphics, ...capture }) => ({ ...capture, graphics: graphicsSummary(graphics) })),
+  };
+  await writeFile(join(media, 'atlas-presentation.json'), JSON.stringify(publicReceipt, null, 2) + '\n');
 }
 console.log(`Atlas presentation: ${failure ? 'FAIL' : 'PASS'}; ${checks.length} checks; ${captures.length} captures; ${OUTPUT}`);

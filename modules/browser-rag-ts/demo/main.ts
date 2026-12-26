@@ -1,6 +1,7 @@
 import "./aurel-gold.css";
 import "./styles.css";
 import "./cinematic.css";
+import { evidenceCurve } from "../src/presentation/evidenceCurve.js";
 import { CinematicGraphPresentation } from "../src/presentation/cinematicGraph.js";
 import { BrowserRagWorkerClient, WorkerRequestHandle } from "../src/worker/client.js";
 import { MAX_BROWSER_DOCUMENTS, MAX_BROWSER_SOURCE_UTF8_BYTES } from "../src/worker/protocol.js";
@@ -90,6 +91,7 @@ app.innerHTML = `
             <summary>Motion Studio</summary>
             <div class="motion-menu">
               <label>Effects<select id="motion-style"><option value="full">Cinematic</option><option value="quiet">Quiet</option></select></label>
+              <label class="particle-setting"><input type="checkbox" id="link-particles" checked /> Traveling particles</label>
               <button id="replay-build" type="button" class="secondary">Replay build</button>
               <p class="camera-guide">Drag to orbit. Shift-drag or right-drag to pan. Scroll or pinch to zoom. Use two fingers to move the view.</p>
               <p class="camera-guide">With the graph focused, use arrows to rotate, Shift + arrows to pan, + or − to zoom, and Home to reset. Escape exits the expanded view.</p>
@@ -284,6 +286,7 @@ const evidencePane = element<HTMLElement>("#evidence-pane");
 const closeInspectorButton = element<HTMLButtonElement>("#close-inspector");
 const replayBuildButton = element<HTMLButtonElement>("#replay-build");
 const motionStyle = element<HTMLSelectElement>("#motion-style");
+const linkParticles = element<HTMLInputElement>("#link-particles");
 if (!contractMode) graphViewSelect.value = "folders";
 const cancelQueryButton = element<HTMLButtonElement>("#cancel-query");
 const runContractsButton = element<HTMLButtonElement>("#run-contracts");
@@ -363,6 +366,8 @@ const motionEnabled = () => !document.hidden && !motionPreference.matches && mot
 const presentation = new CinematicGraphPresentation({
   surface: graphSurface, svg: graphCanvas, canvas: graphTslCanvas,
   motionEnabled, isDemo: () => runtimeSource !== "local",
+  particlesEnabled: () => linkParticles.checked,
+  links: () => graphRenderer?.links ?? null,
 });
 function setInspector(open:boolean):void { const opening=open&&evidencePane.hidden;evidencePane.hidden=!open;inspectorButton.setAttribute("aria-expanded",String(open));if(open){collectionDisclosure.open=false;retrievalOptions.open=false;if(opening)closeInspectorButton.focus();} }
 
@@ -931,7 +936,7 @@ function updateGraphSelection(): void {
     node.dataset.hit = renderedHits.has(node.dataset.graphNodeId ?? "") ? "true" : "false";
     node.dataset.selected = node.dataset.graphNodeId === interaction.selectedNodeId ? "true" : "false";
   }
-  for (const link of graphCanvas.querySelectorAll<SVGLineElement>("line[data-source-node-id]")) {
+  for (const link of graphCanvas.querySelectorAll<SVGPathElement>("path[data-source-node-id]")) {
     link.dataset.hit = renderedHits.has(link.dataset.sourceNodeId ?? "") && renderedHits.has(link.dataset.targetNodeId ?? "") ? "true" : "false";
   }
   for (const button of resultList.querySelectorAll<HTMLButtonElement>("button[data-record-id]")) {
@@ -1093,8 +1098,9 @@ function renderGraph(graph: PositionedGraph): void {
   for (const link of graph.links) {
     const [x1, y1] = point(link.source);
     const [x2, y2] = point(link.target);
-    const line = document.createElementNS(SVG_NS, "line");
-    line.setAttribute("x1", String(x1)); line.setAttribute("y1", String(y1)); line.setAttribute("x2", String(x2)); line.setAttribute("y2", String(y2));
+    const line = document.createElementNS(SVG_NS, "path");
+    line.setAttribute("d", evidenceCurve({ x: x1, y: y1 }, { x: x2, y: y2 }, link.id) ?? "");
+    line.dataset.linkId = link.id;
     line.dataset.kind = link.kind;
     line.dataset.sourceNodeId = link.source;
     line.dataset.targetNodeId = link.target;
@@ -1504,7 +1510,7 @@ document.addEventListener("visibilitychange", () => {
   graphRenderer?.setMotionEnabled(motionEnabled());
   if (document.hidden) stopTrace();
 });
-motionStyle.addEventListener("change", () => { stopTrace();app.querySelector<HTMLElement>(".shell")!.dataset.motion=motionStyle.value;graphRenderer?.setMotionEnabled(motionEnabled());updateGraphSelection(); });
+motionStyle.addEventListener("change", () => { stopTrace();app.querySelector<HTMLElement>(".shell")!.dataset.motion=motionStyle.value;graphRenderer?.setMotionEnabled(motionEnabled());presentation.updateEffects();updateGraphSelection(); });
 inspectorButton.addEventListener("click", () => setInspector(evidencePane.hidden));
 closeInspectorButton.addEventListener("click", () => { setInspector(false);inspectorButton.focus(); });
 graphTslCanvas.addEventListener("rag-build-complete", () => {
@@ -1515,6 +1521,7 @@ graphTslCanvas.addEventListener("rag-build-complete", () => {
 graphTslCanvas.addEventListener("rag-camera-input", () => {
   playAfterOpening = null;
   if (graphSurface.dataset.traceActive === "true") stopTrace();
+  else if (graphTslCanvas.dataset.buildActive === "true") presentation.stop();
 });
 graphTslCanvas.addEventListener("rag-camera-frame", () => {
   const orbiting = graphTslCanvas.dataset.orbiting === "true";
@@ -1529,13 +1536,18 @@ graphTslCanvas.addEventListener("rag-camera-frame", () => {
 });
 function syncMotionControls(): void {
   orbitButton.disabled = !motionEnabled();
+  linkParticles.disabled = !motionEnabled();
   replayBuildButton.disabled = !motionEnabled() || !activeGraph;
 }
+linkParticles.addEventListener("change", () => presentation.updateEffects());
 motionStyle.addEventListener("change", syncMotionControls);
 motionPreference.addEventListener("change", syncMotionControls);
 document.addEventListener("visibilitychange", syncMotionControls);
 syncMotionControls();
-orbitButton.addEventListener("click", () => graphRenderer?.toggleOrbit());
+orbitButton.addEventListener("click", () => {
+  graphRenderer?.toggleOrbit();
+  if (graphTslCanvas.dataset.orbiting) presentation.updateEffects();
+});
 element("#camera-in").addEventListener("click", () => graphRenderer?.zoom(.75));
 element("#camera-out").addEventListener("click", () => graphRenderer?.zoom(1 / .75));
 skipBuild.addEventListener("click", () => { stopTrace(); graphTslCanvas.focus({ preventScroll: true }); });

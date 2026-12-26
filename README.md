@@ -4,9 +4,9 @@ An inspectable retrieval method and two working applications for exploring sourc
 
 The repository owns the language-neutral `rag-indexing-v1` and `rag-behavior-v2` contracts, a Python reference implementation, and a browser-native TypeScript implementation. Graph layout and rendering come from the separately reusable `@ours/forcegraph-tsl` library; a graph view never changes retrieval scores.
 
-![Complete Knowledge Atlas evidence graph with the query controls fully visible](docs/media/rag-method-evidence-graph.png)
+[![Knowledge Atlas with curved vault links and golden particles on search matches](docs/media/rag-method-evidence-workbench.png)](https://shoozes.github.io/rag-method-alpha/)
 
-A real browser capture of the documentation vault's evidence graph, with the inspector closed so the whole workspace is visible. The [source-reader view](docs/media/rag-method-source-reader.png), [vault overview](docs/media/rag-method-evidence-workbench.png), and [mobile layout](docs/media/rag-method-evidence-mobile.png) are captured separately. Renderer, source revision, viewport checks, and image hashes are recorded in the [capture receipt](docs/media/atlas-presentation.json).
+The [evidence graph](docs/media/rag-method-evidence-graph.png) shows individual excerpts and cross-document references. See the [source reader](docs/media/rag-method-source-reader.png), [mobile layout](docs/media/rag-method-evidence-mobile.png), and [browser capture receipt](docs/media/atlas-presentation.json) for other views and their provenance.
 
 ## Explore Knowledge Atlas
 
@@ -23,7 +23,9 @@ Open the loopback URL printed by Vite to start the same demo locally. The root m
 
 Drag to orbit, Shift-drag to pan, and scroll or pinch to zoom. **Orbit** rotates the camera automatically. Select a node and choose **Center selection** to orbit around it. **Overview** returns to the full graph.
 
-Use **Motion Studio → Replay build** to repeat the opening, or **Replay trace** to follow the ranked results. The animation shows the completed search. Quiet mode and reduced-motion preferences take priority. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
+Colored particles follow each connection as the atlas fills in. After a search, gold lights follow the links around the matches. Hover over a note or select it to follow its connections. These paths illustrate document relationships and have no effect on the search scores.
+
+In **Motion Studio**, turn **Traveling particles** off to keep just the curves or choose **Replay build** to repeat the opening. **Replay trace** follows the ranked results. Quiet mode and reduced-motion preferences take priority. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
 
 ## How the browser pipeline works
 

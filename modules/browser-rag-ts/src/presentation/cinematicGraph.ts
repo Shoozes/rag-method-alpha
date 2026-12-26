@@ -1,7 +1,8 @@
 import type { PositionedGraph, PositionedGraphNode } from "../application/layoutGraph.js";
 import { graphFamilyKey } from "../application/graphPalette.js";
 import { AtlasLight, type ProjectedPoint } from "./atlasLight.js";
-import { evidenceCurve } from "./evidenceCurve.js";
+import { type AtlasLink, AtlasLinks } from "./atlasLinks.js";
+import { AtlasParticles } from "./atlasParticles.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 type Points = ReadonlyMap<string, ProjectedPoint>;
@@ -12,6 +13,8 @@ export interface CinematicGraphOptions {
   svg: SVGSVGElement;
   canvas: HTMLCanvasElement;
   motionEnabled: () => boolean;
+  particlesEnabled: () => boolean;
+  links: () => AtlasLinks | null;
   isDemo: () => boolean;
 }
 
@@ -24,9 +27,18 @@ export class CinematicGraphPresentation {
   private frame = 0;
   private flowToken = "";
   private animations: Animation[] = [];
-  private beamAnimations: Animation[] = [];
+  private flatLinks: AtlasLinks | null = null;
   private generation = 0;
   private readonly light = new AtlasLight();
+  private readonly particles = new AtlasParticles();
+  private highlighted: AtlasLink[] = [];
+  private paused = false;
+  private inView = true;
+  private readonly visibility = new IntersectionObserver(([entry]) => {
+    this.inView = entry?.isIntersecting === true;
+    if (!this.inView) this.particles.clear();
+    else this.schedule();
+  });
   private readonly layer = document.createElementNS(SVG, "svg");
   private readonly labels = document.createElement("div");
   private readonly metrics = document.createElement("div");
@@ -34,6 +46,7 @@ export class CinematicGraphPresentation {
   private caption = "";
   private readonly refresh = () => this.schedule();
   private readonly resizeObserver = new ResizeObserver(() => {
+    this.flatLinks = null;
     this.labelPool.clear();
     this.labels.replaceChildren();
     this.schedule();
@@ -45,13 +58,18 @@ export class CinematicGraphPresentation {
     this.labels.className = "atlas-labels";
     this.labels.setAttribute("aria-hidden", "true");
     this.metrics.className = "atlas-metrics";
-    options.surface.append(this.light.canvas, this.layer, this.labels, this.metrics);
+    options.surface.append(this.light.canvas, this.layer, this.particles.canvas, this.labels, this.metrics);
     this.resizeObserver.observe(options.surface);
+    this.visibility.observe(options.surface);
     options.canvas.addEventListener("rag-camera-frame", this.refresh);
   }
 
   setGraph(graph: PositionedGraph): void {
+    this.particles.clear();
+    this.highlighted = [];
+    this.flatLinks = null;
     this.graph = graph;
+    this.paused = false;
     this.options.surface.dataset.view = graph.view;
     this.flowToken = "";
     this.labelPool.clear();
@@ -68,6 +86,7 @@ export class CinematicGraphPresentation {
   }
 
   setSelection(selected: string | null, hits: readonly string[]): void {
+    if (selected && this.selected !== selected) this.paused = false;
     this.selected = selected;
     this.hits = new Set(hits);
     this.schedule();
@@ -75,9 +94,10 @@ export class CinematicGraphPresentation {
 
   stop(): void {
     this.generation++;
-    for (const animation of [...this.animations, ...this.beamAnimations]) animation.cancel();
+    this.paused = true;
+    this.particles.clear();
+    for (const animation of this.animations) animation.cancel();
     this.animations = [];
-    this.beamAnimations = [];
     delete this.options.surface.dataset.buildActive;
     this.schedule();
   }
@@ -144,18 +164,30 @@ export class CinematicGraphPresentation {
     const mode = surface.dataset.renderer === "svg" ? "2D view · " : "";
     const caption = building ? `Populating atlas · ${canvas.dataset.revealed} of ${this.graph.nodes.length} nodes` : mode + this.caption;
     if (this.metrics.textContent !== caption) this.metrics.textContent = caption;
-    if (surface.dataset.renderer === "tsl") {
-      this.light.draw(this.graph, points, width, height, focus, this.hits, building);
-    } else this.light.clear();
+    const flat = surface.dataset.renderer === "svg";
+    if (flat && !this.flatLinks && points.size === this.graph.nodes.length) {
+      const plane = new Map([...points].map(([id, p]) => [id, { x: p.x, y: p.y, z: 0 }]));
+      this.flatLinks = new AtlasLinks(this.graph, plane, true);
+    }
+    const links = flat ? this.flatLinks : this.options.links();
+    if (!links || links.graph !== this.graph) return;
+    if (flat) this.light.clear();
+    else this.light.draw(this.graph, points, width, height, focus, this.hits, links);
     this.drawLabels(this.graph, points, bounds, focus, building);
     this.layer.setAttribute("viewBox", `0 0 ${width} ${height}`);
-    const animate = !building && this.options.motionEnabled();
-    const token = JSON.stringify([focus, [...this.hits], animate]);
-    if (token !== this.flowToken) {
+    if (building || hover) this.paused = false;
+    const animate = !this.paused && this.options.motionEnabled() && this.options.particlesEnabled();
+    const tracing = surface.dataset.traceActive === "true";
+    const token = JSON.stringify([focus, [...this.hits], animate, building, tracing, mode]);
+    const changed = token !== this.flowToken;
+    if (changed) {
       this.flowToken = token;
-      this.drawConnections(this.graph, points, focus, animate);
+      this.drawConnections(this.graph, focus);
     }
-    this.positionConnections(points);
+    this.positionConnections(points, links);
+    if (animate && this.inView && !(flat && surface.dataset.buildActive)) {
+      this.particles.sync(links, points, width, height, building, this.highlighted, changed, tracing);
+    } else this.particles.clear();
   }
 
   private drawLabels(graph: PositionedGraph, points: Points, bounds: DOMRect, focus: string | null, building: boolean): void {
@@ -197,39 +229,21 @@ export class CinematicGraphPresentation {
     for (const [id, label] of this.labelPool) label.element.style.visibility = visible.has(id) ? "visible" : "hidden";
   }
 
-  private drawConnections(graph: PositionedGraph, points: Points, focus: string | null, animate: boolean): void {
-    for (const animation of this.beamAnimations) animation.cancel();
-    this.beamAnimations = [];
+  private drawConnections(graph: PositionedGraph, focus: string | null): void {
     this.layer.replaceChildren();
     const links = graph.links.filter(link => focus
       ? link.source === focus || link.target === focus
       : this.hits.has(link.source) || this.hits.has(link.target));
+    // A long cross-document citation would otherwise be buried under short containment links.
+    links.sort((a, b) => Number(b.kind === "reference") - Number(a.kind === "reference"));
     this.layer.dataset.focus = focus ?? "";
-    for (const [index, link] of links.slice(0, 24).entries()) {
-      const create = (className: string) => {
-        const line = document.createElementNS(SVG, "path");
-        line.dataset.linkId = link.id;
-        line.dataset.sourceNodeId = link.source;
-        line.dataset.targetNodeId = link.target;
-        line.setAttribute("pathLength", "100");
-        line.classList.add(className);
-        this.layer.append(line);
-        return line;
-      };
-      create("evidence-connection");
-      if (animate && points.get(link.source)?.visible && points.get(link.target)?.visible) {
-        const beam = create("light-travel");
-        const animation = beam.animate([
-          { strokeDashoffset: "100", opacity: 0 },
-          { opacity: .95, offset: .18 },
-          { strokeDashoffset: "-100", opacity: 0 },
-        ], { duration: 1300, delay: index * 35, easing: "ease-in-out", fill: "backwards" });
-        this.beamAnimations.push(animation);
-        animation.finished.finally(() => {
-          beam.remove();
-          this.beamAnimations = this.beamAnimations.filter(value => value !== animation);
-        }).catch(() => {});
-      }
+    for (const link of links.slice(0, 24)) {
+      const line = document.createElementNS(SVG, "path");
+      line.dataset.linkId = link.id;
+      line.dataset.sourceNodeId = link.source;
+      line.dataset.targetNodeId = link.target;
+      line.classList.add("evidence-connection");
+      this.layer.append(line);
     }
     for (const id of focus ? [focus] : this.hits) {
       const halo = document.createElementNS(SVG, "circle");
@@ -240,12 +254,23 @@ export class CinematicGraphPresentation {
     }
   }
 
-  private positionConnections(points: Points): void {
+  updateEffects(): void {
+    this.flowToken = "";
+    this.paused = false;
+    if (!this.options.particlesEnabled()) this.particles.clear();
+    this.schedule();
+  }
+
+  private positionConnections(points: Points, links: AtlasLinks): void {
+    this.highlighted = [];
     for (const line of this.layer.querySelectorAll<SVGPathElement>("path[data-source-node-id]")) {
       const from = points.get(line.dataset.sourceNodeId!), to = points.get(line.dataset.targetNodeId!);
-      const path = from?.visible && to?.visible ? evidenceCurve(from, to, line.dataset.linkId ?? "") : null;
-      if (path) line.setAttribute("d", path);
-      line.style.visibility = path ? "visible" : "hidden";
+      const arc = links.byId.get(line.dataset.linkId!);
+      if (from?.visible && to?.visible && arc?.visible) {
+        this.highlighted.push(arc);
+        line.setAttribute("d", arc.path());
+        line.style.visibility = "visible";
+      } else line.style.visibility = "hidden";
     }
     for (const halo of this.layer.querySelectorAll<SVGCircleElement>("[data-node-id]")) {
       const point = points.get(halo.dataset.nodeId!);
@@ -259,11 +284,12 @@ export class CinematicGraphPresentation {
 
   clear(): void {
     this.stop();
-    this.graph = null;
+    this.graph = this.flatLinks = null;
     delete this.options.surface.dataset.view;
     this.selected = null;
     this.hits.clear();
     this.light.clear();
+    this.highlighted = [];
     this.layer.replaceChildren();
     this.labelPool.clear();
     this.labels.replaceChildren();
@@ -272,11 +298,13 @@ export class CinematicGraphPresentation {
 
   dispose(): void {
     this.resizeObserver.disconnect();
+    this.visibility.disconnect();
     this.clear();
     if (this.frame) cancelAnimationFrame(this.frame);
     this.frame = 0;
     this.options.canvas.removeEventListener("rag-camera-frame", this.refresh);
     this.light.canvas.remove();
+    this.particles.canvas.remove();
     this.layer.remove();
     this.labels.remove();
     this.metrics.remove();

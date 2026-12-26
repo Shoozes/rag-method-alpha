@@ -1,3 +1,4 @@
+import type { AtlasLinks } from "./atlasLinks.js";
 import type { PositionedGraph } from "../application/layoutGraph.js";
 import { graphFamilyColor } from "../application/graphPalette.js";
 
@@ -53,7 +54,7 @@ export class AtlasLight {
   }
 
   draw(graph: PositionedGraph, points: ReadonlyMap<string, ProjectedPoint>, width: number, height: number,
-       focus: string | null, hits: ReadonlySet<string>, building: boolean): void {
+       focus: string | null, hits: ReadonlySet<string>, links: AtlasLinks): void {
     const ctx = this.ctx;
     if (!ctx || !width || !height) return;
     this.prepare(graph);
@@ -65,6 +66,20 @@ export class AtlasLight {
     // Scale bloom with the viewport and composite once, so dense clusters retain detail.
     const size = Math.min(1, width / 1000, height / 500);
     const now = performance.now();
+    ctx.lineJoin = "round";
+    for (const path of links.paths) {
+      if (!path.visible) continue;
+      const { edge, xy } = path;
+      const reference = edge.kind === "reference";
+      const incident = edge.source === focus || edge.target === focus;
+      ctx.strokeStyle = path.color;
+      ctx.globalAlpha = (reference ? .62 : .38) * (focus && !incident ? .44 : 1);
+      ctx.lineWidth = incident ? 1.6 : reference ? 1.15 : .78;
+      ctx.beginPath();
+      ctx.moveTo(xy[0]!, xy[1]!);
+      for (let i = 2; i < xy.length; i += 2) ctx.lineTo(xy[i]!, xy[i + 1]!);
+      ctx.stroke();
+    }
     for (const node of graph.nodes) {
       const p = points.get(node.id);
       if (!p?.visible) continue;
@@ -77,25 +92,6 @@ export class AtlasLight {
       if (hub || active || flash) {
         this.glow(p.x, p.y, active ? "#ffba54" : color, radius * 3, (hub ? .14 : active ? .24 : 0) + flash * .11);
       }
-    }
-    if (!building) return;
-    // A short pulse connects each newly admitted pair, then the layer goes idle.
-    for (const link of graph.links) {
-      const a = points.get(link.source), b = points.get(link.target);
-      if (!a?.visible || !b?.visible || a.arrival === undefined || b.arrival === undefined) continue;
-      const t = (now - Math.max(a.arrival, b.arrival)) / 540;
-      if (t < 0 || t > 1) continue;
-      const x = a.x + (b.x - a.x) * t, y = a.y + (b.y - a.y) * t;
-      const color = this.colors.get(link.target)!;
-      const intensity = Math.sin(Math.PI * t);
-      this.glow(x, y, color, 13 * size, .65 * intensity);
-      ctx.lineWidth = 1.25;
-      ctx.strokeStyle = "#fff6da";
-      ctx.globalAlpha = .9 * intensity;
-      ctx.beginPath();
-      ctx.moveTo(x, y);
-      ctx.lineTo(x - (b.x - a.x) * .045, y - (b.y - a.y) * .045);
-      ctx.stroke();
     }
   }
 

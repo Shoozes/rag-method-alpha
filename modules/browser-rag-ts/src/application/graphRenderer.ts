@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { createForceGraph3D, createThreePlatform, NodeFlags } from "@ours/forcegraph-tsl";
+import { AtlasLinks } from "../presentation/atlasLinks.js";
 import { createNodeSpawnMotion } from "../presentation/nodeSpawnMotion.js";
 import { atlasSpace, BUILD_MS, navigate, openingPose, revealOrder } from "../presentation/atlasSpace.js";
 import { bindAtlasCamera, type CameraMove } from "../presentation/atlasControls.js";
@@ -21,6 +22,7 @@ interface RenderNodeData {
 
 export interface RagGraphRenderer {
   readonly mode: RagRendererMode;
+  readonly links: AtlasLinks | null;
   readonly backend: "webgpu" | "webgl2" | "none";
   render(graph: PositionedGraph): void;
   refreshViewport(): void;
@@ -132,25 +134,12 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
         emissive: 0.45,
         selectionEffect: { enabled: true, bubbleScale: 2.1, intensity: 0.9, color: graphColorNumber("selected"), breathAmount: 0 },
       },
-      linkFlow: {
-        enabled: false,
-        direction: "source-to-target",
-        speed: 0.72,
-        frequency: 1.8,
-        pulseWidth: 0.14,
-        intensity: 0.78,
-        color: graphColorNumber("selected"),
-        nodeReaction: { enabled: true, scale: 1.2, intensity: 0.58, color: graphColorNumber("selected") },
-      },
       cameraPose: { position: { x: 0, y: 0, z: 120 }, target: { x: 0, y: 0, z: 0 } },
     },
     layout: { backend: "local", autoStart: false, dimensions: 3, seed: 20260919 },
     nodes: { radius: nodeRadius, color: nodeColor },
-    links: {
-      width: (link) => link.data?.kind === "reference" ? 1.6 : 1.05,
-      color: (link) => link.data?.kind === "reference" ? graphColorNumber("reference") : graphColorNumber("link"),
-      opacity: 0.56,
-    },
+    // The projected stage replaces the default straight strokes. Keep the graph topology intact.
+    links: { opacity: 0 },
     // The Atlas owns camera input and transitions. The graph still owns picking.
     interaction: { hover: true, dragNodes: false, selection: "none", navigation: false },
     stateTheme: {
@@ -165,7 +154,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     options.onTerminalFailure(event.api + " device lost: " + event.message);
   });
   const offError = graph.on("error", (event) => options.onTerminalFailure(event.error.message));
-  const linkColors = new Map<string, number>();
+  let links: AtlasLinks | null = null;
   let selectedNodeId: string | null = null;
   let hitNodeIds = new Set<string>();
   let visibleNodeIds: readonly string[] = [];
@@ -206,7 +195,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     return width > 0 && height > 0 ? { width, height } : null;
   };
 
-  const projectedTargets = (nodeIds: Iterable<string>): readonly RagGraphNodeTarget[] => {
+  const projectedTargets = (nodeIds: Iterable<string>, updateLinks = false): readonly RagGraphNodeTarget[] => {
     const measured = viewport();
     if (!graph || !measured) return [];
     const pose = graph.getCameraPose();
@@ -216,6 +205,10 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     camera.lookAt(pose.target.x, pose.target.y, pose.target.z);
     camera.updateMatrixWorld();
     camera.updateProjectionMatrix();
+    if (updateLinks && links) {
+      const matrix = new THREE.Matrix4().multiplyMatrices(camera.projectionMatrix, camera.matrixWorldInverse).elements;
+      for (const path of links.paths) path.project(matrix, measured.width, measured.height, pending);
+    }
     return [...nodeIds].flatMap((nodeId) => {
       const position = graph?.getNodePosition(nodeId);
       if (!position) return [];
@@ -263,7 +256,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   };
 
   const publishDiagnostics = (): void => {
-    const nodeTargets = projectedTargets(visibleNodeIds);
+    const nodeTargets = projectedTargets(visibleNodeIds, true);
     options.canvas.dataset.selectedNodeId = selectedNodeId ?? "";
     options.canvas.dataset.hitNodeIds = JSON.stringify([...hitNodeIds]);
     options.canvas.dataset.hitTargets = JSON.stringify(nodeTargets.filter(p => p.visible && hitNodeIds.has(p.node_id))
@@ -479,23 +472,13 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     graph.setNodeFlagsMany(hitNodeIds, NodeFlags.Focused);
     if (selectedNodeId && view.hasNode(selectedNodeId)) graph.setSelection([selectedNodeId]);
     else graph.clearSelection();
-    const connected = (a: string | number, b: string | number) =>
-      !!selectedNodeId && (a === selectedNodeId || b === selectedNodeId);
-    graph.setLinkStyle({
-      width: link => connected(link.source, link.target) ? 2 :
-        link.data?.kind === "reference" ? 1.45 : .62,
-      color: link => connected(link.source, link.target) ? graphColorNumber("selected") :
-        link.data?.kind === "reference" ? 0xf8bd6e : (linkColors.get(String(link.target)) ?? 0xa28e75),
-      opacity: .28,
-    });
-    // Global flow would imply retrieval traversed unrelated edges. Playback highlights real IDs.
-    graph.setLinkFlow({ enabled: false });
     options.canvas.dataset.linkFlow = "false";
   };
 
   return {
     mode: "tsl",
     backend: startup.renderer.selected,
+    get links() { return links; },
     render(positioned: PositionedGraph): void {
       if (!graph) return;
       graphRevision += 1;
@@ -509,8 +492,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       const measured = viewport();
       const viewportAspect = measured ? measured.width / measured.height : 1;
       const points = atlasSpace(positioned, viewportAspect);
-      linkColors.clear();
-      for (const node of positioned.nodes) linkColors.set(node.id, node.kind === "folder" ? 0xe8b95c : graphFamilyColorNumber(node.path));
+      links = new AtlasLinks(positioned, points);
       graph.setData({
         nodes: positioned.nodes.map((node) => ({
           id: node.id,
@@ -571,6 +553,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       stopCamera();
       endBuild(false);
       overview = null;
+      links = null;
       sequence = [];
       nodeMotion.cancelAll(false);
       dirtyMotionIds.clear();
@@ -589,7 +572,12 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     },
     dispose(): void {
       if (!graph) return;
-      stopCamera();nodeMotion.dispose();if(motionStyleFrame)cancelAnimationFrame(motionStyleFrame);motionStyleFrame=0;dirtyMotionIds.clear();
+      stopCamera();
+      endBuild(false);
+      nodeMotion.dispose();
+      if (motionStyleFrame) cancelAnimationFrame(motionStyleFrame);
+      motionStyleFrame = 0;
+      dirtyMotionIds.clear();
       resizeObserver.disconnect();
       if (scheduledViewportFrame) cancelAnimationFrame(scheduledViewportFrame);
       scheduledViewportFrame = 0;
@@ -600,6 +588,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       offError();
       graph.dispose();
       graph = null;
+      links = null;
       selectedNodeId = null;
       hitNodeIds.clear();
       visibleNodeIds = [];
