@@ -5,11 +5,11 @@
     "version": "0.1.0",
     "subpath": "/rag-method-alpha/",
     "entrypoint": "index.html",
-    "identity_sha256": "ffe529ae008c45bf64a74d26959050fef8aaca5c8094be9cc6674e0b2eb7447d"
+    "identity_sha256": "32f6219c5221d2aa2b7b807925ed51ecded9650aa2efdecacc302a8ce3589b46"
   },
   "source": {
     "kind": "source-snapshot",
-    "fingerprint_sha256": "21b715a90da1e0506acd74b937b472a8889e4d2118c2239180c048c405e6c658"
+    "fingerprint_sha256": "fba5a3883f1511afebafe04a7f882517a1d691c43ca36a8d133717e5eb638bdf"
   },
   "dependencies": {
     "@ours/forcegraph-tsl": {
@@ -68,14 +68,14 @@
       "sha256": "b852594214df6b606bb26f5cf7988d70641cff21b56e48397ad16aae489b4844"
     },
     {
-      "path": "assets/browser-CSiLPXZ9.css",
-      "bytes": 33306,
-      "sha256": "04eb8793e36b2b21291a8ff295000c41833eb82cbe13baacdad4bbd95600974a"
+      "path": "assets/browser-Dc3mjXFM.js",
+      "bytes": 119272,
+      "sha256": "963fc25a420ef582b152f5346908d33a5dae5e822c51d28542c7e3ea2429bb7e"
     },
     {
-      "path": "assets/browser-tmPwttLD.js",
-      "bytes": 112305,
-      "sha256": "8000efdcc67b6c33349537593f56d233ffdf3fb98173537e6c1fe291da9ccec3"
+      "path": "assets/browser-DPjMKX2O.css",
+      "bytes": 38407,
+      "sha256": "a28909a88a35b9e8b8bd10e53afed8dcc7b8b7f12dfe87700f5059f9c7d94636"
     },
     {
       "path": "assets/explorer-preview-BkDnVi19.png",
@@ -88,14 +88,14 @@
       "sha256": "b10dd1511641e700678c35287c924af7b125def7d9795aca898e2277a109dbf4"
     },
     {
-      "path": "assets/graphPalette-B3GcAC5T.js",
+      "path": "assets/graphPalette-C044V-2S.js",
       "bytes": 1103,
-      "sha256": "78391265f3096316e152ffcbb623604c3d94f6585877bdfd6108a255d2eb32df"
+      "sha256": "1d22232684f724c809a750b577baa9f42fcf5ab38cdeb7e075725c609e536e2e"
     },
     {
-      "path": "assets/graphRenderer-Dk14iFf4.js",
-      "bytes": 1313769,
-      "sha256": "d5fbb265b832979d42912343752a29a6c605dd1b58ae179ad5b19aa105f9f3c3"
+      "path": "assets/graphRenderer-BqM9TslK.js",
+      "bytes": 1317123,
+      "sha256": "926a78cf52b14600f76f8b285cdbd0e65b814746722edaffa873205acc872cc3"
     },
     {
       "path": "assets/landing-BcssBQSL.css",
@@ -103,9 +103,9 @@
       "sha256": "1e9d228dd0b1743fec2c29fe87469c72e141fec8a625efedcf8cb4704bcd0506"
     },
     {
-      "path": "assets/landing-DGvNy9bl.js",
-      "bytes": 85,
-      "sha256": "9d2e2cc1a8391c14ad14f35e027343e63d5fab870468789f6ed9515ef7cc8da4"
+      "path": "assets/landing-CNVo_XsH.js",
+      "bytes": 243,
+      "sha256": "e003e8c9a525f60b9f705a547e32aee88323fcdb0ac590930d566d2fd8b7a4cb"
     },
     {
       "path": "assets/rag.worker-CCt65Yhu.js",
@@ -114,8 +114,8 @@
     },
     {
       "path": "browser/index.html",
-      "bytes": 815,
-      "sha256": "8c6d0d76aa093c20d2881a4dde6e8cbe14819046907fe983aea4d2d598149686"
+      "bytes": 863,
+      "sha256": "0b72776a19dbde6badb36d2d8da94a8be5ebe47c0c038634139c8c63fca46527"
     },
     {
       "path": "corpora/threejs-docs.manifest.json",
@@ -129,8 +129,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 4748,
-      "sha256": "02e8ca9677a6f2584ce912fae2d261695c1e96b8b505ff90d183d55dd0a3815d"
+      "bytes": 5183,
+      "sha256": "f76b521e8ef2d1ed1cae807b98c344d5f4f0bf85e50647d1a4c2627525065e20"
     },
     {
       "path": "LICENSES/forcegraph-tsl.txt",

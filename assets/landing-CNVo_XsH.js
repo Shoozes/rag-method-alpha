@@ -1,0 +1,1 @@
+import"./aurel-gold-BMEqKHdM.js";document.documentElement.dataset.aurelTheme="gold";function n(){const e=document.getElementById(location.hash.slice(1));e instanceof HTMLDetailsElement&&(e.open=!0)}n();window.addEventListener("hashchange",n);
