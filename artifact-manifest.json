@@ -5,11 +5,11 @@
     "version": "0.1.0",
     "subpath": "/rag-method-alpha/",
     "entrypoint": "index.html",
-    "identity_sha256": "826b0ca215fad7ed1d20050d58403899a117111635a8f6c5c51909027a22c025"
+    "identity_sha256": "e7d63abd0fafe9325fea47839c422543b9f6cf5eadbeefe8af8f158ab52d9f2d"
   },
   "source": {
     "kind": "source-snapshot",
-    "fingerprint_sha256": "36fd8e448e06234b9b5254265242a3ecb63a0be04ed5df73b871b0a706a967a0"
+    "fingerprint_sha256": "16a780f1e8742d55d98f535bc9786a683eb7a5543ac4f0b447626aa5ad426a68"
   },
   "dependencies": {
     "@ours/forcegraph-tsl": {
@@ -57,9 +57,9 @@
   ],
   "files": [
     {
-      "path": "assets/atlasLinks-ByhdfBE_.js",
-      "bytes": 3520,
-      "sha256": "fa979af3f9a02b1a3a6e37fc159dda4ee62e12bc6d471849ac7709c43a849064"
+      "path": "assets/atlasLinks-D3XO6xkB.js",
+      "bytes": 3714,
+      "sha256": "7cf6799f85ec28b14a74953989f71d98224454f70e67db688fa494f767af2629"
     },
     {
       "path": "assets/aurel-gold-BMEqKHdM.js",
@@ -72,14 +72,14 @@
       "sha256": "b852594214df6b606bb26f5cf7988d70641cff21b56e48397ad16aae489b4844"
     },
     {
-      "path": "assets/browser-Bigwo2fa.css",
-      "bytes": 38579,
-      "sha256": "a50fded58cad93799cfb8efb2ff6f5d7f0c11548764e0f8142946b93be6b2c6e"
+      "path": "assets/browser-B3iCzY5d.js",
+      "bytes": 125701,
+      "sha256": "6ea5bd10e811e47b3e33096d15622af8db5ae47237605cb5b13599acdda32e98"
     },
     {
-      "path": "assets/browser-jjIrWnq4.js",
-      "bytes": 123579,
-      "sha256": "5efdbdb6b451d6f6452d79c6e8801981399f865671bcb479f4e143377d65659e"
+      "path": "assets/browser-nfNRkeVt.css",
+      "bytes": 39893,
+      "sha256": "42a6fe872c2d833672505fb00c0e8ddd36ac6b556b3d7b1accc46d706025be28"
     },
     {
       "path": "assets/explorer-preview-DxdQBq4D.png",
@@ -92,9 +92,9 @@
       "sha256": "dd31465f3d797eb5dab3fbb04800f53f88a2f470cdacdb3e44958183316334e4"
     },
     {
-      "path": "assets/graphRenderer-Dz7NDJzU.js",
-      "bytes": 1317413,
-      "sha256": "81871b36ccaa69808b92fb84dbf37a8a6b7bc26af9ac26f12501d8e95d25584f"
+      "path": "assets/graphRenderer-XWX5_FMg.js",
+      "bytes": 1321236,
+      "sha256": "2270f279b563afaa9d2e659010dab4144b30e7787777ccaa113a1f24e9eefad2"
     },
     {
       "path": "assets/landing-BcssBQSL.css",
@@ -114,7 +114,7 @@
     {
       "path": "browser/index.html",
       "bytes": 861,
-      "sha256": "39887bac20c2303fa304d7fb1ef57ee25d6fedfe4140fae79457582d27e96ad7"
+      "sha256": "8d54c0197260793d637f4a6a6e6599b190d03a8e0bf1778967754091b5dd3316"
     },
     {
       "path": "corpora/threejs-docs.manifest.json",
