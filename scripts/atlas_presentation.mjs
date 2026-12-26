@@ -107,13 +107,162 @@ function monitor(page) {
   page.on('requestfailed', request => { if (request.failure()?.errorText !== 'net::ERR_ABORTED') errors.push(`${request.url()}: ${request.failure()?.errorText}`); });
   page.on('response', response => { if (response.status() >= 400) errors.push(`${response.status()}: ${response.url()}`); });
 }
+async function checkAtlasCamera(context) {
+  const page = await context.newPage();
+  const canvas = page.locator('#graph-tsl-canvas');
+  const projection = () => canvas.getAttribute('data-node-targets');
+  let releaseRenderer;
+  const rendererGate = new Promise(resolve => { releaseRenderer = resolve; });
+  await page.route('**/graphRenderer-*.js', async route => {
+    await rendererGate;
+    await route.continue();
+  });
+  try {
+    await page.goto(origin + '/', { waitUntil: 'commit' });
+    await page.waitForURL(origin + '/browser/?vault=threejs', { waitUntil: 'commit' });
+    await ready(page);
+    await frames(page);
+    check('the accepted graph can arrive before the optional 3D module',
+      await page.locator('#graph-surface').getAttribute('data-renderer') === 'none');
+    releaseRenderer();
+    await page.waitForFunction(() => {
+      const c = document.querySelector('#graph-tsl-canvas');
+      return c?.dataset.buildActive === 'true' && Number(c.dataset.revealed) > 5;
+    }, undefined, { timeout: 120000 });
+    const partial = JSON.parse(await projection());
+    const packet = await page.locator('#context-content').textContent();
+    check('demo root starts a progressive opening on accepted results',
+      partial.some(p => p.visible) && partial.some(p => !p.visible) && packet.includes('TextureLoader'));
+    await page.waitForFunction(() => !document.querySelector('#graph-tsl-canvas').dataset.buildActive);
+    check('the guided trace starts after the camera settles',
+      await page.locator('#graph-surface').getAttribute('data-trace-active') === 'true');
+    await ready(page);
+    const overview = await projection();
+    const points = JSON.parse(overview);
+    check('opening reaches the complete overview and leaves every node pickable',
+      points.length === partial.length && points.every(p => p.visible) &&
+      points.some((p, i) => Math.abs(p.x - partial[i].x) > 5) &&
+      await page.locator('#skip-build').isHidden());
+    const box = await canvas.boundingBox();
+    await page.mouse.move(box.x + 90, box.y + 105);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 285, box.y + 175, { steps: 8 });
+    await page.mouse.up();
+    const rotated = await projection();
+    check('drag orbits the graph without selecting a note', rotated !== overview && await page.locator('#evidence-pane').isHidden());
+    await page.mouse.wheel(0, -270);
+    await frames(page);
+    const closer = await projection();
+    check('wheel zoom changes the projection', closer !== rotated);
+    await canvas.press('Shift+ArrowRight');
+    check('keyboard pan changes the view', closer !== await projection());
+    await canvas.press('Home');
+    check('Home restores the exact overview', overview === await projection());
+
+    await page.locator('#camera-expand').click();
+    await frames(page);
+    check('expanded view gives the graph the viewport', (await canvas.boundingBox()).height >= page.viewportSize().height - 1);
+    await page.keyboard.press('Escape');
+    await frames(page);
+    check('Escape restores the search controls', await page.locator('#run-query').isVisible());
+    await page.locator('#camera-orbit').click();
+    await frames(page);
+    const moving = await projection();
+    await frames(page);
+    check('automatic orbit keeps moving', moving !== await projection());
+    await page.locator('#camera-orbit').click();
+    const paused = await projection();
+    await frames(page);
+    check('pausing holds the current camera', paused === await projection() &&
+      await page.locator('#camera-orbit').getAttribute('aria-pressed') === 'false');
+
+    await page.locator('#fit-graph').click();
+    await frames(page);
+    const note = points.find(p => p.node_id.startsWith('source:') && p.y > 70 && p.y < box.height - 70 &&
+      points.every(q => p === q || Math.hypot(q.x - p.x, q.y - p.y) > 12));
+    assert.ok(note, 'expected an isolated note for picking');
+    const x = box.x + note.x, y = box.y + note.y;
+    await page.mouse.move(x, y);
+    await page.waitForFunction(id => document.querySelector('.cinematic-layer')?.dataset.focus === id, note.node_id);
+    check('hover lights only real incident links', await page.evaluate(id => {
+      const links = [...document.querySelectorAll('#graph-canvas line')];
+      const curves = [...document.querySelectorAll('.evidence-connection')];
+      return curves.length && curves.every(({ dataset: d }) => (d.sourceNodeId === id || d.targetNodeId === id) &&
+        links.some(({ dataset: l }) => l.sourceNodeId === d.sourceNodeId && l.targetNodeId === d.targetNodeId));
+    }, note.node_id));
+    await page.mouse.click(x, y);
+    await page.locator('#copy-source:enabled').waitFor();
+    check('the projected note opens the matching source', await canvas.getAttribute('data-selected-node-id') === note.node_id &&
+      await page.locator('#source-content').textContent());
+    await page.locator('#camera-center').click();
+    await page.waitForFunction(id => {
+      const c = document.querySelector('#graph-tsl-canvas');
+      const p = JSON.parse(c.dataset.nodeTargets).find(n => n.node_id === id);
+      return p?.visible && Math.hypot(p.x - c.clientWidth / 2, p.y - c.clientHeight / 2) < 1;
+    }, note.node_id);
+    check('centering and camera moves preserve the accepted packet', packet === await page.locator('#context-content').textContent());
+    await page.locator('#close-inspector').click();
+    await page.locator('.motion-disclosure summary').click();
+    await page.locator('#replay-build').click();
+    await page.locator('#skip-build').click();
+    check('skip restores all nodes immediately', JSON.parse(await projection()).every(p => p.visible) &&
+      await canvas.getAttribute('data-build-active') === null);
+    await page.locator('.motion-disclosure summary').click();
+    await page.locator('#replay-build').click();
+    await page.locator('#skip-build').waitFor();
+    await page.mouse.move(box.x + 90, box.y + 105);
+    await page.mouse.down();
+    await page.mouse.move(box.x + 205, box.y + 190, { steps: 5 });
+    await page.mouse.up();
+    check('manual navigation takes over the opening without snapping home',
+      await canvas.getAttribute('data-build-active') === null && await projection() !== overview &&
+      Number(await canvas.getAttribute('data-revealed')) === points.length);
+  } finally {
+    releaseRenderer();
+    await page.close();
+  }
+}
+
+async function checkTouchCamera(browser) {
+  const page = await browser.newPage({ viewport: { width: 390, height: 844 }, hasTouch: true, isMobile: true, reducedMotion: 'reduce' });
+  monitor(page);
+  try {
+    await page.goto(origin + '/browser/?vault=threejs');
+    await ready(page);
+    const canvas = page.locator('#graph-tsl-canvas');
+    await canvas.waitFor();
+    await page.waitForFunction(() => document.querySelector('#graph-tsl-canvas')?.dataset.motionEnabled === 'false');
+    check('reduced motion opens directly at rest and disables automatic orbit',
+      await page.locator('#camera-orbit').isDisabled() && !await canvas.getAttribute('data-build-active'));
+    const bounds = await canvas.boundingBox();
+    const span = () => canvas.evaluate(c => {
+      const xs = JSON.parse(c.dataset.nodeTargets).map(p => p.x);
+      return Math.max(...xs) - Math.min(...xs);
+    });
+    const initial = await span();
+    const session = await page.context().newCDPSession(page);
+    const fingers = distance => [-1, 1].map((side, id) => ({
+      x: bounds.x + bounds.width / 2 + side * distance, y: bounds.y + bounds.height / 2, id,
+    }));
+    await session.send('Input.dispatchTouchEvent', { type: 'touchStart', touchPoints: fingers(40) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchMove', touchPoints: fingers(72) });
+    await session.send('Input.dispatchTouchEvent', { type: 'touchEnd', touchPoints: [] });
+    await frames(page);
+    check('pinching zooms the graph without opening a source or scaling the page', await span() > initial * 1.3 &&
+      await page.locator('#evidence-pane').isHidden() && await page.evaluate(() => visualViewport.scale === 1));
+    await session.detach();
+  } finally { await page.close(); }
+}
+
 try {
   const launched = await launchChromium(chromium, { headless: true }, 'BROWSER_RAG_CHROMIUM_PATH');
   browser = launched.browser;
   runtime = { browser: browser.version(), executable: launched.executable, playwright: require('playwright/package.json').version,
     software_webgl_requested: softwareRequested };
-  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1 });
+  const context = await browser.newContext({ viewport: { width: 1600, height: 1000 }, deviceScaleFactor: 1, reducedMotion: 'no-preference' });
   context.on('page', monitor);
+  await checkAtlasCamera(context);
+  await checkTouchCamera(browser);
   const page = await context.newPage();
   await page.goto(`${origin}/browser/?backend=webgl2`);
   await page.locator('#open-demo-vault:enabled').waitFor();
@@ -151,6 +300,12 @@ try {
   check('graph view and quiet effects preserve complete context', packet === await page.locator('#context-content').textContent());
   await page.locator('#fit-graph').click();
   await capture(page, 'atlas-evidence-graph', 'Accepted evidence neighborhood with curved relationship highlights.');
+  const evidenceLabels = await page.locator('.atlas-label[data-kind="chunk"][data-hit="true"]').evaluateAll(nodes =>
+    nodes.filter(n => getComputedStyle(n).visibility === 'visible').map(n => n.textContent));
+  check('evidence labels identify owning notes and the legend switches to excerpts',
+    evidenceLabels.length > 0 && evidenceLabels.every(text => text.includes(' · ')) &&
+    await page.locator('.graph-legend [data-kind="chunk"]').isVisible() &&
+    await page.locator('.graph-legend [data-kind="folder"]').isHidden(), evidenceLabels);
   // Exercise projection changes independently of retrieval state.
   const overlays = await page.evaluate(async () => {
     const canvas = document.querySelector('#graph-tsl-canvas');
@@ -177,7 +332,7 @@ try {
   await page.locator('#motion-style').selectOption('full');
   await page.locator('#replay-build').click();
   await page.waitForFunction(() => Number(document.querySelector('#graph-tsl-canvas')?.dataset.spawnActive) > 0);
-  await page.locator('.motion-disclosure summary').click();
+  check('replay clears the menu from the graph', !await page.locator('.motion-disclosure').evaluate(menu => menu.open));
   await page.locator('#fit-graph').click();
   await frames(page);
   check('Overview settles transient node growth as well as camera motion', await page.locator('#graph-tsl-canvas').getAttribute('data-spawn-active') === '0');
@@ -232,7 +387,7 @@ try {
   await svg.close();
   // Check the real landing page image after loading, not merely its HTML attributes.
   const landing = await context.newPage();
-  await landing.goto(`${origin}/`);
+  await landing.goto(`${origin}/#home`);
   await landing.locator('figure img').evaluate(image => image.decode());
   const preview = await landing.locator('figure img').evaluate(image => ({ fit: getComputedStyle(image).objectFit, shown: image.clientWidth / image.clientHeight, native: image.naturalWidth / image.naturalHeight }));
   check('landing preview retains its complete image ratio', preview.fit === 'contain' && Math.abs(preview.shown - preview.native) < .02, preview);

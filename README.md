@@ -10,7 +10,7 @@ A real browser capture of the documentation vault's evidence graph, with the ins
 
 ## Explore Knowledge Atlas
 
-The browser application includes a pinned 921-document Three.js and TSL documentation vault. Load the example, ask a suggested question, follow ranked evidence through the graph, read the complete source, and inspect the exact context a model would receive. You can also select your own bounded Markdown/text files or an Obsidian folder. Selected files stay in the browser Worker session: there is no upload, database, or model call.
+[Open the live Knowledge Atlas](https://shoozes.github.io/rag-method-alpha/) to watch a sample search light up the 3D graph. The example uses 921 pinned Three.js and TSL documents. Select a point to read its source or switch **Graph** to **Evidence** to explore individual excerpts and their references. You can also select your own bounded Markdown/text files or an Obsidian folder. Selected files stay in the browser Worker session: there is no upload, database, or model call.
 
 Use Node.js 22.12 or newer with npm. Dependency setup is an explicit action:
 
@@ -19,9 +19,11 @@ node run.mjs setup-browser
 node run.mjs run-browser
 ```
 
-Open the loopback URL printed by Vite, then choose **Open Atlas**. The root menu is also available through `run.cmd` on Windows or `node run.mjs` in a terminal. Use `node run.mjs --list` to inspect tasks and `--dry-run` to inspect their commands.
+Open the loopback URL printed by Vite to start the same demo locally. The root menu is also available through `run.cmd` on Windows or `node run.mjs` in a terminal. Use `node run.mjs --list` to inspect tasks and `--dry-run` to inspect their commands.
 
-**Motion Studio → Replay build** replays the accepted graph with bounded node growth and camera motion. Quiet mode and reduced-motion preferences take priority. Animation presents actual ranked matches and source relationships; it does not measure retrieval speed. Open **Evidence** to inspect a complete source or copy the ordered context packet.
+Drag to orbit, Shift-drag to pan, and scroll or pinch to zoom. **Orbit** rotates the camera automatically. Select a node and choose **Center selection** to orbit around it. **Overview** returns to the full graph.
+
+Use **Motion Studio → Replay build** to repeat the opening, or **Replay trace** to follow the ranked results. The animation shows the completed search. Quiet mode and reduced-motion preferences take priority. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
 
 ## How the browser pipeline works
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 export async function verifyDemoPolish(context, applicationUrl) {
   const page = await context.newPage();
   try {
-    await page.goto(new URL('../', applicationUrl).href);
+    await page.goto(new URL('../#home', applicationUrl).href);
     for (const name of ['Documentation', 'Attribution']) {
       await page.getByRole('link', { name, exact: true }).click();
       const target = await page.evaluate(() => document.querySelector(location.hash)?.textContent);
@@ -80,7 +80,10 @@ export async function verifyDemoPolish(context, applicationUrl) {
     await page.goto(url.href);
     await page.locator('#open-demo-vault:enabled').waitFor();
     await page.locator('#open-demo-vault').click();
+    await page.locator('#graph-surface[data-build-active="true"]').waitFor({ timeout: 120000 });
+    assert.equal(await page.locator('#graph-surface').getAttribute('data-trace-active'), null);
     await page.locator('#graph-surface[data-trace-active="true"]').waitFor({ timeout: 120000 });
+    assert.equal(await page.locator('#graph-surface').getAttribute('data-build-active'), null);
     assert.equal(await page.locator('#query-text').inputValue(), 'TextureLoader loadAsync');
     assert.deepEqual(await page.evaluate(() => window.polish.searches), ['TextureLoader loadAsync']);
     assert.equal(await page.locator('#run-query').isEnabled(), true);

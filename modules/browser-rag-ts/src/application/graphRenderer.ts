@@ -2,7 +2,8 @@ import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { createForceGraph3D, createThreePlatform, NodeFlags } from "@ours/forcegraph-tsl";
 import { createNodeSpawnMotion } from "../presentation/nodeSpawnMotion.js";
-import { sampleCameraPoseTween } from "@ours/forcegraph-tsl/camera";
+import { atlasSpace, BUILD_MS, navigate, openingPose, revealOrder } from "../presentation/atlasSpace.js";
+import { bindAtlasCamera, type CameraMove } from "../presentation/atlasControls.js";
 import { planPerspectiveCameraFrame } from "@ours/forcegraph-tsl/camera";
 import type { CameraPose, ForceGraph, RendererBackend } from "@ours/forcegraph-tsl";
 import type { PositionedGraph, PositionedGraphNode } from "./layoutGraph.js";
@@ -24,7 +25,10 @@ export interface RagGraphRenderer {
   render(graph: PositionedGraph): void;
   refreshViewport(): void;
   setMotionEnabled(enabled:boolean):void;
-  replaySpawn():void;
+  replaySpawn(): void;
+  toggleOrbit(): void;
+  centerSelection(): void;
+  zoom(factor: number): void;
   stopMotion():void;
   fit(): void;
   setInteractionState(selectedNodeId: string | null, hitNodeIds: readonly string[]): void;
@@ -61,6 +65,7 @@ export interface RagGraphHitTarget {
 
 export interface RagGraphNodeTarget extends RagGraphHitTarget {
   readonly visible: boolean;
+  readonly arrival?: number;
 }
 
 export interface RagGraphViewportDiagnostics {
@@ -85,6 +90,7 @@ function nodeRadius(node: { readonly data?: RenderNodeData }): number {
 }
 
 function nodeColor(node: { readonly data?: RenderNodeData }): number {
+  if (node.data?.kind === "folder") return 0xffcf73;
   return node.data ? graphFamilyColorNumber(node.data.path) : graphColorNumber("chunk");
 }
 
@@ -103,7 +109,7 @@ function frameVisibleGraph(
   }, {
     aspect: width / height,
     verticalFovDegrees: 50,
-    padding: 1.16,
+    padding: 1.1,
     minimumDistance: 24,
   });
   graph.setCameraPose(frame);
@@ -121,9 +127,9 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       pixelRatio: { minimum: 1, maximum: 2 },
       nodeSurface: {
         profile: "metallic",
-        metalness: 0.88,
+        metalness: 0.6,
         roughness: 0.2,
-        emissive: 0.62,
+        emissive: 0.45,
         selectionEffect: { enabled: true, bubbleScale: 2.1, intensity: 0.9, color: graphColorNumber("selected"), breathAmount: 0 },
       },
       linkFlow: {
@@ -138,14 +144,15 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       },
       cameraPose: { position: { x: 0, y: 0, z: 120 }, target: { x: 0, y: 0, z: 0 } },
     },
-    layout: { backend: "local", autoStart: false, dimensions: 2, seed: 20260919 },
+    layout: { backend: "local", autoStart: false, dimensions: 3, seed: 20260919 },
     nodes: { radius: nodeRadius, color: nodeColor },
     links: {
       width: (link) => link.data?.kind === "reference" ? 1.6 : 1.05,
       color: (link) => link.data?.kind === "reference" ? graphColorNumber("reference") : graphColorNumber("link"),
       opacity: 0.56,
     },
-    interaction: { hover: true, dragNodes: false, selection: "single", navigation: true },
+    // The Atlas owns camera input and transitions. The graph still owns picking.
+    interaction: { hover: true, dragNodes: false, selection: "none", navigation: false },
     stateTheme: {
       selected: { color: graphColorNumber("selected"), colorMix: 0.98, scale: 1.42 },
       focused: { color: graphColorNumber("hit"), colorMix: 0.82, scale: 1.2 },
@@ -153,11 +160,12 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   });
 
   const startup = graph.getStartupReport();
-  const offClick = graph.on("node-click", (event) => options.onNodeActivate(String(event.nodeId)));
+
   const offLoss = graph.on("device-lost", (event) => {
     options.onTerminalFailure(event.api + " device lost: " + event.message);
   });
   const offError = graph.on("error", (event) => options.onTerminalFailure(event.error.message));
+  const linkColors = new Map<string, number>();
   let selectedNodeId: string | null = null;
   let hitNodeIds = new Set<string>();
   let visibleNodeIds: readonly string[] = [];
@@ -172,22 +180,24 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   let graphRevision = 0;
   let motionEnabled = !matchMedia("(prefers-reduced-motion: reduce)").matches;
   let unitsPerPixel = 0;
+  let compact = false;
   let cameraFrame = 0;
   let motionStyleFrame = 0;
   const dirtyMotionIds = new Set<string>();
-  const stopCamera = ():void => { if(cameraFrame)cancelAnimationFrame(cameraFrame);cameraFrame=0; };
+  let overview: CameraPose | null = null;
+  let fitDistance = 1;
+  let sequence: ReturnType<typeof revealOrder> = [];
+  let building = false;
+  const pending = new Set<string>();
+  const arrivals = new Map<string, number>();
   const nodeMotion = createNodeSpawnMotion({
     reducedMotion:()=>!motionEnabled,
     refreshNodeStyles:(ids)=>{ for(const id of ids)dirtyMotionIds.add(id);if(!motionStyleFrame)motionStyleFrame=requestAnimationFrame(()=>{motionStyleFrame=0;if(graph){graph.refreshNodeStyles(dirtyMotionIds);graph.render();options.canvas.dataset.spawnActive=String(nodeMotion.activeCount);}dirtyMotionIds.clear();}); },
     onError:(error)=>options.onTerminalFailure(error instanceof Error?error.message:String(error)),
   });
-  const styledRadius = (node:{readonly id:string|number;readonly data?:RenderNodeData}):number => Math.max(nodeRadius(node),unitsPerPixel*(node.data?.kind==="folder"?2.8:node.data?.kind==="source"?1.8:1))*nodeMotion.scale(String(node.id));
-  const fly = (from:CameraPose,to:CameraPose,durationMs:number):void => {
-    stopCamera();if(!graph||!motionEnabled||userAdjusted)return;let start:number|null=null;
-    const tick=(time:number):void=>{cameraFrame=0;if(!graph)return;start??=time;const pose=sampleCameraPoseTween({from,to,durationMs,easing:"cubic-in-out",path:{type:"direct"}},Math.max(0,time-start));graph.setCameraPose(pose);graph.render();publishDiagnostics();if(!pose.complete)cameraFrame=requestAnimationFrame(tick);};cameraFrame=requestAnimationFrame(tick);
-  };
-  const spawn = (ids:readonly string[]):void => {
-    if(!graph||!motionEnabled)return;const selected=ids.slice(0,320);nodeMotion.setMany(selected.map(id=>[id,.08] as const));for(const [index,id]of selected.entries())nodeMotion.animate(id,{from:.08,durationMs:680,delayMs:Math.min(1050,index*3.4),overshoot:1.1});
+  const styledRadius = (node: { readonly id: string | number; readonly data?: RenderNodeData }): number => {
+    const pixels = node.data?.kind === "folder" ? (compact ? 4 : 5) : node.data?.kind === "source" ? (compact ? 1.7 : 2.5) : (compact ? 1 : 1.45);
+    return Math.max(nodeRadius(node), unitsPerPixel * pixels) * nodeMotion.scale(String(node.id));
   };
 
   const viewport = (): Readonly<{ width: number; height: number }> | null => {
@@ -210,9 +220,10 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       const position = graph?.getNodePosition(nodeId);
       if (!position) return [];
       const projected = new THREE.Vector3(position.x, position.y, position.z).project(camera);
-      const visible = projected.z >= -1 && projected.z <= 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
+      const visible = !pending.has(nodeId) && projected.z >= -1 && projected.z <= 1 && Math.abs(projected.x) <= 1 && Math.abs(projected.y) <= 1;
       return [{
         node_id: nodeId,
+        ...(building && arrivals.has(nodeId) ? { arrival: arrivals.get(nodeId)! } : {}),
         x: ((projected.x + 1) / 2) * measured.width,
         y: ((1 - projected.y) / 2) * measured.height,
         visible,
@@ -255,7 +266,8 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     const nodeTargets = projectedTargets(visibleNodeIds);
     options.canvas.dataset.selectedNodeId = selectedNodeId ?? "";
     options.canvas.dataset.hitNodeIds = JSON.stringify([...hitNodeIds]);
-    options.canvas.dataset.hitTargets = JSON.stringify(hitTargets());
+    options.canvas.dataset.hitTargets = JSON.stringify(nodeTargets.filter(p => p.visible && hitNodeIds.has(p.node_id))
+      .map(({ node_id, x, y }) => ({ node_id, x, y })));
     options.canvas.dataset.nodeTargets = JSON.stringify(nodeTargets);
     options.canvas.dataset.viewport = JSON.stringify(viewportDiagnostics());
     options.canvas.dispatchEvent(new Event("rag-camera-frame"));
@@ -263,6 +275,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   };
 
   const updateViewport = (): void => {
+    if (scheduledViewportFrame) cancelAnimationFrame(scheduledViewportFrame);
     scheduledViewportFrame = 0;
     if (!graph) return;
     const measured = viewport();
@@ -272,19 +285,21 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       return;
     }
     const sizeChanged = !lastViewport || measured.width !== lastViewport.width || measured.height !== lastViewport.height;
-    if (hasGraphData && (framePending || (sizeChanged && !userAdjusted))) {
-      if (frameVisibleGraph(graph, options.canvas)) automaticFrameCount += 1;
+    const needsFrame = hasGraphData && (framePending || (sizeChanged && !userAdjusted));
+    if (needsFrame) {
+      overview = frameVisibleGraph(graph, options.canvas);
+      if (overview) {
+        automaticFrameCount += 1;
+        fitDistance = Math.abs(overview.position.z - overview.target.z);
+      }
       framePending = false;
     }
     lastViewport = measured;
-    if (sizeChanged || framePending || !userAdjusted) {
-      const pose = graph.getCameraPose();
-      if (pose) {
-        const distance = Math.hypot(pose.position.x - pose.target.x, pose.position.y - pose.target.y, pose.position.z - pose.target.z);
-        unitsPerPixel = 2 * distance * Math.tan(25 * Math.PI / 180) / measured.height;
-        // Keep overview nodes legible on narrow viewports; zoom still behaves naturally.
-        graph.setNodeStyle({ radius: styledRadius, color: nodeColor });
-      }
+    if (overview && (sizeChanged || needsFrame)) {
+      compact = measured.width < 620;
+      unitsPerPixel = 2 * fitDistance * Math.tan(25 * Math.PI / 180) / measured.height;
+      // Keep overview nodes legible on narrow viewports. Manual zoom still changes their size.
+      graph.setNodeStyle({ radius: styledRadius, color: nodeColor });
     }
     viewportUpdateCount += 1;
     viewportLifecycle = "ready";
@@ -297,20 +312,162 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     scheduledViewportFrame = requestAnimationFrame(updateViewport);
   };
 
-  const markPointerNavigation = (event: PointerEvent): void => {
-    if (event.buttons !== 0) {
-      userAdjusted = true;
-      stopCamera();
+  const stopCamera = (): void => {
+    if (cameraFrame) cancelAnimationFrame(cameraFrame);
+    cameraFrame = 0;
+    delete options.canvas.dataset.orbiting;
+    options.canvas.dataset.hoverNode = "";
+  };
+
+  const endBuild = (restore: boolean): void => {
+    if (!building || !graph) return;
+    building = false;
+    graph.setNodeFlagsMany(visibleNodeIds, 0, NodeFlags.Hidden);
+    pending.clear();
+    arrivals.clear();
+    if (restore && overview) graph.setCameraPose(overview);
+    delete options.canvas.dataset.buildActive;
+    options.canvas.dataset.revealed = String(visibleNodeIds.length);
+  };
+
+  const stopMotion = (restore = true): void => {
+    stopCamera();
+    endBuild(restore);
+    if (nodeMotion.activeCount) nodeMotion.cancelAll(true);
+    options.canvas.dataset.spawnActive = "0";
+    if (graph && hasGraphData) {
+      graph.render();
       publishDiagnostics();
     }
   };
-  const markWheelNavigation = (): void => {
-    stopCamera();
+
+  function moveCamera({ yaw = 0, pitch = 0, panX = 0, panY = 0, zoom = 1 }: CameraMove): void {
+    const pose = graph?.getCameraPose();
+    const size = viewport();
+    if (!graph || !pose || !size || !hasGraphData) return;
+    options.canvas.dispatchEvent(new Event("rag-camera-input"));
+    if (cameraFrame || building || nodeMotion.activeCount) stopMotion(false);
+    options.canvas.dataset.hoverNode = "";
     userAdjusted = true;
+    const distance = Math.hypot(pose.position.x - pose.target.x, pose.position.y - pose.target.y, pose.position.z - pose.target.z);
+    const unit = 2 * distance * Math.tan(25 * Math.PI / 180) / size.height;
+    const scale = Math.min(fitDistance * 4, Math.max(fitDistance * .035, distance * zoom)) / distance;
+    graph.setCameraPose(navigate(pose, yaw, pitch, scale, panX * unit, panY * unit));
+    graph.render();
     publishDiagnostics();
+  }
+
+  const fit = (): void => {
+    if (!graph || !hasGraphData) return;
+    stopMotion();
+    userAdjusted = false;
+    framePending = true;
+    updateViewport();
   };
-  options.canvas.addEventListener("pointermove", markPointerNavigation, { passive: true });
-  options.canvas.addEventListener("wheel", markWheelNavigation, { passive: true });
+
+  const controls = bindAtlasCamera(options.canvas, moveCamera, () => {
+    options.canvas.dispatchEvent(new Event("rag-camera-input"));
+    fit();
+  });
+  const offHover = graph.on("node-hover", ({ nodeId }) => {
+    options.canvas.dataset.hoverNode = nodeId === undefined || options.canvas.dataset.dragging ? "" : String(nodeId);
+    options.canvas.dispatchEvent(new Event("rag-camera-frame"));
+  });
+  const offClick = graph.on("node-click", event => {
+    if (!controls.dragged() && !pending.has(String(event.nodeId))) options.onNodeActivate(String(event.nodeId));
+  });
+
+  function replaySpawn(): void {
+    if (!motionEnabled || !graph || !visibleNodeIds.length || !viewport()) return;
+    fit();
+    if (!overview) return;
+    building = true;
+    options.canvas.dataset.buildActive = "true";
+    for (const entry of sequence) pending.add(entry.id);
+    graph.setNodeFlagsMany(pending, NodeFlags.Hidden);
+    options.canvas.dataset.revealed = "0";
+    let next = 0;
+    let started: number | undefined;
+    const tick = (time: number) => {
+      cameraFrame = 0;
+      if (!graph || !overview || !building) return;
+      started ??= time;
+      const elapsed = time - started;
+      const batch: string[] = [];
+      while (next < sequence.length && sequence[next]!.delay <= elapsed) {
+        const id = sequence[next++]!.id;
+        pending.delete(id);
+        arrivals.set(id, time);
+        batch.push(id);
+      }
+      if (batch.length) {
+        graph.setNodeFlagsMany(batch, 0, NodeFlags.Hidden);
+        for (const id of batch) nodeMotion.animate(id, { from: .04, durationMs: 640, overshoot: 1.6 });
+        options.canvas.dataset.revealed = String(next);
+      }
+      graph.setCameraPose(openingPose(overview, elapsed / BUILD_MS));
+      if (elapsed < BUILD_MS) cameraFrame = requestAnimationFrame(tick);
+      else endBuild(true);
+      graph.render();
+      publishDiagnostics();
+      if (elapsed >= BUILD_MS) options.canvas.dispatchEvent(new Event("rag-build-complete"));
+    };
+    tick(performance.now());
+  }
+
+  function centerSelection(): void {
+    if (!graph || !selectedNodeId) return;
+    const point = graph.getNodePosition(selectedNodeId);
+    const pose = graph.getCameraPose();
+    if (!point || !pose) return;
+    stopMotion(false);
+    userAdjusted = true;
+    const { position, target } = pose;
+    const distance = Math.hypot(position.x - target.x, position.y - target.y, position.z - target.z);
+    const scale = Math.min(1, fitDistance * .42 / distance);
+    const start = performance.now();
+    const tick = (time: number) => {
+      cameraFrame = 0;
+      if (!graph) return;
+      const t = motionEnabled ? Math.min(1, Math.max(0, (time - start) / 600)) : 1;
+      const progress = t * t * (3 - 2 * t);
+      const shift = {
+        x: (point.x - target.x) * progress,
+        y: (point.y - target.y) * progress,
+        z: (point.z - target.z) * progress,
+      };
+      const zoomed = navigate(pose, 0, 0, 1 + (scale - 1) * progress);
+      graph.setCameraPose({
+        target: { x: target.x + shift.x, y: target.y + shift.y, z: target.z + shift.z },
+        position: { x: zoomed.position.x + shift.x, y: zoomed.position.y + shift.y, z: zoomed.position.z + shift.z },
+      });
+      graph.render();
+      publishDiagnostics();
+      if (t < 1) cameraFrame = requestAnimationFrame(tick);
+    };
+    tick(start);
+  }
+
+  function toggleOrbit(): void {
+    options.canvas.dispatchEvent(new Event("rag-camera-input"));
+    const wasOrbiting = options.canvas.dataset.orbiting === "true";
+    stopMotion(false);
+    if (wasOrbiting || !graph || !hasGraphData || !motionEnabled) return;
+    userAdjusted = true;
+    options.canvas.dataset.orbiting = "true";
+    let last = performance.now();
+    const tick = (time: number) => {
+      const pose = graph?.getCameraPose();
+      if (!pose || !graph) return;
+      graph.setCameraPose(navigate(pose, Math.min(70, time - last) * .00019, 0));
+      last = time;
+      graph.render();
+      publishDiagnostics();
+      cameraFrame = requestAnimationFrame(tick);
+    };
+    cameraFrame = requestAnimationFrame(tick);
+  }
+
   const resizeObserver = new ResizeObserver(scheduleViewportUpdate);
   resizeObserver.observe(options.canvas);
 
@@ -322,14 +479,14 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     graph.setNodeFlagsMany(hitNodeIds, NodeFlags.Focused);
     if (selectedNodeId && view.hasNode(selectedNodeId)) graph.setSelection([selectedNodeId]);
     else graph.clearSelection();
+    const connected = (a: string | number, b: string | number) =>
+      !!selectedNodeId && (a === selectedNodeId || b === selectedNodeId);
     graph.setLinkStyle({
-      width: (link) => hitNodeIds.has(String(link.source)) && hitNodeIds.has(String(link.target))
-        ? (link.data?.kind === "reference" ? 3.4 : 2.5)
-        : (link.data?.kind === "reference" ? 1.1 : 0.6),
-      color: (link) => hitNodeIds.has(String(link.source)) && hitNodeIds.has(String(link.target))
-        ? graphColorNumber("selected")
-        : (link.data?.kind === "reference" ? graphColorNumber("reference") : graphColorNumber("link")),
-      opacity: 0.38,
+      width: link => connected(link.source, link.target) ? 2 :
+        link.data?.kind === "reference" ? 1.45 : .62,
+      color: link => connected(link.source, link.target) ? graphColorNumber("selected") :
+        link.data?.kind === "reference" ? 0xf8bd6e : (linkColors.get(String(link.target)) ?? 0xa28e75),
+      opacity: .28,
     });
     // Global flow would imply retrieval traversed unrelated edges. Playback highlights real IDs.
     graph.setLinkFlow({ enabled: false });
@@ -342,17 +499,24 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     render(positioned: PositionedGraph): void {
       if (!graph) return;
       graphRevision += 1;
-      stopCamera();nodeMotion.cancelAll(false);dirtyMotionIds.clear();
-      const priorIds = new Set(visibleNodeIds);
+      stopCamera();
+      endBuild(false);
+      nodeMotion.cancelAll(false);
+      dirtyMotionIds.clear();
+      options.canvas.dataset.hoverNode = "";
+      options.canvas.dataset.spawnActive = "0";
+      sequence = revealOrder(positioned);
       const measured = viewport();
       const viewportAspect = measured ? measured.width / measured.height : 1;
-      const horizontalScale = Math.min(1.3, Math.max(1, Math.sqrt(viewportAspect)));
+      const points = atlasSpace(positioned, viewportAspect);
+      linkColors.clear();
+      for (const node of positioned.nodes) linkColors.set(node.id, node.kind === "folder" ? 0xe8b95c : graphFamilyColorNumber(node.path));
       graph.setData({
         nodes: positioned.nodes.map((node) => ({
           id: node.id,
           data: { kind: node.kind, record_id: node.record_id, source_id: node.source_id, path: node.path },
-          initialPosition: { x: node.x * horizontalScale, y: node.y, z: node.kind === "source" ? 2 : node.kind === "folder" ? 1 : 0 },
-          fixed: { x: node.x * horizontalScale, y: node.y, z: node.kind === "source" ? 2 : node.kind === "folder" ? 1 : 0 },
+          initialPosition: points.get(node.id)!,
+          fixed: points.get(node.id)!,
         })),
         links: positioned.links.map((link) => ({ id: link.id, source: link.source, target: link.target, data: { kind: link.kind } })),
       });
@@ -361,33 +525,37 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       hasGraphData = true;
       framePending = !userAdjusted;
       applyInteractionState();
-      if (measured) { updateViewport();spawn(visibleNodeIds.filter(id=>!priorIds.has(id))); }
+      options.canvas.dataset.revealed = String(visibleNodeIds.length);
+      if (measured) updateViewport();
       else {
         viewportLifecycle = "waiting";
         publishDiagnostics();
       }
     },
-    setMotionEnabled(enabled:boolean):void { motionEnabled=enabled;if(!enabled){stopCamera();nodeMotion.cancelAll(true);}options.canvas.dataset.motionEnabled=String(enabled); },
-    replaySpawn():void { if(!motionEnabled)return;spawn(visibleNodeIds);if(graph&&!userAdjusted){const to=graph.getCameraPose();if(to){const from={position:{x:to.position.x,y:to.position.y,z:to.position.z*1.12},target:to.target};graph.setCameraPose(from);fly(from,to,1200);}} },
-    stopMotion():void {stopCamera();nodeMotion.cancelAll(true);},
-    refreshViewport(): void {
-      scheduleViewportUpdate();
+    setMotionEnabled(enabled: boolean): void {
+      if (motionEnabled && !enabled) stopMotion();
+      motionEnabled = enabled;
+      options.canvas.dataset.motionEnabled = String(enabled);
     },
-    fit(): void {
-      if (!graph || !hasGraphData) return;
-      userAdjusted = false;
-      framePending = true;
-      updateViewport();
-    },
+    replaySpawn,
+    toggleOrbit,
+    centerSelection,
+    zoom: factor => moveCamera({ zoom: factor }),
+    stopMotion,
+    refreshViewport: scheduleViewportUpdate,
+    fit,
     setInteractionState(nextSelectedNodeId: string | null, nextHitNodeIds: readonly string[]): void {
       if (graph) graph.setNodeFlagsMany(hitNodeIds, 0, NodeFlags.Focused);
-      const previousSelection=selectedNodeId;
+      const previousSelection = selectedNodeId;
       selectedNodeId = nextSelectedNodeId;
       hitNodeIds = new Set(nextHitNodeIds);
       applyInteractionState();
-      if(graph&&selectedNodeId&&selectedNodeId!==previousSelection){nodeMotion.pulse(selectedNodeId,{peak:1.7,durationMs:700});const from=graph.getCameraPose(),point=graph.getNodePosition(selectedNodeId);if(from&&point&&!userAdjusted){const dx=(point.x-from.target.x)*.12,dy=(point.y-from.target.y)*.12;fly(from,{position:{x:from.position.x+dx,y:from.position.y+dy,z:from.position.z},target:{x:from.target.x+dx,y:from.target.y+dy,z:from.target.z}},720);}}
-      graph?.render();
-      publishDiagnostics();
+      if (motionEnabled && selectedNodeId && selectedNodeId !== previousSelection) {
+        nodeMotion.pulse(selectedNodeId, { peak: 1.7, durationMs: 700 });
+      }
+      // Selection can open the inspector before ResizeObserver runs. Reframe
+      // against the new width before exposing any click or overlay positions.
+      updateViewport();
     },
     diagnostics(): RagGraphRendererDiagnostics {
       return Object.freeze({
@@ -400,7 +568,12 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       });
     },
     clear(): void {
-      stopCamera();nodeMotion.cancelAll(false);dirtyMotionIds.clear();
+      stopCamera();
+      endBuild(false);
+      overview = null;
+      sequence = [];
+      nodeMotion.cancelAll(false);
+      dirtyMotionIds.clear();
       graphRevision += 1;
       selectedNodeId = null;
       hitNodeIds.clear();
@@ -420,8 +593,8 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       resizeObserver.disconnect();
       if (scheduledViewportFrame) cancelAnimationFrame(scheduledViewportFrame);
       scheduledViewportFrame = 0;
-      options.canvas.removeEventListener("pointermove", markPointerNavigation);
-      options.canvas.removeEventListener("wheel", markWheelNavigation);
+      controls.dispose();
+      offHover();
       offClick();
       offLoss();
       offError();

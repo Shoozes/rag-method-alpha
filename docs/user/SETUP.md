@@ -11,16 +11,24 @@ node run.mjs setup-browser
 node run.mjs run-browser
 ```
 
-`setup-browser` explicitly runs locked npm installation for this application. No other task installs dependencies. Open the URL printed by Vite and choose **Open Atlas**. Stop the server with Ctrl+C.
+`setup-browser` explicitly runs locked npm installation for this application. No other task installs dependencies. Open the URL printed by Vite. The [hosted demo](https://shoozes.github.io/rag-method-alpha/) opens the same way. Stop the server with Ctrl+C.
 
-1. Choose **Explore demo vault** to index the bundled Three.js/TSL documentation.
-2. Run a suggested question or enter your own query and choose **Search**. The demo offers a guided first trace; personal vaults never trigger an automatic query.
+1. Watch the documentation atlas populate around the first sample query. Drag to take control during the opening, or use **Skip intro** to show the complete view immediately.
+2. Run a suggested question or enter your own query and choose **Search**. **Replay trace** follows the ranked results. Personal vaults never trigger an automatic query.
 3. Open **Evidence**, select a ranked result, and inspect the matching graph node.
 4. Read the complete source and follow its upstream documentation link.
 5. Expand **Complete context · verbatim** to read or copy the exact ordered text a model would receive.
 6. Use the local-file/folder action to explore your own Markdown/text files. An interrupted or invalid replacement keeps the previously accepted corpus.
 
-Use **Overview** to stop a replay and frame the graph. **Motion Studio → Quiet** settles transient effects; reduced-motion preferences take priority. Hiding the tab stops playback, and returning does not automatically restart it. On narrow screens the graph stays visible, retrieval settings expand inline, and evidence stacks below the query controls.
+### Explore the graph
+
+- Drag to rotate. Shift-drag, right-drag or move two fingers to pan. Scroll, pinch or use the zoom buttons to change distance.
+- Hover to light up a node's connections. Select a node and choose **Center selection** to make it the camera target. **Orbit** rotates around that target until you pause it or move the camera.
+- Use the expand icon for a larger view. Escape restores the search controls. **Overview** stops playback and frames the graph.
+- With the graph focused, use the arrow keys to rotate, Shift and arrows to pan, + or − to zoom, and Home to reset.
+- **Motion Studio → Replay build** repeats the opening. **Quiet** and the system reduced-motion setting disable automatic movement. Hiding the tab stops playback. If 3D rendering is unavailable, the 2D graph and source list still work.
+
+Use the RAG Method title to open the guide. The vault chooser remains available at `browser/`. On narrow screens the graph stays visible, retrieval settings expand inline, and evidence stacks below the query controls.
 
 Files selected in this application remain in the current browser Worker session. Refreshing ends that session. The bundled example is served from the local application; startup does not fetch upstream documentation. No model is invoked.
 

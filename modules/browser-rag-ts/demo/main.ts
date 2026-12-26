@@ -59,8 +59,9 @@ document.documentElement.dataset.aurelTheme = "gold";
 app.dataset.browserRagTs = BROWSER_RAG_TS_MODULE_VERSION;
 app.innerHTML = `
   <main class="shell" data-presentation="atlas" data-motion="full" data-aurel-theme="gold" data-browser-rag-ts="${BROWSER_RAG_TS_MODULE_VERSION}">
-    <section id="vault-welcome" class="vault-welcome" aria-labelledby="welcome-heading" ${contractMode ? "hidden" : ""}>
+    <section id="vault-welcome" class="vault-welcome" data-opening="${directDocumentationVault}" aria-labelledby="welcome-heading" ${contractMode ? "hidden" : ""}>
       <div class="welcome-inner">
+        <div class="atlas-opening" aria-hidden="true"><span></span><strong>Knowledge Atlas</strong></div>
         <p class="eyebrow">Choose a knowledge space</p>
         <h1 id="welcome-heading">Your knowledge, in motion.</h1>
         <p class="welcome-copy">Explore the demo, or open your own vault.</p>
@@ -71,11 +72,11 @@ app.innerHTML = `
         <p id="welcome-state" class="status" aria-live="polite">Preparing the local Worker…</p>
         <button id="retry-example" type="button" hidden>Retry example availability</button>
         <button id="cancel-welcome-import" type="button" hidden>Cancel loading</button>
-        <a class="back-link" href="../">Back to RAG Method</a>
+        <a class="back-link" href="../#home">Back to RAG Method</a>
       </div>
     </section>
     <header class="hero">
-      <div class="hero-title"><p class="eyebrow">RAG Method · ${BROWSER_RAG_TS_MODULE_VERSION}</p><h1>Knowledge Atlas</h1></div>
+      <div class="hero-title"><a href="../#home" class="eyebrow" title="RAG Method guide">RAG Method · ${BROWSER_RAG_TS_MODULE_VERSION}</a><h1>Knowledge Atlas</h1></div>
       <p class="hero-copy">Search the vault, follow the ranked path, and read the exact source behind each result.</p>
       <nav class="hero-links" aria-label="Project links"><button id="toggle-inspector" type="button" class="secondary" aria-controls="evidence-pane" aria-expanded="false">Evidence</button><a href="../#about">How it works</a><a href="../#implementation">Implementation</a></nav>
       <p id="worker-state" class="status" aria-live="polite">Opening the local Worker…</p>
@@ -84,7 +85,17 @@ app.innerHTML = `
       <div class="stage-heading">
         <div><p class="eyebrow">Active vault</p><h2 id="workspace-heading"><span id="active-collection">Choose a vault to begin</span></h2></div>
         <div class="stage-actions">
-          <button id="fit-graph" type="button" class="secondary">Overview</button><details class="motion-disclosure"><summary>Motion Studio</summary><div class="motion-menu"><label>Effects<select id="motion-style"><option value="full">Cinematic</option><option value="quiet">Quiet</option></select></label><button id="replay-build" type="button" class="secondary">Replay build</button><p>Replays the accepted graph. Motion does not measure retrieval speed. Reduced motion takes priority.</p></div></details>
+          <button id="fit-graph" type="button" class="secondary">Overview</button>
+          <details class="motion-disclosure">
+            <summary>Motion Studio</summary>
+            <div class="motion-menu">
+              <label>Effects<select id="motion-style"><option value="full">Cinematic</option><option value="quiet">Quiet</option></select></label>
+              <button id="replay-build" type="button" class="secondary">Replay build</button>
+              <p class="camera-guide">Drag to orbit. Shift-drag or right-drag to pan. Scroll or pinch to zoom. Use two fingers to move the view.</p>
+              <p class="camera-guide">With the graph focused, use arrows to rotate, Shift + arrows to pan, + or − to zoom, and Home to reset. Escape exits the expanded view.</p>
+              <p>Reduced motion takes priority.</p>
+            </div>
+          </details>
           <label class="view-field">Graph <select id="graph-view"><option value="evidence">Evidence</option><option value="folders">Vault</option></select></label>
           <details class="collection-disclosure">
             <summary>Choose vault</summary>
@@ -103,7 +114,24 @@ app.innerHTML = `
         <section class="graph-pane" aria-labelledby="graph-heading">
           <h3 id="graph-heading" class="visually-hidden">Knowledge graph</h3>
           <div id="graph-surface" class="graph-surface" data-renderer="none">
-            <canvas id="graph-tsl-canvas" class="graph-tsl-canvas" width="1000" height="520" aria-label="TSL knowledge graph"></canvas>
+            <canvas id="graph-tsl-canvas" class="graph-tsl-canvas" width="1000" height="520" tabindex="0" aria-label="3D knowledge graph" aria-describedby="camera-help"></canvas>
+            <div class="camera-tools" role="group" aria-label="3D camera">
+              <span id="camera-help">Drag to orbit · Scroll to zoom</span>
+              <button id="camera-orbit" type="button" title="Automatic orbit" aria-pressed="false">Orbit</button>
+              <button id="camera-out" type="button" aria-label="Zoom out" title="Zoom out">−</button>
+              <button id="camera-in" type="button" aria-label="Zoom in" title="Zoom in">+</button>
+              <button id="camera-expand" type="button" aria-label="Expand graph" aria-expanded="false" aria-controls="graph-surface" title="Expand graph">
+                <svg width="18" height="18" viewBox="0 0 18 18" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true">
+                  <path d="M1 7V1h6m4 0h6v6M1 11v6h6m4 0h6v-6" />
+                  <path d="M7 1v6H1m10-6v6h6M1 11h6v6m4 0v-6h6" />
+                </svg>
+              </button>
+            </div>
+            <div class="camera-actions">
+              <button id="camera-center" type="button" hidden title="Orbit around the selected node">Center selection</button>
+              <button id="camera-home" type="button">Overview</button>
+              <button id="skip-build" type="button" hidden>Skip intro</button>
+            </div>
             <svg id="graph-canvas" class="graph-canvas" viewBox="0 0 1000 520" role="img" aria-labelledby="graph-heading graph-state"></svg>
             <div class="graph-legend" aria-label="Graph legend"><span data-kind="folder">Folder hubs</span><span data-kind="source">Source notes</span><span data-kind="chunk">Evidence chunks</span><span data-kind="family">Color = vault neighborhood</span><span data-kind="hit">Retrieved matches</span></div>
             <div class="graph-status"><p id="renderer-state" aria-live="polite">The graph renderer starts after a vault is chosen.</p><p id="graph-state" aria-live="polite">Waiting for the active collection.</p></div>
@@ -228,6 +256,10 @@ const graphState = element<HTMLElement>("#graph-state");
 const rendererState = element<HTMLElement>("#renderer-state");
 const graphSurface = element<HTMLElement>("#graph-surface");
 const graphTslCanvas = element<HTMLCanvasElement>("#graph-tsl-canvas");
+const orbitButton = element<HTMLButtonElement>("#camera-orbit");
+const skipBuild = element<HTMLButtonElement>("#skip-build");
+const expandButton = element<HTMLButtonElement>("#camera-expand");
+const centerButton = element<HTMLButtonElement>("#camera-center");
 const graphCanvas = element<SVGSVGElement>("#graph-canvas");
 const graphDetail = element<HTMLElement>("#graph-detail");
 const sourceReader = element<HTMLElement>("#source-reader");
@@ -301,6 +333,7 @@ let availabilityController: AbortController | null = null;
 let currentContext: GetContextResult | null = null;
 const playback = new TracePlayback();
 let guidedStarted = false;
+let playAfterOpening: (() => void) | null = null;
 const motionPreference = matchMedia("(prefers-reduced-motion: reduce)");
 let reports: Partial<Record<ReportKind, JsonObject>> = {};
 let selectedPreset: QueryPreset | null = activePresets[0]!;
@@ -325,8 +358,12 @@ let startupLocked = true;
 let foregroundOperation: ForegroundOperation | null = null;
 let terminalShutdown: Promise<void> | null = null;
 let rendererStarted = false;
+let pendingBuild = false;
 const motionEnabled = () => !document.hidden && !motionPreference.matches && motionStyle.value !== "quiet";
-const presentation = new CinematicGraphPresentation({ surface:graphSurface, svg:graphCanvas, canvas:graphTslCanvas, renderer:()=>graphRenderer, motionEnabled, isDemo:()=>runtimeSource!=="local" });
+const presentation = new CinematicGraphPresentation({
+  surface: graphSurface, svg: graphCanvas, canvas: graphTslCanvas,
+  motionEnabled, isDemo: () => runtimeSource !== "local",
+});
 function setInspector(open:boolean):void { const opening=open&&evidencePane.hidden;evidencePane.hidden=!open;inspectorButton.setAttribute("aria-expanded",String(open));if(open){collectionDisclosure.open=false;retrievalOptions.open=false;if(opening)closeInspectorButton.focus();} }
 
 function object(value: unknown, label: string): JsonObject {
@@ -418,6 +455,7 @@ function activateRenderedNode(nodeId: string): void {
 }
 
 function useSvgFallback(message: string): void {
+  expandGraph(false);
   try { graphRenderer?.dispose(); }
   catch { /* A terminal renderer may already own resource cleanup. */ }
   graphRenderer = null;
@@ -448,8 +486,10 @@ async function initializeGraphRenderer(sessionGeneration: number): Promise<void>
       graphSurface.dataset.renderer = "tsl";
       rendererState.textContent = `TSL renderer ready using ${renderer.backend}. The SVG/list route remains available as the accessible fallback.`;
       if (activeGraph) {
+        renderer.setMotionEnabled(motionEnabled());
         renderer.render(activeGraph);
         updateGraphSelection();
+        if (pendingBuild) playBuild();
       }
     },
     reject: (error) => useSvgFallback(`TSL renderer unavailable: ${errorMessage(error)}`),
@@ -459,6 +499,7 @@ async function initializeGraphRenderer(sessionGeneration: number): Promise<void>
 function ensureGraphRenderer(): void {
   if (rendererStarted) return;
   rendererStarted = true;
+  rendererState.textContent = "Preparing the 3D view…";
   const rendererGeneration = ++rendererSessionGeneration;
   void initializeGraphRenderer(rendererGeneration);
 }
@@ -520,7 +561,11 @@ function clearReportState(message = "No report export is available for this sess
 }
 
 function clearGraphState(message: string): void {
-  presentation.clear();delete graphSurface.dataset.atlasReady;
+  expandGraph(false);
+  delete graphState.dataset.ready;
+  pendingBuild = false;
+  presentation.clear();
+  delete graphSurface.dataset.atlasReady;
   activeGraph = null;
   try { graphRenderer?.clear(); }
   catch (error) { useSvgFallback(`TSL renderer reset failed: ${errorMessage(error)}`); }
@@ -902,6 +947,7 @@ function updateGraphSelection(): void {
     button.dataset.hit = renderedHits.has(button.dataset.graphNodeId ?? "") ? "true" : "false";
     button.setAttribute("aria-pressed", String(button.dataset.graphNodeId === interaction.selectedNodeId));
   }
+  centerButton.hidden = !interaction.selectedNodeId || graphSurface.dataset.traceActive === "true";
   presentation.setSelection(interaction.selectedNodeId, interaction.hitNodeIds);
   try { graphRenderer?.setInteractionState(interaction.selectedNodeId, interaction.hitNodeIds); }
   catch (error) { useSvgFallback(`TSL selection failed: ${errorMessage(error)}`); }
@@ -977,6 +1023,7 @@ function selectRecord(recordId: string): void {
 }
 
 function selectGraphNode(node: PositionedGraphNode, focusResult = true): void {
+  if (graphSurface.dataset.expanded === "true") expandGraph(false);
   setInspector(true);
   stopTrace();
   selectedRecordId = node.record_id;
@@ -1073,16 +1120,18 @@ function renderGraph(graph: PositionedGraph): void {
   graphCanvas.replaceChildren(fragment);
   presentation.setGraph(graph);
   graphSurface.dataset.atlasReady = "true";
-  replayBuildButton.disabled=false;
-  if (firstPresentation) presentation.replayBuild();
+  syncMotionControls();
+  if (firstPresentation || pendingBuild) playBuild();
   renderGraphInspector(graph);
   updateGraphSelection();
   const clipped = graph.clipped ? ` Showing ${graph.nodes.length} of ${graph.total_nodes} nodes and ${graph.links.length} of ${graph.total_links} links; ${graph.omitted_nodes} node(s) and ${graph.omitted_links} link(s) omitted.` : "";
+  graphState.dataset.ready = "true";
   graphState.textContent = `${graph.view === "evidence" ? "Evidence" : "Folder"} graph ready: ${graph.nodes.length} visible nodes, ${graph.links.length} visible links.${clipped} Worker layout ${graph.layout_steps} steps in ${graph.layout_ms.toFixed(1)} ms.`;
 }
 
 async function performGraphRefresh(): Promise<void> {
   if (!client) throw new Error("Worker is unavailable");
+  delete graphState.dataset.ready;
   graphState.textContent = "Building the application graph projection…";
   const view = graphViewSelect.value as RagGraphView;
   const requestGeneration = ++graphRequestGeneration;
@@ -1103,11 +1152,11 @@ async function performGraphRefresh(): Promise<void> {
   }
   if (requestGeneration !== graphRequestGeneration || graph.request_generation !== requestGeneration || acceptedCorpus !== corpusGeneration || graph.view !== graphViewSelect.value) return;
   const composedGraph = composeRagConstellations(graph);
+  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
+  if (requestGeneration !== graphRequestGeneration || acceptedCorpus !== corpusGeneration) return;
   activeGraph = composedGraph;
   recordSourceIds = new Map([...recordSourceIds, ...composedGraph.nodes.flatMap((node) => node.record_id && node.source_id ? [[node.record_id, node.source_id] as const] : [])]);
   if (selectedRecordId !== null) selectedSourceId = recordSourceIds.get(selectedRecordId) ?? selectedSourceId;
-  await new Promise<void>((resolve) => requestAnimationFrame(() => resolve()));
-  if (requestGeneration !== graphRequestGeneration || acceptedCorpus !== corpusGeneration) return;
   renderGraph(composedGraph);
   updateControls();
 }
@@ -1162,7 +1211,8 @@ async function loadVault(source: "local" | "documentation"): Promise<void> {
       acceptDocumentRuntime(result, source, "Vault ready. Ask a question to reveal its evidence trail.");
       accepted = true;
       ensureGraphRenderer();
-      vaultWelcome.hidden = true;
+      if (vaultWelcome.dataset.opening === "true") welcomeState.textContent = "Connecting the atlas…";
+      else vaultWelcome.hidden = true;
       documentState.textContent = `Indexed ${result.documents} document(s) into ${result.records} searchable record(s); ${result.source_utf8_bytes.toLocaleString()} source bytes remain in this tab only.`;
       queryState.textContent = "Vault ready. Enter a query and trace retrieval.";
       workerState.textContent = "Worker ready. Retrieval and source text stay in this tab.";
@@ -1178,22 +1228,31 @@ async function loadVault(source: "local" | "documentation"): Promise<void> {
       updateControls();
     }
   });
-  if (!accepted) return;
-  const generation = queryRequestGeneration;
-  const presentationGeneration = traceGeneration;
-  let guide = false;
+  if (!accepted) {
+    vaultWelcome.dataset.opening = "false";
+    return;
+  }
+  // The explicit demo URL always has a sample result. A chooser visit keeps
+  // the existing once-per-tab guide, even if the user reloads the chooser.
+  if (source === "documentation" && !guidedStarted && vaultWelcome.dataset.opening !== "true") {
+    try { guidedStarted = sessionStorage.getItem("rag-method:first-trace") === "done"; } catch { /* Tab memory only. */ }
+  }
   if (source === "documentation" && !guidedStarted) {
-    try { guidedStarted = sessionStorage.getItem("rag-method:first-trace") === "done"; } catch { /* Tab-memory fallback. */ }
-    guide = !guidedStarted;
     guidedStarted = true;
-    try { sessionStorage.setItem("rag-method:first-trace", "done"); } catch { /* No source persistence is required. */ }
-  }
-  await refreshGraph();
-  if (guide && runtimeSource === "documentation" && generation === queryRequestGeneration && presentationGeneration === traceGeneration) {
-    applyPreset(documentationPresets[0]!);
+    try { sessionStorage.setItem("rag-method:first-trace", "done"); } catch { /* Storage is optional. */ }
     setMobilePane("graph");
-    await runQuery();
-  }
+    // The first query supplies the final graph window. A preliminary graph would
+    // flash all nodes and have its opening cancelled as soon as search starts.
+    try {
+      await runQuery(true);
+    } catch (error) {
+      if (client?.isActive && !activeGraph) await refreshGraph();
+      presentFailure(queryState, "Example search", error);
+    } finally {
+      vaultWelcome.hidden = true;
+      vaultWelcome.dataset.opening = "false";
+    }
+  } else await refreshGraph();
 }
 
 async function loadLocalDocuments(): Promise<void> { await loadVault("local"); }
@@ -1214,7 +1273,17 @@ async function restoreDefaultCollection(): Promise<void> {
   });
 }
 
+function playBuild(): void {
+  pendingBuild = false;
+  if (!motionEnabled() || !activeGraph) return;
+  if (graphRenderer) graphRenderer.replaySpawn();
+  else if (graphSurface.dataset.renderer === "svg") presentation.replayBuild();
+  else pendingBuild = true;
+}
+
 function stopTrace(): void {
+  playAfterOpening = null;
+  pendingBuild = false;
   traceGeneration += 1;
   playback.stop();
   graphRenderer?.stopMotion();
@@ -1276,7 +1345,7 @@ async function generateReports(): Promise<void> {
   });
 }
 
-async function runQuery(): Promise<void> {
+async function runQuery(opening = false): Promise<void> {
   stopTrace();
   const presentationGeneration = traceGeneration;
   const requestGeneration = ++queryRequestGeneration;
@@ -1339,7 +1408,13 @@ async function runQuery(): Promise<void> {
     await refreshGraph();
     if (acceptedCorpus === corpusGeneration && requestGeneration === queryRequestGeneration && presentationGeneration === traceGeneration) {
       if (contractMode) queryState.textContent = `Query complete: ${completedIds.length} ranked result(s).`;
-      else await replayRetrievalTrace(completedIds, requestGeneration);
+      else if (opening) {
+        queryState.textContent = `${completedIds.length} matches · context ready`;
+        // A cancelled or interrupted camera move must never restart the guide.
+        if (motionEnabled() && (pendingBuild || graphSurface.dataset.buildActive === "true")) {
+          playAfterOpening = () => runAction(() => replayRetrievalTrace(completedIds, requestGeneration), queryState, "Guide");
+        }
+      } else await replayRetrievalTrace(completedIds, requestGeneration);
     }
   }
 }
@@ -1432,8 +1507,66 @@ document.addEventListener("visibilitychange", () => {
 motionStyle.addEventListener("change", () => { stopTrace();app.querySelector<HTMLElement>(".shell")!.dataset.motion=motionStyle.value;graphRenderer?.setMotionEnabled(motionEnabled());updateGraphSelection(); });
 inspectorButton.addEventListener("click", () => setInspector(evidencePane.hidden));
 closeInspectorButton.addEventListener("click", () => { setInspector(false);inspectorButton.focus(); });
-replayBuildButton.addEventListener("click", () => { stopTrace();graphRenderer?.replaySpawn();presentation.replayBuild(); });
-document.addEventListener("keydown", event => { if(event.key==="Escape"&&!evidencePane.hidden){setInspector(false);inspectorButton.focus();} });
+graphTslCanvas.addEventListener("rag-build-complete", () => {
+  const play = playAfterOpening;
+  playAfterOpening = null;
+  if (motionEnabled()) play?.();
+});
+graphTslCanvas.addEventListener("rag-camera-input", () => {
+  playAfterOpening = null;
+  if (graphSurface.dataset.traceActive === "true") stopTrace();
+});
+graphTslCanvas.addEventListener("rag-camera-frame", () => {
+  const orbiting = graphTslCanvas.dataset.orbiting === "true";
+  if (orbitButton.getAttribute("aria-pressed") !== String(orbiting)) {
+    orbitButton.setAttribute("aria-pressed", String(orbiting));
+    orbitButton.textContent = orbiting ? "Pause" : "Orbit";
+  }
+  const building = graphTslCanvas.dataset.buildActive === "true";
+  if (skipBuild.hidden === building) skipBuild.hidden = !building;
+  if (building && graphSurface.dataset.buildActive !== "true") graphSurface.dataset.buildActive = "true";
+  else if (!building && graphRenderer) delete graphSurface.dataset.buildActive;
+});
+function syncMotionControls(): void {
+  orbitButton.disabled = !motionEnabled();
+  replayBuildButton.disabled = !motionEnabled() || !activeGraph;
+}
+motionStyle.addEventListener("change", syncMotionControls);
+motionPreference.addEventListener("change", syncMotionControls);
+document.addEventListener("visibilitychange", syncMotionControls);
+syncMotionControls();
+orbitButton.addEventListener("click", () => graphRenderer?.toggleOrbit());
+element("#camera-in").addEventListener("click", () => graphRenderer?.zoom(.75));
+element("#camera-out").addEventListener("click", () => graphRenderer?.zoom(1 / .75));
+skipBuild.addEventListener("click", () => { stopTrace(); graphTslCanvas.focus({ preventScroll: true }); });
+replayBuildButton.addEventListener("click", () => {
+  stopTrace();
+  playBuild();
+  element<HTMLDetailsElement>(".motion-disclosure").open = false;
+  if (graphRenderer) graphTslCanvas.focus({ preventScroll: true });
+  else fitGraphButton.focus({ preventScroll: true });
+});
+function expandGraph(expand: boolean): void {
+  graphSurface.dataset.expanded = String(expand);
+  expandButton.setAttribute("aria-expanded", String(expand));
+  expandButton.title = expand ? "Exit expanded view" : "Expand graph";
+  expandButton.setAttribute("aria-label", expandButton.title);
+  graphRenderer?.refreshViewport();
+}
+
+expandButton.addEventListener("click", () => expandGraph(graphSurface.dataset.expanded !== "true"));
+element("#camera-home").addEventListener("click", () => fitGraphButton.click());
+centerButton.addEventListener("click", () => graphRenderer?.centerSelection());
+document.addEventListener("keydown", event => {
+  if (event.key !== "Escape") return;
+  if (graphSurface.dataset.expanded === "true") {
+    expandGraph(false);
+    expandButton.focus({ preventScroll: true });
+  } else if (!evidencePane.hidden) {
+    setInspector(false);
+    inspectorButton.focus();
+  }
+});
 replayTraceButton.addEventListener("click", () => runAction(async () => {
   if (!currentContext) return;
   const context = currentContext;
@@ -1538,13 +1671,15 @@ try {
     updateControls();
     welcomeState.textContent = "Local Worker ready. Choose a vault; no source text leaves this tab.";
     workerState.textContent = "Local Worker ready. Choose a vault to begin.";
-    void refreshExampleAvailability();
     if (directDocumentationVault) {
+      ensureGraphRenderer();
+      welcomeState.textContent = "Opening the Three.js documentation vault…";
       await loadVault("documentation");
-    }
+    } else void refreshExampleAvailability();
   }
   updateControls();
 } catch (error) {
+  vaultWelcome.dataset.opening = "false";
   await shutdownTerminalSession(
     "Session failed to initialize.",
     `Worker failed: ${error instanceof Error ? error.message : String(error)}`,

@@ -567,7 +567,7 @@ try {
     const landingPage = await context.newPage();
     let landingReady = false;
     try {
-      await landingPage.goto(baseUrl.href, { waitUntil: "networkidle", timeout: 30_000 });
+      await landingPage.goto(new URL("#home", baseUrl).href, { waitUntil: "networkidle", timeout: 30_000 });
       landingReady = await landingPage.getByRole("heading", { name: "Knowledge, in motion." }).isVisible()
         && await landingPage.getByRole("link", { name: "Open Atlas" }).isVisible()
         && await landingPage.locator("canvas").count() === 0;

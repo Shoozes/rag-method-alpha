@@ -12,7 +12,9 @@
   background: #080807;
 }
 .shell[data-presentation="atlas"] .hero h1 { font-size: 1.65rem; }
-.shell[data-presentation="atlas"] .hero-title .eyebrow { font-size: .65rem; }
+.shell[data-presentation="atlas"] .hero-title .eyebrow { display: block; font-size: .65rem; text-decoration: none; }
+.shell[data-presentation="atlas"] .hero-title .eyebrow:hover { text-decoration: underline; }
+.workspace-panel:has([data-renderer="svg"]) .camera-guide { display: none; }
 .shell[data-presentation="atlas"] .hero .status { font: 12px/1.4 var(--aurel-sans); max-width: 30rem; }
 .shell[data-presentation="atlas"] .hero-links { align-self: center; align-items: center; }
 .shell[data-presentation="atlas"] .hero-links a { border: 0; background: none; padding: .5rem; }
@@ -55,7 +57,7 @@
 .shell[data-presentation="atlas"] .graph-pane { position: relative; display: block; grid-column: 1; grid-row: 1; min-height: 0; }
 .shell[data-presentation="atlas"] .graph-surface {
   display: block;
-  background: radial-gradient(ellipse at 50% 48%, rgb(112 85 54 / 12%), transparent 65%), #080807;
+  background: radial-gradient(ellipse at 48% 48%, #171728, transparent 65%), #07080f;
 }
 .shell[data-presentation="atlas"] .graph-surface::before {
   z-index: 1;
@@ -80,16 +82,19 @@
   max-width: calc(100% - 2.5rem);
   pointer-events: none;
 }
-.shell[data-presentation="atlas"] .graph-legend span[data-kind="chunk"] { display: none; }
+.graph-surface:not([data-view="evidence"]) .graph-legend span[data-kind="chunk"],
+.graph-surface[data-view="evidence"] .graph-legend span[data-kind="folder"] { display: none; }
 .shell[data-presentation="atlas"] .graph-status { position: absolute; left: 1.25rem; bottom: .6rem; right: 1.25rem; padding: 0; pointer-events: none; }
 .shell[data-presentation="atlas"] #renderer-state { display: none; }
 .shell[data-presentation="atlas"] #graph-state { max-width: 100%; padding: 0; border: 0; background: none; font: 11px/1.4 var(--aurel-sans); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
 .atlas-metrics { position: absolute; left: 1.25rem; bottom: 2rem; z-index: 4; color: var(--subtle); font: 12px/1.5 var(--aurel-sans); pointer-events: none; }
 .cinematic-layer, .atlas-labels { position: absolute; inset: 0; width: 100%; height: 100%; z-index: 3; pointer-events: none; }
 .atlas-labels { overflow: hidden; }
-.atlas-label { position: absolute; transform: translate(-50%, -130%); max-width: 13rem; padding: 2px 6px; color: #d8cfbf; font: 12px/1.4 var(--aurel-sans); text-shadow: 0 1px 5px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .86; }
+.atlas-label { position: absolute; top: 0; left: 0; max-width: 13rem; padding: 2px 6px; color: #f5ece0; background: #070811aa; font: 12px/1.4 var(--aurel-sans); text-shadow: 0 1px 5px #000; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .88; }
+.atlas-label[data-hit="true"] { color: #ffda92; background: #120f0aed; }
 .atlas-label[data-selected="true"] { color: #ffe6b6; opacity: 1; background: rgb(8 8 7 / 85%); border-bottom: 1px solid rgb(232 201 145 / 50%); }
 .cinematic-layer .evidence-connection { fill: none; stroke: #e8c991; stroke-width: 1; stroke-linecap: round; opacity: .65; }
+.cinematic-layer:not([data-focus=""]) :is(.evidence-connection,.arrival-halo) { stroke: #fff3c7; stroke-width: 1.6; opacity: .95; filter: drop-shadow(0 0 4px #ffa53d); }
 .cinematic-layer .light-travel { fill: none; stroke: #fff2d7; stroke-width: 2; stroke-linecap: round; stroke-dasharray: 12 88; opacity: .9; filter: drop-shadow(0 0 4px #ffe6b6); }
 .cinematic-layer .arrival-halo { fill: none; stroke: #e8c991; stroke-width: 1; opacity: .6; }
 .shell[data-presentation="atlas"] .evidence-pane {
@@ -197,6 +202,133 @@
   .shell[data-presentation="atlas"] .graph-status { display: none; }
   .atlas-label { font-size: 11px; max-width: 10rem; }
   .shell[data-presentation="atlas"] .vault-choices { grid-template-columns: 1fr; }
+}
+/* The initial vault uses the same progress and cancellation controls as a local import. */
+.atlas-opening { display: none; }
+.vault-welcome[data-opening="true"] .welcome-inner { text-align: center; }
+.vault-welcome[data-opening="true"] .welcome-inner > :is(.eyebrow,h1,.welcome-copy,.vault-choices,.back-link) { display: none; }
+.vault-welcome[data-opening="true"] .atlas-opening {
+  display: grid;
+  justify-items: center;
+  gap: 2rem;
+  font: 400 clamp(2.3rem, 6vw, 4.5rem)/1.1 var(--aurel-serif);
+  color: #ffedca;
+  letter-spacing: -.04em;
+}
+.atlas-opening strong { font-weight: inherit; }
+.atlas-opening span, .atlas-opening span::before, .atlas-opening span::after {
+  display: block;
+  width: 4rem;
+  height: 4rem;
+  border: 1px solid #d4a55688;
+  border-radius: 50%;
+}
+.atlas-opening span {
+  position: relative;
+  background: radial-gradient(circle, white 4%, #ffb646 6%, #e0994233 14%, transparent 58%);
+  box-shadow: 0 0 3rem #fab44728;
+  animation: orbit-mark 4s linear infinite;
+}
+.atlas-opening span::before, .atlas-opening span::after {
+  content: "";
+  position: absolute;
+  inset: -1px;
+  transform: rotate(-35deg) scaleX(.48);
+  border-color: #ffd381;
+  box-shadow: 0 -.55rem 0 -.4rem #ffffea;
+}
+.atlas-opening span::after { transform: rotate(60deg) scaleX(.48); }
+@keyframes orbit-mark { to { transform: rotate(360deg); } }
+#cancel-welcome-import { margin-top: 1rem; }
+.graph-tsl-canvas { touch-action: none; cursor: grab; outline-offset: -3px; }
+.graph-tsl-canvas[data-hover-node]:not([data-hover-node=""]) { cursor: pointer; }
+.graph-tsl-canvas[data-dragging="true"] { cursor: grabbing !important; }
+.camera-tools {
+  position: absolute;
+  z-index: 5;
+  display: flex;
+  align-items: center;
+  gap: 1px;
+  bottom: 1rem;
+  right: 1.25rem;
+  font: 12px/1.5 var(--aurel-sans);
+}
+.camera-tools button, .camera-actions button {
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 .8rem;
+  font: 14px/1.2 var(--aurel-sans);
+  color: #f7dcaa;
+  background: rgb(18 17 16 / 92%);
+  border: 1px solid rgb(232 201 145 / 30%);
+}
+.camera-tools button:is(:hover,[aria-pressed="true"]), .camera-actions button:hover {
+  color: #fff5dd;
+  border-color: #e9c178;
+  background: #312414;
+}
+#camera-in, #camera-out { font-size: 20px; }
+#camera-orbit { min-width: 4.5rem; }
+#camera-help { padding-right: 1rem; color: #d8ccb8; text-shadow: 0 1px 4px #000; }
+.shell[data-presentation="atlas"] .graph-surface::after {
+  z-index: 3;
+  background: linear-gradient(#080910ad, transparent 14%, transparent 84%, #07080fc9);
+}
+.camera-actions { position: absolute; top: .65rem; right: 1.25rem; z-index: 5; display: flex; gap: .3rem; }
+#camera-expand { display: grid; place-items: center; padding: 0; }
+#camera-expand[aria-expanded="false"] path:last-child,
+#camera-expand[aria-expanded="true"] path:first-child,
+.graph-surface:not([data-expanded="true"]) #camera-home,
+.graph-surface[data-build-active="true"] :is(#camera-home,#camera-center) { display: none; }
+.shell[data-presentation="atlas"]:has(.graph-surface[data-expanded="true"]) {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  height: 100dvh;
+  min-height: 0;
+  grid-template-rows: minmax(0, 1fr);
+}
+.shell[data-presentation="atlas"]:has(.graph-surface[data-expanded="true"]) :is(.hero,.stage-heading,.advanced,.command-panel,.evidence-pane) { display: none; }
+.shell[data-presentation="atlas"]:has(.graph-surface[data-expanded="true"]) :is(.workspace-panel,.workspace-grid,.graph-pane) {
+  min-height: 0;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr);
+}
+.graph-surface:not([data-renderer="tsl"]) .camera-tools, .graph-surface:not([data-atlas-ready]) .camera-tools,
+.graph-surface:not([data-renderer="tsl"]) .camera-actions, .camera-actions button[hidden] { display: none; }
+.atlas-light { mix-blend-mode: screen; opacity: .84; position: absolute; inset: 0; width: 100%; height: 100%; z-index: 2; pointer-events: none; }
+.shell[data-presentation="atlas"] .graph-status:has(#graph-state[data-ready="true"]) {
+  width: 1px;
+  height: 1px;
+  clip-path: inset(50%);
+  overflow: hidden;
+}
+.shell[data-presentation="atlas"] .graph-surface[data-renderer="none"][data-atlas-ready] .graph-status {
+  inset: 0;
+  width: auto;
+  height: auto;
+  clip-path: none;
+  display: grid;
+  place-items: center;
+}
+.shell[data-presentation="atlas"] [data-renderer="none"] #renderer-state { display: block; }
+.shell[data-presentation="atlas"] [data-renderer="none"] #graph-state[data-ready="true"] { display: none; }
+.shell[data-presentation="atlas"] .atlas-metrics { bottom: 1.8rem; text-shadow: 0 0 3px black, 0 0 6px black; }
+.graph-surface { container-type: inline-size; isolation: isolate; }
+@container (max-width: 850px) {
+  #camera-help { display: none; }
+}
+@container (max-width: 620px) {
+  .camera-tools { right: .65rem; bottom: .5rem; }
+  .camera-actions { right: .65rem; }
+  .camera-actions button { font-size: 12px; }
+  .shell[data-presentation="atlas"] .graph-surface:has(#camera-center:not([hidden])) .graph-legend { display: none; }
+  .shell[data-presentation="atlas"] .graph-legend { max-width: calc(100% - 9rem); }
+  .shell[data-presentation="atlas"] .graph-legend span[data-kind="family"] { display: none; }
+  .shell[data-presentation="atlas"] .atlas-metrics { max-width: calc(100% - 15rem); bottom: .6rem; line-height: 1.3; }
+}
+@container (max-width: 355px) {
+  .atlas-metrics { display: none; }
 }
 @media (prefers-reduced-motion: reduce) {
   .shell[data-presentation="atlas"] *, .shell[data-presentation="atlas"] *::before, .shell[data-presentation="atlas"] *::after { animation: none !important; transition: none !important; scroll-behavior: auto !important; }
