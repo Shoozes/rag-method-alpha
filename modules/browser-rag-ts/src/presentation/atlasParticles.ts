@@ -1,4 +1,5 @@
 import { createParticleStream } from "@ours/forcegraph-tsl/stage";
+import type { FlightFrame } from "./atlasFlight.js";
 import type { AtlasLink, AtlasLinks } from "./atlasLinks.js";
 import type { ProjectedPoint } from "./atlasLight.js";
 
@@ -30,9 +31,25 @@ export class AtlasParticles {
   }
 
   sync(links: AtlasLinks, points: Points, width: number, height: number, opening: boolean,
-       highlighted: readonly AtlasLink[], changed: boolean, tracing: boolean): void {
+       highlighted: readonly AtlasLink[], changed: boolean, tracing: boolean, flight: FlightFrame | null): void {
     if (!this.ctx) return;
-    if (!opening && !highlighted.length) { this.clear(); return; }
+    if (!opening && !highlighted.length && !flight) { this.clear(); return; }
+    const ratio = Math.min(2, window.devicePixelRatio);
+    this.scale = Math.min(1, Math.max(.66, width / 900));
+    if (this.canvas.width !== Math.round(width * ratio)) this.canvas.width = Math.round(width * ratio);
+    if (this.canvas.height !== Math.round(height * ratio)) this.canvas.height = Math.round(height * ratio);
+    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+    if (flight) {
+      // A flight owns the clock. Never launch a second independently timed spark here.
+      if (this.links !== links || this.frame || this.opening) this.clear();
+      this.links = links;
+      this.ctx.clearRect(0, 0, width, height);
+      const guide = flight.guide;
+      if (guide?.path.visible) {
+        this.spark(this.ctx, guide.path, guide.progress, 0xffb23f, 4.4 * this.scale, guide.reverse);
+      }
+      return;
+    }
     const now = performance.now();
     if (links !== this.links || opening !== this.opening || changed) {
       this.clear();
@@ -48,11 +65,6 @@ export class AtlasParticles {
       }
     }
     this.active = highlighted;
-    const ratio = Math.min(2, window.devicePixelRatio);
-    this.scale = Math.min(1, Math.max(.66, width / 900));
-    if (this.canvas.width !== Math.round(width * ratio)) this.canvas.width = Math.round(width * ratio);
-    if (this.canvas.height !== Math.round(height * ratio)) this.canvas.height = Math.round(height * ratio);
-    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     if (opening) {
       for (const path of links.paths) {
         if (this.launched.has(path.index)) continue;
@@ -88,8 +100,9 @@ export class AtlasParticles {
     if (!this.opening && (pending || this.repeat)) this.frame = requestAnimationFrame(this.draw);
   };
 
-  private spark(ctx: CanvasRenderingContext2D, path: AtlasLink, t: number, color: number, radius: number): void {
-    const x = path.at(t, 0), y = path.at(t, 1);
+  private spark(ctx: CanvasRenderingContext2D, path: AtlasLink, t: number, color: number, radius: number, reverse = false): void {
+    const along = (u: number) => reverse ? 1 - u : u;
+    const x = path.at(along(t), 0), y = path.at(along(t), 1);
     const ink = this.opening ? "#" + color.toString(16).padStart(6, "0") : "#ffb23f";
     const fade = Math.min(1, t * 9, (1 - t) * 6);
     const trail = Math.min(t, .28, (this.opening ? 38 : 92) / path.length);
@@ -101,8 +114,8 @@ export class AtlasParticles {
       ctx.globalAlpha = fade * weight;
       ctx.lineWidth = radius * weight * 1.25;
       ctx.beginPath();
-      ctx.moveTo(path.at(u, 0), path.at(u, 1));
-      ctx.lineTo(path.at(v, 0), path.at(v, 1));
+      ctx.moveTo(path.at(along(u), 0), path.at(along(u), 1));
+      ctx.lineTo(path.at(along(v), 0), path.at(along(v), 1));
       ctx.stroke();
     }
     const size = radius * 7;

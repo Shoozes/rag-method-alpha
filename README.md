@@ -23,9 +23,9 @@ Open the loopback URL printed by Vite to start the same demo locally. The root m
 
 Drag to orbit, Shift-drag to pan, and scroll or pinch to zoom. **Orbit** rotates the camera automatically. Select a node and choose **Center selection** to orbit around it. **Overview** returns to the full graph.
 
-Colored particles follow each connection as the atlas fills in. After a search, gold lights follow the links around the matches. Hover over a note or select it to follow its connections. These paths illustrate document relationships and have no effect on the search scores.
+As the atlas fills in, colored lights travel along the curves. **Search** flies you from one ranked result to the next behind a gold particle. In **Vault**, it follows folder links. In **Evidence**, it can cross document references or move between excerpts of the same note. If two results have no connecting path in the visible graph, the camera pulls back and enters the next group without drawing a link.
 
-In **Motion Studio**, turn **Traveling particles** off to keep just the curves or choose **Replay build** to repeat the opening. **Replay trace** follows the ranked results. Quiet mode and reduced-motion preferences take priority. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
+Drag or zoom to take over mid-flight. **Skip flight** returns to your starting view, and **Replay trace** repeats the trip. Turn off **Follow results** in **Motion Studio** to watch the lights from a fixed camera. **Quiet** and reduced-motion preferences stop automatic movement. The animation leaves ranking and context unchanged. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
 
 ## How the browser pipeline works
 

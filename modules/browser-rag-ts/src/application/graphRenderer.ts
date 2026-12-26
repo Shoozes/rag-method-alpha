@@ -1,6 +1,7 @@
 import * as THREE from "three/webgpu";
 import * as TSL from "three/tsl";
 import { createForceGraph3D, createThreePlatform, NodeFlags } from "@ours/forcegraph-tsl";
+import { planFlight, type FlightFrame } from "../presentation/atlasFlight.js";
 import { AtlasLinks } from "../presentation/atlasLinks.js";
 import { createNodeSpawnMotion } from "../presentation/nodeSpawnMotion.js";
 import { atlasSpace, BUILD_MS, navigate, openingPose, revealOrder } from "../presentation/atlasSpace.js";
@@ -23,6 +24,8 @@ interface RenderNodeData {
 export interface RagGraphRenderer {
   readonly mode: RagRendererMode;
   readonly links: AtlasLinks | null;
+  readonly flight: FlightFrame | null;
+  flyTrace(nodes: readonly string[], onStep: (frame: FlightFrame) => void): Promise<void> | null;
   readonly backend: "webgpu" | "webgl2" | "none";
   render(graph: PositionedGraph): void;
   refreshViewport(): void;
@@ -31,7 +34,7 @@ export interface RagGraphRenderer {
   toggleOrbit(): void;
   centerSelection(): void;
   zoom(factor: number): void;
-  stopMotion():void;
+  stopMotion(restore?: boolean): void;
   fit(): void;
   setInteractionState(selectedNodeId: string | null, hitNodeIds: readonly string[]): void;
   diagnostics(): RagGraphRendererDiagnostics;
@@ -114,7 +117,6 @@ function frameVisibleGraph(
     padding: 1.1,
     minimumDistance: 24,
   });
-  graph.setCameraPose(frame);
   return frame;
 }
 
@@ -171,6 +173,8 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   let unitsPerPixel = 0;
   let compact = false;
   let cameraFrame = 0;
+  let flight: FlightFrame | null = null;
+  let finishFlight: ((restore: boolean) => void) | null = null;
   let motionStyleFrame = 0;
   const dirtyMotionIds = new Set<string>();
   let overview: CameraPose | null = null;
@@ -282,6 +286,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     if (needsFrame) {
       overview = frameVisibleGraph(graph, options.canvas);
       if (overview) {
+        if (!flight) graph.setCameraPose(overview);
         automaticFrameCount += 1;
         fitDistance = Math.abs(overview.position.z - overview.target.z);
       }
@@ -305,9 +310,13 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     scheduledViewportFrame = requestAnimationFrame(updateViewport);
   };
 
-  const stopCamera = (): void => {
+  const stopCamera = (restore = true): void => {
     if (cameraFrame) cancelAnimationFrame(cameraFrame);
     cameraFrame = 0;
+    flight = null;
+    const finish = finishFlight;
+    finishFlight = null;
+    finish?.(restore);
     delete options.canvas.dataset.orbiting;
     options.canvas.dataset.hoverNode = "";
   };
@@ -324,7 +333,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
   };
 
   const stopMotion = (restore = true): void => {
-    stopCamera();
+    stopCamera(restore);
     endBuild(restore);
     if (nodeMotion.activeCount) nodeMotion.cancelAll(true);
     options.canvas.dataset.spawnActive = "0";
@@ -363,6 +372,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     fit();
   });
   const offHover = graph.on("node-hover", ({ nodeId }) => {
+    if (flight) return;
     options.canvas.dataset.hoverNode = nodeId === undefined || options.canvas.dataset.dragging ? "" : String(nodeId);
     options.canvas.dispatchEvent(new Event("rag-camera-frame"));
   });
@@ -406,6 +416,53 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       if (elapsed >= BUILD_MS) options.canvas.dispatchEvent(new Event("rag-build-complete"));
     };
     tick(performance.now());
+  }
+
+  function flyTrace(nodes: readonly string[], onStep: (frame: FlightFrame) => void): Promise<void> | null {
+    const start = graph?.getCameraPose();
+    if (!motionEnabled || !graph || !links || !start || !overview || !viewport()) return null;
+    const plan = planFlight(links, nodes, fitDistance);
+    if (!plan) return null;
+    stopMotion();
+    const home = () => !userAdjusted && overview ? overview : start;
+    const began = performance.now();
+    return new Promise<void>((resolve) => {
+      const finish = (restore: boolean) => {
+        if (restore) graph?.setCameraPose(home());
+        else userAdjusted = true;
+        resolve();
+      };
+      finishFlight = finish;
+      const advance = (time: number) => {
+        if (!graph || finishFlight !== finish) return;
+        cameraFrame = 0;
+        const elapsed = Math.max(0, time - began);
+        if (elapsed >= plan.duration) {
+          stopMotion();
+          return;
+        }
+        const prior = flight;
+        flight = plan.sample(elapsed, home(), fitDistance);
+        graph.setCameraPose(flight.pose);
+        const moved = flight.index !== prior?.index;
+        if (moved) onStep(flight);
+        if (!graph || !flight || finishFlight !== finish) return;
+        if (flight.phase === "visit" && (moved || prior?.phase !== "visit")) {
+          nodeMotion.pulse(nodes[flight.index]!, { peak: 1.7, durationMs: 560 });
+        }
+        graph.render();
+        publishDiagnostics();
+        if (finishFlight === finish) cameraFrame = requestAnimationFrame(tick);
+      };
+      const tick = (time: number) => {
+        try { advance(time); }
+        catch (error) {
+          stopCamera(false);
+          options.onTerminalFailure(error instanceof Error ? error.message : String(error));
+        }
+      };
+      tick(began);
+    });
   }
 
   function centerSelection(): void {
@@ -479,6 +536,8 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
     mode: "tsl",
     backend: startup.renderer.selected,
     get links() { return links; },
+    get flight() { return flight; },
+    flyTrace,
     render(positioned: PositionedGraph): void {
       if (!graph) return;
       graphRevision += 1;
@@ -532,7 +591,7 @@ export async function createTslRagGraphRenderer(options: CreateRagGraphRendererO
       selectedNodeId = nextSelectedNodeId;
       hitNodeIds = new Set(nextHitNodeIds);
       applyInteractionState();
-      if (motionEnabled && selectedNodeId && selectedNodeId !== previousSelection) {
+      if (motionEnabled && !flight && selectedNodeId && selectedNodeId !== previousSelection) {
         nodeMotion.pulse(selectedNodeId, { peak: 1.7, durationMs: 700 });
       }
       // Selection can open the inspector before ResizeObserver runs. Reframe

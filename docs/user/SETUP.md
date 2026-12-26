@@ -23,11 +23,12 @@ node run.mjs run-browser
 ### Explore the graph
 
 - Drag to rotate. Shift-drag, right-drag or move two fingers to pan. Scroll, pinch or use the zoom buttons to change distance.
-- Colored lights follow the curves as the atlas opens. Gold particles then travel along the links around search matches. In **Evidence**, gold curves highlight cross-document references.
+- **Search** and **Replay trace** follow a gold particle through the ranked matches in the 3D view. The caption shows the result number, destination and route. **Vault** uses shared folders. **Evidence** follows links between excerpts and their sources, including document references. A separate group starts a new path.
+- Drag, zoom, or select a note to take over. **Skip flight** or Escape returns to your starting view. The camera also returns there when it finishes. You can read results or start another search at any time.
 - Hover to light up a node's connections. Select a node and choose **Center selection** to make it the camera target. **Orbit** rotates around that target until you pause it or move the camera.
-- Use the expand icon for a larger view. Escape restores the search controls. **Overview** stops playback and frames the graph.
+- Use the expand icon for a larger view. Outside a flight, Escape restores the search controls. **Overview** stops playback and frames the graph.
 - With the graph focused, use the arrow keys to rotate, Shift and arrows to pan, + or − to zoom, and Home to reset.
-- In **Motion Studio**, switch off **Traveling particles** to keep the curves and camera motion. **Replay build** repeats the opening. **Quiet** and the system reduced-motion setting disable automatic movement. Hiding the tab stops playback. If 3D rendering is unavailable, the 2D graph and source list still work.
+- In **Motion Studio**, turn off **Follow results** to keep the camera still during searches. Turn off **Traveling particles** to hide the lights independently. **Replay build** repeats the opening. **Quiet** and the system reduced-motion setting disable automatic movement. Hiding the tab stops playback. If 3D rendering is unavailable, the 2D graph and source list still work.
 
 Use the RAG Method title to open the guide. The vault chooser remains available at `browser/`. On narrow screens the graph stays visible, retrieval settings expand inline, and evidence stacks below the query controls.
 

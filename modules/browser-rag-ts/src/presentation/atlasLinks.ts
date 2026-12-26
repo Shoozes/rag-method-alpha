@@ -58,6 +58,15 @@ export class AtlasLink {
     this.length = Math.hypot(right - left, bottom - top);
   }
 
+  /** Sample the same polyline in world space for the tracking camera. */
+  worldAt(t: number): Point {
+    const u = Math.min(1, Math.max(0, t)) * SEGMENTS;
+    const whole = Math.min(SEGMENTS - 1, Math.floor(u));
+    const i = 3 * whole;
+    const component = (j: number) => this.world[j]! + (this.world[j + 3]! - this.world[j]!) * (u - whole);
+    return { x: component(i), y: component(i + 1), z: component(i + 2) };
+  }
+
   path(): string {
     const p = this.xy;
     let d = "M" + p[0] + " " + p[1];
@@ -77,7 +86,7 @@ export class AtlasLinks {
   readonly paths: AtlasLink[];
   readonly byId = new Map<string, AtlasLink>();
 
-  constructor(readonly graph: PositionedGraph, points: ReadonlyMap<string, Point>, flat = false) {
+  constructor(readonly graph: PositionedGraph, readonly points: ReadonlyMap<string, Point>, flat = false) {
     const targets = new Map(graph.nodes.map(n => [n.id, n]));
     this.paths = graph.links.map((edge, index) => {
       const target = targets.get(edge.target)!;

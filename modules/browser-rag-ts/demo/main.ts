@@ -14,7 +14,7 @@ import { trimPythonUnicodeWhitespace } from "../src/core/shared/unicode.js";
 import type { PositionedGraph, PositionedGraphNode } from "../src/application/layoutGraph.js";
 import type { RagGraphView } from "../src/application/graphProjection.js";
 import type { RagGraphRenderer } from "../src/application/graphRenderer.js";
-import { resolveGraphInteraction } from "../src/application/graphSelection.js";
+import { resolveGraphInteraction, resolveSelectedGraphNode } from "../src/application/graphSelection.js";
 import { ApplicationOperationCoordinator } from "../src/application/operationCoordinator.js";
 import type { ForegroundOperation } from "../src/application/operationCoordinator.js";
 import { initializeOptionalResource } from "../src/application/optionalResource.js";
@@ -92,6 +92,7 @@ app.innerHTML = `
             <div class="motion-menu">
               <label>Effects<select id="motion-style"><option value="full">Cinematic</option><option value="quiet">Quiet</option></select></label>
               <label class="particle-setting"><input type="checkbox" id="link-particles" checked /> Traveling particles</label>
+              <label class="particle-setting camera-guide"><input type="checkbox" id="follow-results" checked /> Follow results</label>
               <button id="replay-build" type="button" class="secondary">Replay build</button>
               <p class="camera-guide">Drag to orbit. Shift-drag or right-drag to pan. Scroll or pinch to zoom. Use two fingers to move the view.</p>
               <p class="camera-guide">With the graph focused, use arrows to rotate, Shift + arrows to pan, + or − to zoom, and Home to reset. Escape exits the expanded view.</p>
@@ -129,6 +130,7 @@ app.innerHTML = `
                 </svg>
               </button>
             </div>
+            <div class="flight-caption" hidden><b id="flight-rank"></b><span id="flight-name"></span><small id="flight-via"></small></div>
             <div class="camera-actions">
               <button id="camera-center" type="button" hidden title="Orbit around the selected node">Center selection</button>
               <button id="camera-home" type="button">Overview</button>
@@ -287,6 +289,11 @@ const closeInspectorButton = element<HTMLButtonElement>("#close-inspector");
 const replayBuildButton = element<HTMLButtonElement>("#replay-build");
 const motionStyle = element<HTMLSelectElement>("#motion-style");
 const linkParticles = element<HTMLInputElement>("#link-particles");
+const followResults = element<HTMLInputElement>("#follow-results");
+const flightCaption = element<HTMLElement>(".flight-caption");
+const flightRank = element<HTMLElement>("#flight-rank");
+const flightName = element<HTMLElement>("#flight-name");
+const flightVia = element<HTMLElement>("#flight-via");
 if (!contractMode) graphViewSelect.value = "folders";
 const cancelQueryButton = element<HTMLButtonElement>("#cancel-query");
 const runContractsButton = element<HTMLButtonElement>("#run-contracts");
@@ -368,6 +375,7 @@ const presentation = new CinematicGraphPresentation({
   motionEnabled, isDemo: () => runtimeSource !== "local",
   particlesEnabled: () => linkParticles.checked,
   links: () => graphRenderer?.links ?? null,
+  flight: () => graphRenderer?.flight ?? null,
 });
 function setInspector(open:boolean):void { const opening=open&&evidencePane.hidden;evidencePane.hidden=!open;inspectorButton.setAttribute("aria-expanded",String(open));if(open){collectionDisclosure.open=false;retrievalOptions.open=false;if(opening)closeInspectorButton.focus();} }
 
@@ -1287,12 +1295,22 @@ function playBuild(): void {
   else pendingBuild = true;
 }
 
-function stopTrace(): void {
+function endTraceControls(): void {
+  skipTraceButton.hidden = true;
+  if (!flightCaption.hidden) {
+    flightCaption.hidden = true;
+    delete graphSurface.dataset.flightActive;
+    skipTraceButton.textContent = "Skip animation";
+    replayTraceButton.before(skipTraceButton);
+  }
+}
+
+function stopTrace(restoreView = true): void {
   playAfterOpening = null;
   pendingBuild = false;
   traceGeneration += 1;
   playback.stop();
-  graphRenderer?.stopMotion();
+  graphRenderer?.stopMotion(restoreView);
   presentation.stop();
   if (graphSurface.dataset.traceActive === "true") {
     hitRecordIds = currentContext?.chunks.map(({ id }) => id) ?? [];
@@ -1301,14 +1319,20 @@ function stopTrace(): void {
     updateGraphSelection();
     queryState.textContent = "Context ready. Replay or explore.";
   }
-  skipTraceButton.hidden = true;
+  endTraceControls();
 }
 
 async function replayRetrievalTrace(orderedIds: readonly string[], requestGeneration: number): Promise<void> {
   stopTrace();
   const generation = ++traceGeneration;
   if (requestGeneration !== queryRequestGeneration) return;
-  if (orderedIds.some((id) => !activeGraph?.nodes.some((node) => node.record_id === id || node.source_id === recordSourceIds.get(id)))) {
+  const targets = orderedIds.flatMap(id => {
+    const node = resolveSelectedGraphNode(activeGraph?.nodes ?? [], {
+      selectedRecordId: id, selectedSourceId: recordSourceIds.get(id) ?? null, selectedFolderPath: null,
+    });
+    return node ? [node.id] : [];
+  });
+  if (targets.length !== orderedIds.length) {
     queryState.textContent = "Results and full context are ready. The graph trace is unavailable in this view.";
     return;
   }
@@ -1320,19 +1344,36 @@ async function replayRetrievalTrace(orderedIds: readonly string[], requestGenera
   }
   graphSurface.dataset.traceActive = "true";
   skipTraceButton.hidden = false;
-  await playback.play(orderedIds, (ids, current) => {
+  const showResult = (ids: readonly string[], current: string) => {
     hitRecordIds = ids;
     selectedRecordId = current;
     selectedSourceId = selectedRecordId ? recordSourceIds.get(selectedRecordId) ?? null : null;
     updateGraphSelection();
     queryState.textContent = `Retrieved match ${ids.length} of ${orderedIds.length} → selected context. Results are ready to inspect.`;
-  }, !motionEnabled());
+  };
+  const flying = followResults.checked && graphRenderer?.flyTrace(targets, frame => {
+    const { index } = frame;
+    if (flightCaption.hidden) {
+      graphSurface.dataset.flightActive = "true";
+      flightCaption.hidden = false;
+      skipTraceButton.textContent = "Skip flight";
+      centerButton.after(skipTraceButton);
+    }
+    flightRank.textContent = `${index + 1} / ${targets.length}`;
+    flightName.textContent = frame.label;
+    flightVia.textContent = frame.via;
+    flightCaption.style.setProperty("--progress", String((index + 1) / targets.length));
+    showResult(orderedIds.slice(0, index + 1), orderedIds[index]!);
+  });
+  if (flying) await flying;
+  else await playback.play(orderedIds, showResult, !motionEnabled());
   if (generation === traceGeneration && requestGeneration === queryRequestGeneration) {
     selectedRecordId = null;
     selectedSourceId = null;
-    updateGraphSelection();
+    hitRecordIds = orderedIds;
     delete graphSurface.dataset.traceActive;
-    skipTraceButton.hidden = true;
+    endTraceControls();
+    updateGraphSelection();
     queryState.textContent = `${orderedIds.length} matches · context ready`;
   }
 }
@@ -1503,7 +1544,11 @@ function cancelCurrentOperation(): void {
 }
 cancelQueryButton.addEventListener("click", cancelCurrentOperation);
 cancelWelcomeImportButton.addEventListener("click", cancelCurrentOperation);
-skipTraceButton.addEventListener("click", stopTrace);
+skipTraceButton.addEventListener("click", () => {
+  const following = !flightCaption.hidden;
+  stopTrace();
+  if (following) graphTslCanvas.focus({ preventScroll: true });
+});
 motionPreference.addEventListener("change", () => { stopTrace();graphRenderer?.setMotionEnabled(motionEnabled()); });
 // Returning to a tab never restarts a superseded or hidden-time replay.
 document.addEventListener("visibilitychange", () => {
@@ -1518,10 +1563,16 @@ graphTslCanvas.addEventListener("rag-build-complete", () => {
   playAfterOpening = null;
   if (motionEnabled()) play?.();
 });
+graphTslCanvas.addEventListener("pointerdown", () => {
+  if (graphRenderer?.flight) stopTrace(false);
+}, { capture: true });
 graphTslCanvas.addEventListener("rag-camera-input", () => {
   playAfterOpening = null;
-  if (graphSurface.dataset.traceActive === "true") stopTrace();
-  else if (graphTslCanvas.dataset.buildActive === "true") presentation.stop();
+  if (graphSurface.dataset.traceActive === "true") stopTrace(false);
+  else {
+    traceGeneration++;
+    if (graphTslCanvas.dataset.buildActive === "true") presentation.stop();
+  }
 });
 graphTslCanvas.addEventListener("rag-camera-frame", () => {
   const orbiting = graphTslCanvas.dataset.orbiting === "true";
@@ -1537,9 +1588,16 @@ graphTslCanvas.addEventListener("rag-camera-frame", () => {
 function syncMotionControls(): void {
   orbitButton.disabled = !motionEnabled();
   linkParticles.disabled = !motionEnabled();
+  followResults.disabled = !motionEnabled();
   replayBuildButton.disabled = !motionEnabled() || !activeGraph;
 }
 linkParticles.addEventListener("change", () => presentation.updateEffects());
+followResults.addEventListener("change", () => {
+  if (!followResults.checked && graphRenderer?.flight) {
+    stopTrace();
+    presentation.updateEffects();
+  }
+});
 motionStyle.addEventListener("change", syncMotionControls);
 motionPreference.addEventListener("change", syncMotionControls);
 document.addEventListener("visibilitychange", syncMotionControls);
@@ -1571,6 +1629,7 @@ element("#camera-home").addEventListener("click", () => fitGraphButton.click());
 centerButton.addEventListener("click", () => graphRenderer?.centerSelection());
 document.addEventListener("keydown", event => {
   if (event.key !== "Escape") return;
+  if (graphRenderer?.flight) { stopTrace(); return; }
   if (graphSurface.dataset.expanded === "true") {
     expandGraph(false);
     expandButton.focus({ preventScroll: true });
@@ -1585,7 +1644,7 @@ replayTraceButton.addEventListener("click", () => runAction(async () => {
   const generation = queryRequestGeneration;
   stopTrace();
   const presentationGeneration = traceGeneration;
-  graphViewSelect.value = "evidence";
+  if (!graphRenderer) graphViewSelect.value = "evidence";
   await refreshGraph();
   if (currentContext === context && presentationGeneration === traceGeneration) await replayRetrievalTrace(context.chunks.map(({ id }) => id), generation);
 }, queryState, "Replay"));

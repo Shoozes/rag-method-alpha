@@ -3,6 +3,7 @@ import { graphFamilyKey } from "../application/graphPalette.js";
 import { AtlasLight, type ProjectedPoint } from "./atlasLight.js";
 import { type AtlasLink, AtlasLinks } from "./atlasLinks.js";
 import { AtlasParticles } from "./atlasParticles.js";
+import type { FlightFrame } from "./atlasFlight.js";
 
 const SVG = "http://www.w3.org/2000/svg";
 type Points = ReadonlyMap<string, ProjectedPoint>;
@@ -15,6 +16,7 @@ export interface CinematicGraphOptions {
   motionEnabled: () => boolean;
   particlesEnabled: () => boolean;
   links: () => AtlasLinks | null;
+  flight: () => FlightFrame | null;
   isDemo: () => boolean;
 }
 
@@ -44,7 +46,13 @@ export class CinematicGraphPresentation {
   private readonly metrics = document.createElement("div");
   private readonly labelPool = new Map<string, Label>();
   private caption = "";
-  private readonly refresh = () => this.schedule();
+  private readonly refresh = () => {
+    if (!this.options.flight()) { this.schedule(); return; }
+    // A tracking shot needs the same projection for the nodes and the leading light.
+    if (this.frame) cancelAnimationFrame(this.frame);
+    this.frame = 0;
+    this.draw();
+  };
   private readonly resizeObserver = new ResizeObserver(() => {
     this.flatLinks = null;
     this.labelPool.clear();
@@ -159,8 +167,10 @@ export class CinematicGraphPresentation {
     if (!width || !height) return;
     const points = this.points(bounds);
     const building = canvas.dataset.buildActive === "true";
-    const hover = !building && !canvas.dataset.dragging && surface.dataset.renderer === "tsl" && canvas.dataset.hoverNode;
-    const focus = hover || this.selected;
+    const flight = this.options.flight();
+    const hover = !flight && !building && !canvas.dataset.dragging && surface.dataset.renderer === "tsl" && canvas.dataset.hoverNode;
+    const returning = flight?.phase === "return";
+    const focus = returning ? null : hover || this.selected;
     const mode = surface.dataset.renderer === "svg" ? "2D view · " : "";
     const caption = building ? `Populating atlas · ${canvas.dataset.revealed} of ${this.graph.nodes.length} nodes` : mode + this.caption;
     if (this.metrics.textContent !== caption) this.metrics.textContent = caption;
@@ -173,28 +183,38 @@ export class CinematicGraphPresentation {
     if (!links || links.graph !== this.graph) return;
     if (flat) this.light.clear();
     else this.light.draw(this.graph, points, width, height, focus, this.hits, links);
-    this.drawLabels(this.graph, points, bounds, focus, building);
+    const routeFrame = returning ? null : flight;
+    this.drawLabels(this.graph, points, bounds, focus, building, routeFrame);
     this.layer.setAttribute("viewBox", `0 0 ${width} ${height}`);
     if (building || hover) this.paused = false;
     const animate = !this.paused && this.options.motionEnabled() && this.options.particlesEnabled();
     const tracing = surface.dataset.traceActive === "true";
-    const token = JSON.stringify([focus, [...this.hits], animate, building, tracing, mode]);
+    const token = JSON.stringify([focus, [...this.hits], animate, building, tracing, mode, flight?.index, flight?.phase]);
     const changed = token !== this.flowToken;
     if (changed) {
       this.flowToken = token;
-      this.drawConnections(this.graph, focus);
+      this.drawConnections(this.graph, focus, routeFrame);
     }
-    this.positionConnections(points, links);
+    this.positionConnections(points, links, routeFrame);
     if (animate && this.inView && !(flat && surface.dataset.buildActive)) {
-      this.particles.sync(links, points, width, height, building, this.highlighted, changed, tracing);
+      this.particles.sync(links, points, width, height, building, this.highlighted, changed, tracing, flight);
     } else this.particles.clear();
   }
 
-  private drawLabels(graph: PositionedGraph, points: Points, bounds: DOMRect, focus: string | null, building: boolean): void {
-    const occupied = [...this.options.surface.querySelectorAll<HTMLElement>(".graph-legend,.atlas-metrics,.camera-tools,.camera-actions")]
+  private drawLabels(graph: PositionedGraph, points: Points, bounds: DOMRect, focus: string | null, building: boolean, flight: FlightFrame | null): void {
+    const occupied = [...this.options.surface.querySelectorAll<HTMLElement>(".graph-legend,.atlas-metrics,.camera-tools,.camera-actions,.flight-caption")]
       .filter(element => element.offsetWidth > 0).map(element => element.getBoundingClientRect());
+    // Reserve a corridor along the active curve. Labels should never mask the lead light.
+    const path = flight?.guide?.path;
+    if (path?.visible) {
+      for (let i = 0; i < path.xy.length; i += 2) {
+        occupied.push(new DOMRect(bounds.x + path.xy[i]! - 10, bounds.y + path.xy[i + 1]! - 10, 20, 20));
+      }
+    }
     const priority = (n: PositionedGraphNode) => n.id === focus ? 4 : this.hits.has(n.id) ? 3 : n.kind === "folder" ? 2 : 1;
-    const candidates = graph.nodes.filter(n => n.id === focus || this.hits.has(n.id) || n.kind === "folder" || this.anchors.has(n.id))
+    const route = flight && new Set(flight.route.flatMap(p => [p.edge.source, p.edge.target]));
+    const candidates = graph.nodes.filter(n => n.id === focus || (route ? route.has(n.id)
+      : this.hits.has(n.id) || n.kind === "folder" || this.anchors.has(n.id)))
       .sort((a, b) => priority(b) - priority(a));
     const limit = building ? 5 : bounds.width < 620 ? 8 : 16;
     const visible = new Set<string>();
@@ -217,9 +237,14 @@ export class CinematicGraphPresentation {
       }
       const { element, width, height } = label;
       const x = Math.max(6, Math.min(bounds.width - width - 6, point.x - width / 2));
-      const y = Math.max(6, Math.min(bounds.height - height - 6, point.y - height - 10));
-      const box = new DOMRect(x + bounds.x, y + bounds.y, width, height);
-      if (occupied.some(r => box.left < r.right + 6 && box.right > r.left - 6 && box.top < r.bottom + 4 && box.bottom > r.top - 4)) continue;
+      const gap = flight ? 22 : 10;
+      const slots = [point.y - height - gap];
+      if (flight) slots.push(point.y + gap);
+      const box = slots.map(y => new DOMRect(x + bounds.x,
+        bounds.y + Math.max(6, Math.min(bounds.height - height - 6, y)), width, height))
+        .find(b => !occupied.some(r => b.left < r.right + 6 && b.right > r.left - 6 && b.top < r.bottom + 4 && b.bottom > r.top - 4));
+      if (!box) continue;
+      const y = box.y - bounds.y;
       visible.add(node.id);
       occupied.push(box);
       element.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
@@ -229,9 +254,9 @@ export class CinematicGraphPresentation {
     for (const [id, label] of this.labelPool) label.element.style.visibility = visible.has(id) ? "visible" : "hidden";
   }
 
-  private drawConnections(graph: PositionedGraph, focus: string | null): void {
+  private drawConnections(graph: PositionedGraph, focus: string | null, flight: FlightFrame | null): void {
     this.layer.replaceChildren();
-    const links = graph.links.filter(link => focus
+    const links = flight ? flight.route.map(p => p.edge) : graph.links.filter(link => focus
       ? link.source === focus || link.target === focus
       : this.hits.has(link.source) || this.hits.has(link.target));
     // A long cross-document citation would otherwise be buried under short containment links.
@@ -261,12 +286,13 @@ export class CinematicGraphPresentation {
     this.schedule();
   }
 
-  private positionConnections(points: Points, links: AtlasLinks): void {
+  private positionConnections(points: Points, links: AtlasLinks, flight: FlightFrame | null): void {
     this.highlighted = [];
     for (const line of this.layer.querySelectorAll<SVGPathElement>("path[data-source-node-id]")) {
       const from = points.get(line.dataset.sourceNodeId!), to = points.get(line.dataset.targetNodeId!);
       const arc = links.byId.get(line.dataset.linkId!);
-      if (from?.visible && to?.visible && arc?.visible) {
+      if (arc?.visible && (flight || (from?.visible && to?.visible))) {
+        line.classList.toggle("tracked-link", flight?.guide?.path === arc);
         this.highlighted.push(arc);
         line.setAttribute("d", arc.path());
         line.style.visibility = "visible";

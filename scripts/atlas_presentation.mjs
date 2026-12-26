@@ -144,6 +144,47 @@ async function followParticle() {
   return { bend, length, first, last: -1 };
 }
 
+// Read the actual search controls, camera projections and lit pixels in the browser.
+async function observeSearchFlight() {
+  const surface = document.querySelector('#graph-surface');
+  const graph = document.querySelector('#graph-tsl-canvas');
+  const canvas = document.querySelector('.atlas-particles');
+  const ctx = canvas.getContext('2d');
+  const scale = canvas.width / canvas.clientWidth;
+  const x = graph.clientWidth / 2, y = graph.clientHeight / 2;
+  const buttons = [...document.querySelectorAll('#result-list button[data-record-id]')];
+  const edges = new Set([...document.querySelectorAll('#graph-canvas path[data-link-id]')].map(p => p.dataset.linkId));
+  const visits = new Set(), illuminated = new Set();
+  let valid = true;
+  const start = performance.now();
+  while (surface.dataset.flightActive && performance.now() - start < 35000) {
+    const rank = buttons.findIndex(b => b.getAttribute('aria-pressed') === 'true');
+    const node = JSON.parse(graph.dataset.nodeTargets).find(p => p.node_id === graph.dataset.selectedNodeId);
+    if (!node || rank < 0 || document.querySelector('#flight-rank').textContent !== `${rank + 1} / ${buttons.length}`) valid = false;
+    if (node?.visible && Math.hypot(node.x - x, node.y - y) < 1) visits.add(rank);
+    const curve = document.querySelector('.tracked-link');
+    if (curve) {
+      valid &&= edges.has(curve.dataset.linkId);
+      if (!illuminated.has(rank)) {
+        const r = Math.round(Math.min(x, y) * .55 * scale);
+        const left = Math.round(x * scale) - r, top = Math.round(y * scale) - r;
+        const pixels = ctx.getImageData(left, top, 2 * r, 2 * r).data;
+        const length = curve.getTotalLength();
+        for (let i = 0; i <= 120; i++) {
+          const p = curve.getPointAtLength(length * i / 120);
+          const u = Math.floor(p.x * scale) - left, v = Math.floor(p.y * scale) - top;
+          if (u >= 0 && u < 2 * r && v >= 0 && v < 2 * r && pixels[(v * r * 2 + u) * 4 + 3] > 200) {
+            illuminated.add(rank);
+            break;
+          }
+        }
+      }
+    }
+    await new Promise(resolve => setTimeout(resolve, 65));
+  }
+  return { valid, visits: [...visits], total: buttons.length, lit: illuminated.size, finished: !surface.dataset.traceActive };
+}
+
 async function checkAtlasCamera(context) {
   const page = await context.newPage();
   const canvas = page.locator('#graph-tsl-canvas');
@@ -177,6 +218,12 @@ async function checkAtlasCamera(context) {
     check('the guided trace starts after the camera settles',
       await page.locator('#graph-surface').getAttribute('data-trace-active') === 'true');
     await ready(page);
+    const flight = await page.evaluate(observeSearchFlight);
+    check('the flight centers the ranked matches in order and ends on its own',
+      flight.valid && flight.finished && flight.total >= 6 && flight.visits.length === flight.total &&
+      flight.visits.every((rank, i) => rank === i), flight);
+    check('the camera tracks a lit particle on real graph links near the viewport center', flight.lit >= 3, flight);
+    check('automatic flight leaves the accepted search packet intact', packet === await page.locator('#context-content').textContent());
     const overview = await projection();
     const points = JSON.parse(overview);
     check('opening reaches the complete overview and leaves every node pickable',
@@ -184,11 +231,20 @@ async function checkAtlasCamera(context) {
       points.some((p, i) => Math.abs(p.x - partial[i].x) > 5) &&
       await page.locator('#skip-build').isHidden());
     const box = await canvas.boundingBox();
+    await page.locator('#run-query').click();
+    await page.waitForFunction(() => document.querySelector('#graph-surface').dataset.flightActive === 'true');
+    await page.waitForFunction(hasParticleInk);
+    check('a submitted search flies without blocking another search', await page.locator('#run-query').isEnabled() &&
+      await projection() !== overview && await page.locator('#skip-trace').isVisible());
     await page.mouse.move(box.x + 90, box.y + 105);
     await page.mouse.down();
     await page.mouse.move(box.x + 285, box.y + 175, { steps: 8 });
     await page.mouse.up();
     const rotated = await projection();
+    await frames(page);
+    check('manual camera input takes over the flight in place',
+      rotated === await projection() && await page.locator('#skip-trace').isHidden() &&
+      !await page.locator('#graph-surface').getAttribute('data-flight-active'));
     check('drag orbits the graph without selecting a note', rotated !== overview && await page.locator('#evidence-pane').isHidden());
     await page.mouse.wheel(0, -270);
     await frames(page);
@@ -407,6 +463,9 @@ try {
   check('Overview settles transient node growth as well as camera motion', await page.locator('#graph-tsl-canvas').getAttribute('data-spawn-active') === '0');
   await page.locator('#replay-trace').click();
   await page.locator('#graph-surface[data-trace-active="true"]').waitFor();
+  check('WebGL2 replay follows the current evidence view',
+    await page.locator('#graph-surface').getAttribute('data-flight-active') === 'true' &&
+    await page.locator('#graph-view').inputValue() === 'evidence');
   await page.evaluate(() => {
     Object.defineProperty(document, 'hidden', { configurable: true, value: true });
     document.dispatchEvent(new Event('visibilitychange'));
@@ -445,6 +504,8 @@ try {
   await page.locator('#run-query').click();
   await ready(page);
   check('reduced motion never starts a trace', await page.locator('#graph-surface').getAttribute('data-trace-active') !== 'true');
+  check('reduced motion disables automatic camera tracking', await page.locator('#follow-results').isDisabled() &&
+    !await page.locator('#graph-surface').getAttribute('data-flight-active'));
   check('reduced motion disables moving lights and preserves curves',
     await page.locator('#link-particles').isDisabled() && !await page.evaluate(hasParticleInk) && await page.locator('.evidence-connection').count() > 0);
   check('reduced motion preserves complete context', packet === await page.locator('#context-content').textContent());
