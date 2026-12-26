@@ -5,24 +5,23 @@
     "version": "0.1.0",
     "subpath": "/rag-method-alpha/",
     "entrypoint": "index.html",
-    "identity_sha256": "32f6219c5221d2aa2b7b807925ed51ecded9650aa2efdecacc302a8ce3589b46"
+    "identity_sha256": "826b0ca215fad7ed1d20050d58403899a117111635a8f6c5c51909027a22c025"
   },
   "source": {
     "kind": "source-snapshot",
-    "fingerprint_sha256": "fba5a3883f1511afebafe04a7f882517a1d691c43ca36a8d133717e5eb638bdf"
+    "fingerprint_sha256": "36fd8e448e06234b9b5254265242a3ecb63a0be04ed5df73b871b0a706a967a0"
   },
   "dependencies": {
     "@ours/forcegraph-tsl": {
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-alpha.2",
       "license": "MIT",
-      "integrity": "sha512-+fnhNCU7du6G5jN2A8pzHthjMVYSpmguLXC884KISAA3iT6tKL1ES87DbWeRFsXN9Zd5PgMwVnSIF9LmPCbtAQ==",
+      "integrity": "sha512-Salw0mRwqt0Kem46gKII44fE/Mwtqeeu6priJDOKKnQR9zJwUkIJ2cmkpji1HPelXZ3qbVPy5XebfmTVV76I7Q==",
       "source": {
         "kind": "source-snapshot",
-        "fingerprint_sha256": "413d366cc4f37d42836f7c2aaf4b72c1276efd5fd75eeef9524749a66cbaee41",
-        "base_commit": "8c59170f7bab1b77157a4f4687a868a8aba5539f"
+        "fingerprint_sha256": "d8f26f388eb0c7cf6c54cc2b3bf3008ab6fde156b864d1986ea92c67274c77bd"
       },
-      "archive_sha256": "ff8fdd7167bf30dc0ab392c8054564bc83eb255c0f260b5a0a362f4b8fb9ebb8",
-      "archive_bytes": 313331
+      "archive_sha256": "8b0513de9f0400b0075c73cd628df41936542a2b926d6064e28c40d83ed83a4d",
+      "archive_bytes": 347633
     },
     "three": {
       "version": "0.185.0",
@@ -42,7 +41,7 @@
     {
       "id": "@ours/forcegraph-tsl",
       "package_name": "@ours/forcegraph-tsl",
-      "version": "0.3.0-alpha.1",
+      "version": "0.3.0-alpha.2",
       "license": "MIT",
       "path": "LICENSES/forcegraph-tsl.txt",
       "sha256": "1a897e0ee6f1fc65889976eadb848acefac9db7f9c97274a6c490f52390cd474"
@@ -58,6 +57,11 @@
   ],
   "files": [
     {
+      "path": "assets/atlasLinks-ByhdfBE_.js",
+      "bytes": 3520,
+      "sha256": "fa979af3f9a02b1a3a6e37fc159dda4ee62e12bc6d471849ac7709c43a849064"
+    },
+    {
       "path": "assets/aurel-gold-BMEqKHdM.js",
       "bytes": 711,
       "sha256": "d2a32840421496e872ade591618d2fa5c33797605d1aec04301717e5a90757d0"
@@ -68,34 +72,29 @@
       "sha256": "b852594214df6b606bb26f5cf7988d70641cff21b56e48397ad16aae489b4844"
     },
     {
-      "path": "assets/browser-Dc3mjXFM.js",
-      "bytes": 119272,
-      "sha256": "963fc25a420ef582b152f5346908d33a5dae5e822c51d28542c7e3ea2429bb7e"
+      "path": "assets/browser-Bigwo2fa.css",
+      "bytes": 38579,
+      "sha256": "a50fded58cad93799cfb8efb2ff6f5d7f0c11548764e0f8142946b93be6b2c6e"
     },
     {
-      "path": "assets/browser-DPjMKX2O.css",
-      "bytes": 38407,
-      "sha256": "a28909a88a35b9e8b8bd10e53afed8dcc7b8b7f12dfe87700f5059f9c7d94636"
+      "path": "assets/browser-jjIrWnq4.js",
+      "bytes": 123579,
+      "sha256": "5efdbdb6b451d6f6452d79c6e8801981399f865671bcb479f4e143377d65659e"
     },
     {
-      "path": "assets/explorer-preview-BkDnVi19.png",
-      "bytes": 627480,
-      "sha256": "3c9fd601a09fa96eb16ae17579388001bb4627d9029627f939c0ed54cf72ab01"
+      "path": "assets/explorer-preview-DxdQBq4D.png",
+      "bytes": 943313,
+      "sha256": "3dfbf89381392d12367ffb543ea96fe54509fdeab3a87a5c82d06910ef14896d"
     },
     {
-      "path": "assets/force-worker-entry-DSuL455H.js",
-      "bytes": 37450,
-      "sha256": "b10dd1511641e700678c35287c924af7b125def7d9795aca898e2277a109dbf4"
+      "path": "assets/force-worker-entry-DsXiar1R.js",
+      "bytes": 38192,
+      "sha256": "dd31465f3d797eb5dab3fbb04800f53f88a2f470cdacdb3e44958183316334e4"
     },
     {
-      "path": "assets/graphPalette-C044V-2S.js",
-      "bytes": 1103,
-      "sha256": "1d22232684f724c809a750b577baa9f42fcf5ab38cdeb7e075725c609e536e2e"
-    },
-    {
-      "path": "assets/graphRenderer-BqM9TslK.js",
-      "bytes": 1317123,
-      "sha256": "926a78cf52b14600f76f8b285cdbd0e65b814746722edaffa873205acc872cc3"
+      "path": "assets/graphRenderer-Dz7NDJzU.js",
+      "bytes": 1317413,
+      "sha256": "81871b36ccaa69808b92fb84dbf37a8a6b7bc26af9ac26f12501d8e95d25584f"
     },
     {
       "path": "assets/landing-BcssBQSL.css",
@@ -108,14 +107,14 @@
       "sha256": "e003e8c9a525f60b9f705a547e32aee88323fcdb0ac590930d566d2fd8b7a4cb"
     },
     {
-      "path": "assets/rag.worker-CCt65Yhu.js",
-      "bytes": 228917,
-      "sha256": "668ba5919f6d92ec0d6d9c1b6e6bf2b48ff0e6ddf46b898d5afa4f2680dd5c41"
+      "path": "assets/rag.worker-BObGdp3P.js",
+      "bytes": 229659,
+      "sha256": "2e83d26a922784bd301e783e6914db5ceb254de454b9e9baac6162a387ca4c5a"
     },
     {
       "path": "browser/index.html",
-      "bytes": 863,
-      "sha256": "0b72776a19dbde6badb36d2d8da94a8be5ebe47c0c038634139c8c63fca46527"
+      "bytes": 861,
+      "sha256": "39887bac20c2303fa304d7fb1ef57ee25d6fedfe4140fae79457582d27e96ad7"
     },
     {
       "path": "corpora/threejs-docs.manifest.json",
@@ -130,7 +129,7 @@
     {
       "path": "index.html",
       "bytes": 5183,
-      "sha256": "f76b521e8ef2d1ed1cae807b98c344d5f4f0bf85e50647d1a4c2627525065e20"
+      "sha256": "fdb30a00cae43a1d51f203dd8e9e327914bf6e13bf9173b65ba3d845c24bcffa"
     },
     {
       "path": "LICENSES/forcegraph-tsl.txt",
@@ -140,7 +139,7 @@
     {
       "path": "LICENSES/NOTICE.txt",
       "bytes": 408,
-      "sha256": "ab3639e0efb0dca535b73f8f0c6633e9685eca1f022e2b6b21299718a134545b"
+      "sha256": "2c490da88f6e8ed25688d9f71272e5fe1fe00e55154e6cc239278c9de8fffe06"
     },
     {
       "path": "LICENSES/rag-method.txt",
