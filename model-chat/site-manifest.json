@@ -454,8 +454,8 @@
     },
     {
       "path": "memory/recall.mjs",
-      "bytes": 7805,
-      "sha256": "4282ad0efe6e19a5b404366e1d4c748d236095e342cc5d833c727ba98b0fa2aa"
+      "bytes": 9202,
+      "sha256": "d4299bd2bac77354f9347f6b27ec20a9e8090c304fd209f3927c9bfdc7329e07"
     },
     {
       "path": "memory/restore-events.mjs",
@@ -632,11 +632,11 @@
       },
       {
         "path": "memory/recall.mjs",
-        "bytes": 7805,
-        "sha256": "4282ad0efe6e19a5b404366e1d4c748d236095e342cc5d833c727ba98b0fa2aa"
+        "bytes": 9202,
+        "sha256": "d4299bd2bac77354f9347f6b27ec20a9e8090c304fd209f3927c9bfdc7329e07"
       }
     ],
-    "fingerprint": "c0595248f6ae67d8573e8765895ed1e90457f238a7c2c5fcc994eaf922d52e7d"
+    "fingerprint": "5b4f310a3e610079036b72c4c7fae2f5b4bacf60bcb864d17223e95fa3e11f69"
   },
-  "identitySha256": "1e26e93185ea8599b02114d79ddff6b74ab01d5191c583eba9a9ba64f89e9a35"
+  "identitySha256": "48281f8a4579c051de4ccdd759c2ff4968457c3a15dacb92bd63af14418adbaa"
 }
