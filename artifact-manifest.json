@@ -5,11 +5,11 @@
     "version": "0.1.0",
     "subpath": "/rag-method-alpha/",
     "entrypoint": "index.html",
-    "identity_sha256": "e7d63abd0fafe9325fea47839c422543b9f6cf5eadbeefe8af8f158ab52d9f2d"
+    "identity_sha256": "90b9aea1f53992c30fb00b64d3034d985fb494c1197f00f36ee02b1bb7178ac7"
   },
   "source": {
     "kind": "source-snapshot",
-    "fingerprint_sha256": "16a780f1e8742d55d98f535bc9786a683eb7a5543ac4f0b447626aa5ad426a68"
+    "fingerprint_sha256": "b55b64813325e77822e7d38fcafd9bacbdb881fe79626561096d7a13cdfa5ae9"
   },
   "dependencies": {
     "@ours/forcegraph-tsl": {
@@ -72,14 +72,14 @@
       "sha256": "b852594214df6b606bb26f5cf7988d70641cff21b56e48397ad16aae489b4844"
     },
     {
-      "path": "assets/browser-B3iCzY5d.js",
-      "bytes": 125701,
-      "sha256": "6ea5bd10e811e47b3e33096d15622af8db5ae47237605cb5b13599acdda32e98"
+      "path": "assets/browser-5m-z1n_L.css",
+      "bytes": 41480,
+      "sha256": "fcd57908e2a5c09f3c140913ece6d74b10e4ed01e1a6036aefc605e2e4ea46c0"
     },
     {
-      "path": "assets/browser-nfNRkeVt.css",
-      "bytes": 39893,
-      "sha256": "42a6fe872c2d833672505fb00c0e8ddd36ac6b556b3d7b1accc46d706025be28"
+      "path": "assets/browser-Bo82KEck.js",
+      "bytes": 126909,
+      "sha256": "d784034a5de492dd5bf2bd1aff4aff145fba5f9114267ce7b110099492473107"
     },
     {
       "path": "assets/explorer-preview-DxdQBq4D.png",
@@ -107,14 +107,14 @@
       "sha256": "e003e8c9a525f60b9f705a547e32aee88323fcdb0ac590930d566d2fd8b7a4cb"
     },
     {
-      "path": "assets/rag.worker-BObGdp3P.js",
-      "bytes": 229659,
-      "sha256": "2e83d26a922784bd301e783e6914db5ceb254de454b9e9baac6162a387ca4c5a"
+      "path": "assets/rag.worker-DBAcdEHc.js",
+      "bytes": 230705,
+      "sha256": "a1834e72b97713bf0415ce4321be77fcc869b9629ca045367a2292c465c5b062"
     },
     {
       "path": "browser/index.html",
       "bytes": 861,
-      "sha256": "8d54c0197260793d637f4a6a6e6599b190d03a8e0bf1778967754091b5dd3316"
+      "sha256": "97b73049da263958366aed926cce2e879ce66262962b98b0918dc780a0a7fb1e"
     },
     {
       "path": "corpora/threejs-docs.manifest.json",
@@ -128,8 +128,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 5183,
-      "sha256": "fdb30a00cae43a1d51f203dd8e9e327914bf6e13bf9173b65ba3d845c24bcffa"
+      "bytes": 5376,
+      "sha256": "c0467f875f6695e2f91110476fd0ac310b647694cca4cbf5942a284182a395fd"
     },
     {
       "path": "LICENSES/forcegraph-tsl.txt",

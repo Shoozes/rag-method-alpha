@@ -8,11 +8,134 @@
   <title>RAG Method · Chat</title>
   <link rel="stylesheet" href="./theme/aurel-gold.css">
   <link rel="stylesheet" href="./style.css">
+  <style>
+/* Keep the current demo in the same position as its link on the other page. */
+.demo-switch {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.35rem, 2vw, 1.65rem);
+}
+.demo-switch > :is(a, [aria-current]) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 44px;
+  margin: 0;
+  color: var(--aurel-muted);
+  font: 500 1.27rem/1.15 var(--aurel-serif);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.demo-switch svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-switch > [aria-current], .demo-switch > a:is(:hover, :focus-visible) { color: var(--aurel-gold-high); }
+.demo-switch > [aria-current] svg { filter: drop-shadow(0 0 6px rgb(var(--aurel-gold-rgb) / 45%)); }
+.demo-switch > :is(a, [aria-current])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 2px solid var(--aurel-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.demo-switch > [aria-current]::after, .demo-switch > a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.demo-switch > a::after { opacity: .5; }
+.demo-switch > a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.demo-switch .demo-external { position: absolute; left: calc(100% + 1px); width: .7em; height: .7em; }
+.demo-switch a:not([target="_blank"]) :is(.demo-external, .demo-hint) { display: none; }
+.demo-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 40rem) {
+  .demo-switch > :is(a, [aria-current]) { font-size: 1.1rem; gap: .28rem; }
+  .demo-prefix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 22rem) {
+  .demo-switch { gap: 1.2rem; }
+  .demo-switch > :is(a, [aria-current]) { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-switch > a::after { transition: transform .18s ease-out; }
+}
+@media (forced-colors: active) {
+  .demo-switch > [aria-current]::after { border-color: CanvasText; }
+  .demo-switch > a { color: LinkText; }
+}
+
+#app, html.chat-open .masthead { max-width: none; }
+#loading-stage { max-width: 1160px; margin-inline: auto; }
+.masthead { min-height: 68px; }
+.masthead .demo-heading { align-self: end; }
+.masthead .wordmark {
+  display: block; width: fit-content; min-height: 0; margin-top: 8px;
+  color: var(--aurel-gold); text-transform: uppercase;
+  font: 700 .65rem/1.2 var(--aurel-mono); letter-spacing: .16em;
+}
+.masthead .wordmark:hover { text-decoration: underline; }
+html.chat-open .masthead .wordmark { margin-top: 4px; font-size: .625rem; }
+@media (max-width: 780px) {
+  #app { padding-inline: max(12px, env(safe-area-inset-left)) max(12px, env(safe-area-inset-right)); }
+  .masthead { min-height: 65px; gap: 6px; }
+  .masthead .header-actions { gap: 0 4px; }
+  .masthead .session { padding-right: 4px; font-size: .625rem; }
+}
+@media (max-width: 40rem) {
+  .hero { padding-block: 20px 10px; }
+  .introduction h1 { font-size: clamp(1.85rem, 9.6vw, 2.375rem); }
+  .introduction .license { margin-bottom: 0; }
+  #app[data-phase=idle] .session { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-height: 30rem) {
+  html.chat-open .masthead .wordmark { display: none; }
+  html.chat-open .masthead { min-height: 48px; }
+}
+@media (forced-colors: none) {
+  #app:not(.quiet) .scene .halo { background: radial-gradient(ellipse at center, #e6bb6640, transparent 70%); }
+  #app:not(.quiet) .orbit-one { border-color: #ffd58673; }
+  #app:not(.quiet) .orbit-two { border-color: #98dfff63; }
+  #app:not(.quiet) .orbit::after {
+    content: ""; position: absolute; top: 0; left: 0;
+    width: 5px; height: 5px; border-radius: 50%; background: currentColor;
+    color: #ffde99; box-shadow: 0 0 4px currentColor, 0 0 12px 2px currentColor;
+    offset-path: ellipse(50% 50% at 50% 50%); offset-rotate: 0deg;
+    offset-distance: 8%; transform: scaleY(1.8);
+  }
+  #app:not(.quiet) .orbit-two::after { color: #a7e3ff; offset-distance: 54%; }
+  @media (prefers-reduced-motion: no-preference) {
+    #app[data-phase=idle]:not(.quiet) .orbit::after { animation: follow-ring 10s linear infinite; }
+    #app[data-phase=idle]:not(.quiet) .orbit-two::after { animation-delay: -7s; animation-duration: 14s; animation-direction: reverse; }
+    #app.is-hidden .orbit::after { animation-play-state: paused !important; }
+    @keyframes follow-ring { from { offset-distance: 0%; } to { offset-distance: 100%; } }
+  }
+}
+  </style>
 </head>
 <body>
 <main id="app" data-phase="idle">
   <header class="masthead">
-    <a class="wordmark" href="https://github.com/Shoozes/rag-method-alpha">RAG Method</a>
+    <div class="demo-heading">
+      <a class="wordmark" href="https://github.com/Shoozes/rag-method-alpha">RAG Method</a>
+      <nav class="demo-switch" aria-label="Demos">
+    <a href="../browser/?vault=threejs" rel="noopener noreferrer"><svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="m7 12 7-6m-7 9 8 3m2-10 1 8"/><circle cx="5" cy="14" r="3"/>
+    <circle cx="16" cy="5" r="3"/><circle cx="18" cy="19" r="2.5"/>
+  </svg><span><span class="demo-prefix">Knowledge </span>Atlas</span>
+    <svg class="demo-external" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 18 18 6M8 6h10v10"/></svg>
+    <span class="demo-hint"> (opens in a new tab)</span>
+  </a>
+    <span aria-current="page"><svg viewBox="0 0 24 24" aria-hidden="true">
+    <path d="M21 11c0 4.4-4 8-9 8a10 10 0 0 1-3.7-.7L3 21l1.3-5.8A7 7 0 0 1 3 11c0-4.4 4-8 9-8s9 3.6 9 8Z"/>
+    <path d="M8 11h.1m3.9 0h.1m3.9 0h.1"/>
+  </svg><span><span class="demo-prefix">Memory </span>Chat</span></span>
+  </nav>
+    </div>
     <div class="header-actions"><span id="session-status" class="session" role="status">Not loaded</span>
       <details id="chat-options" class="chat-options">
         <summary aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="5" cy="12" r="1.5"/><circle cx="12" cy="12" r="1.5"/><circle cx="19" cy="12" r="1.5"/></svg><span class="sr-only">Settings</span></summary>
@@ -67,6 +190,43 @@
   <p id="clear-error" class="error" role="alert" hidden></p>
   <div class="reset-actions"><button id="clear-cancel" class="secondary" type="button" autofocus>Keep chat &amp; memory</button><button id="clear-confirm" class="primary" type="button">Clear chat &amp; memory</button></div>
 </dialog>
+<script type="module">
+const app = document.querySelector("#app");
+const switcher = document.querySelector(".demo-switch");
+const atlas = switcher.querySelector("a");
+const draft = document.querySelector("#draft");
+const prompt = document.querySelector("#prompt");
+const prefix = switcher.querySelector("[aria-current] .demo-prefix");
+prefix.hidden = true;
+if (new URLSearchParams(location.search).get("memory") === "1") {
+  const intro = document.querySelector(".introduction");
+  intro.querySelector(".lede").textContent = "Load the model to chat on your device.";
+  intro.querySelector(".license").textContent = "Experimental preview. The model can make mistakes. Check the linked sources.";
+  function showMemory() {
+    if (!document.querySelector("#memory-open")) return;
+    controls.disconnect();
+    prefix.hidden = false;
+    document.title = "Memory Chat | RAG Method";
+    intro.querySelector(".lede").textContent = "Explore Memory now, or load the model to chat.";
+    intro.querySelector(".license").textContent = "Experimental preview. This chat stays in your browser. Memory can miss context and the model can make mistakes. Check the linked sources.";
+    draft.placeholder = "What would you like to remember?";
+  }
+  const controls = new MutationObserver(showMemory);
+  controls.observe(document.querySelector(".header-actions"), {childList: true});
+  showMemory();
+}
+
+// Keep drafts, in-flight downloads and the running model in their original tab.
+function syncDestination() {
+  const idle = ["idle", "unsupported", "error", "cancelled"].includes(app.dataset.phase);
+  if (!idle || draft.value || prompt.value) atlas.target = "_blank";
+  else atlas.removeAttribute("target");
+}
+new MutationObserver(syncDestination).observe(app, { attributes: true, attributeFilter: ["data-phase"] });
+app.addEventListener("input", syncDestination);
+atlas.addEventListener("click", syncDestination);
+syncDestination();
+</script>
 <script type="module" src="./bootstrap.mjs"></script>
 </body>
 </html>

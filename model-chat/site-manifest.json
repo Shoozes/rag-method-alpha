@@ -334,8 +334,8 @@
     },
     {
       "path": "index.html",
-      "bytes": 8936,
-      "sha256": "1a9b17b01b2456c71f42fb5e39e958339e223f8e0ec905dd02cf99174e98c7b4"
+      "bytes": 16418,
+      "sha256": "4318e45da6583e0d685c243243829303892707919c3a46a7dac6f0acfb7347f6"
     },
     {
       "path": "LICENSES/forcegraph-tsl.txt",
@@ -553,5 +553,23 @@
       "sha256": "4baf1abc8a47bb8eb7a41fdc1e924cf8ac80f4645f4524611a6d7ecb3712983e"
     }
   ],
-  "identitySha256": "21b16f5017a0883a1ad933f8fada9c7b41d77d8ec11fc68b89d9876e9077397b"
+  "navigation": {
+    "source": "fe12ef2522f9fb0933d72368c220a95a79ebe99b",
+    "basePages": "a1ca910895c07a1c380bbfb9f32f1002e3713973",
+    "baseIdentitySha256": "21b16f5017a0883a1ad933f8fada9c7b41d77d8ec11fc68b89d9876e9077397b",
+    "scope": "Header, demo links and introductory copy in index.html only. The original source fingerprint describes the upstream chat build.",
+    "files": [
+      {
+        "path": "modules/browser-rag-ts/demo/demo-switch.ts",
+        "bytes": 1358,
+        "sha256": "e689dd06e287a53ff8642c1929a1cb5762658087f4a4dd2786430086784b722c"
+      },
+      {
+        "path": "modules/browser-rag-ts/demo/demo-switch.css",
+        "bytes": 2195,
+        "sha256": "a6555ec0eeb716ac4b77cc8466e6da6b113c81a98c2776a2a5ca1f9a3d2c289d"
+      }
+    ]
+  },
+  "identitySha256": "9d999607ce9e9d085882c460dd210e7bf03cefc4745d8a6c78c235934b741692"
 }
