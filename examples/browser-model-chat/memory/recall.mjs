@@ -61,7 +61,7 @@ export function rankFacts(candidates, query, textOf) {
     const text = textOf(item), common = overlap(keys, words(text));
     const relevant = common >= Math.min(2, keys.size) && common > 0 && (keys.size === 1 || sameSubject(query, text));
     const tier = question(text) || !text.replace(formatOnly, '').trim() ? 0 : latest && relevant && isRevision(text) ? 4
-      : relevant && item.scope === 'persona' ? 3 : common ? 2 : 1;
+      : relevant && item.scope === 'persona' ? 3 : relevant || common === 1 ? 2 : 1;
     return { item, index, tier, common, text };
   });
   // Stable core order within a class. Do not spend a slot echoing the prompt.
@@ -72,13 +72,43 @@ export function rankFacts(candidates, query, textOf) {
     .filter(row => !seen.has(row.text) && seen.add(row.text)).map(row => row.item);
 }
 
-// Require two shared subject words and keep a more specific alternative.
-// Do not suppress a distinct named subject or a previous-value comparison.
+// Compare explicit qualifiers on shared nouns. Stop at a statement's
+// predicate so a changed value ("is in the green room") can still replace
+// the old one. Missing detail in a shorter question is not a conflict.
+function qualifiers(text, terms) {
+  const result = new Map();
+  function add(key, value) {
+    // A repeated noun with several modifiers is ambiguous.
+    if (!result.has(key)) result.set(key, value);
+    else if (result.get(key) !== value) result.set(key, null);
+  }
+  const tokens = text.toLowerCase().match(/[\p{L}\p{N}]+|[^\s-]/gu) ?? [];
+  let previous;
+  for (const [i, word] of tokens.entries()) {
+    if (previous && /^(?:is|are|was|were|has|have|had|now)$/u.test(word)) break;
+    const label = previous && /^(?:\p{L}|\d+)$/u.test(word);
+    // A trailing number can be the new value itself. Only use a suffix
+    // before another word or in an explicit question about that identifier.
+    if (label && (terms.has(previous)) && (/^[\p{L}]/u.test(tokens[i + 1] ?? '') || tokens[i + 1] === '?')) {
+      add(previous + '#', word);
+    }
+    if (previous && terms.has(word)) add(word, previous);
+    previous = label || (terms.has(word) && !update.test(word) && !/^(?:original|initial|previous|old|first)$/u.test(word))
+      ? word : null;
+  }
+  return result;
+}
+
 const names = text => (text.match(/\b[A-Z][\p{L}\d_-]+\b/gu) ?? [])
   .filter(w => !/^(?:The|For|My|Our|Its|New|Use|It|This|That|Actually|Correction|Update|Now|From|Please|We|Remember|Current)$/u.test(w));
 export function sameSubject(older, newer) {
   const a = words(older), b = words(newer);
   if (overlap(a, b) < 2) return false;
+  const left = qualifiers(older, a), right = qualifiers(newer, b);
+  for (const [noun, before] of left) {
+    const after = right.get(noun);
+    if (before && after && before !== after && !a.has(after) && !b.has(before)) return false;
+  }
   const subjects = names(older).filter(s => a.has(s.toLowerCase()));
   return !subjects.length || !names(newer).some(s => b.has(s.toLowerCase())) || subjects.some(s => b.has(s.toLowerCase()));
 }

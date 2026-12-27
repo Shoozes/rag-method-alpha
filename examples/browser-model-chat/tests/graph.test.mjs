@@ -31,6 +31,18 @@ test('trace follows real visible endpoints, distinguishes updates from sent cont
   assert.deepEqual(traceRoute({ nodes: [pin], links: [] }), []);
 });
 
+test('an update links to its own subject even when a similar statement is more recent', () => {
+  const other = turn(3, 'The north gate opens at seven.');
+  const messages = [from, other, change];
+  const preferred = mapPreferences({ messages, pins: [], preferred: [], sent: [], answerSources, segment: -1 });
+  assert.ok(preferred.includes(from.id));
+  const view = connectMemory({ nodes: messages, links: [] }, options);
+  const revisions = view.links.filter(link => link.kind === 'revision');
+  assert.deepEqual(revisions.map(link => [link.source, link.target]), [[from.id, change.id]]);
+  const partial = connectMemory({ nodes: [other, change], links: [] }, options);
+  assert.ok(!partial.links.some(link => link.kind === 'revision'));
+});
+
 test('map never reconnects excluded or foreign sources through a colliding turn ID', () => {
   const foreign = { ...owner, conversationId: 'another' };
   const foreignPin = { ...pin, provenance: { origin: { ...foreign, turnId: change.turnId } } };

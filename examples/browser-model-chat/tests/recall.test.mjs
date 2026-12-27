@@ -10,7 +10,7 @@ import { pathToFileURL } from 'node:url';
 import { once } from 'node:events';
 import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/static-server.mjs';
 import { readBase, assemble, changes } from '../stage.mjs';
-import { currentExchanges, isRevision, joinedRanges, rankFacts, superseded } from '../memory/recall.mjs';
+import { currentExchanges, isRevision, joinedRanges, preferredRevision, rankFacts, superseded } from '../memory/recall.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const base = readBase();
@@ -106,6 +106,63 @@ test('current requests omit superseded answers only in the inference copy, and p
   user(ws, current);
   const next = text(await ws.prepare());
   assert.doesNotMatch(next, /314|602/); assert.match(next, /438/);
+});
+
+test('a correction keeps the neighboring exchange in the prompt and never changes the stored transcript', async t => {
+  const ws = await workspace(t);
+  exchange(ws, 'The copper cabinet has tag 314.', 'Tag 314.');
+  exchange(ws, 'The pine cabinet has tag 458.', 'Tag 458.');
+  exchange(ws, 'Correction, I changed the copper cabinet tag. It is now 602.', 'Tag 602.');
+  user(ws, 'What is the current tag on the copper cabinet?');
+  const unchanged = ws.conversation.exportState();
+  const prepared = await ws.prepare();
+  assert.doesNotMatch(text(prepared), /314/);
+  assert.match(text(prepared), /602/);
+  assert.ok(prepared.messages.some(m => m.role === 'assistant' && m.content === 'Tag 458.'));
+  assert.equal(ws.conversation.exportState(), unchanged);
+});
+
+test('a newer update about a different subject cannot take the preferred revision slot', () => {
+  for (const [a, b] of [['copper', 'pine'], ['zone 1', 'zone 2'], ['team A', 'team B'], ['Studio Alpha', 'Studio Beta']]) {
+    const query = 'What is the current ' + a + ' cabinet tag?';
+    const rows = [a, b].map((name, turnIndex) => ({
+      quote: 'Correction, the ' + name + ' cabinet tag is now ' + (900 + turnIndex) + '.', turnIndex,
+    }));
+    assert.equal(preferredRevision(rows, query), rows[0], a);
+    assert.equal(preferredRevision([rows[1]], query), undefined, b);
+    assert.equal(rankFacts([rows[1], rows[0]], query, row => row.quote)[0], rows[0], a);
+  }
+});
+
+test('labels after a noun identify the subject, but changing the value still supersedes the older statement', () => {
+  for (const [a, b] of [['1', '2'], ['A', 'B'], ['14', '15']]) {
+    const rows = ['The cabinet ' + a + ' has tag 314.', 'The cabinet ' + b + ' has tag 458.',
+      'Correction, cabinet ' + b + ' now has tag 602.'].map((text, at) => ({ text, item: at, at }));
+    const query = 'What is the current cabinet ' + a + ' tag?';
+    assert.deepEqual([...superseded(query, rows)], []);
+    assert.deepEqual([...superseded('What is the tag for cabinet ' + b + '?', rows)], [1]);
+    assert.equal(rankFacts([rows[2], rows[0]], query, row => row.text)[0], rows[0]);
+  }
+  for (const [query, old, update] of [
+    ['Where is the spare key?', 'I put the spare key in locker 714.', 'Correction: I moved the spare key. Its location is locker 829.'],
+    ['Where is the book club meeting?', 'The book club meeting is in the red room.', 'Correction: the book club meeting is in the green room.'],
+    ['What is the cabinet tag?', 'The cabinet has tag 314.', 'Correction: the cabinet has tag 902.'],
+  ]) {
+    const rows = [old, update].map((text, at) => ({ text, item: at, at }));
+    assert.deepEqual([...superseded(query, rows)], [0], query);
+  }
+});
+
+test('one extractive slot selects the requested correction, preserving its exact source', async () => {
+  const turns = [
+    { id: 'u1', role: 'user', content: 'Correction, I changed the copper cabinet tag. It is now 602.' },
+    { id: 'u2', role: 'user', content: 'Correction, I changed the pine cabinet tag. It is now 709.' },
+  ];
+  for (const [index, subject] of ['copper', 'pine'].entries()) {
+    const query = 'What is the current tag on the ' + subject + ' cabinet?';
+    const summary = await extractAutomaticContext(turns, { core, hashText: sha, query, maxItems: 1, preferFacts: true });
+    assert.deepEqual(summary.items.map(item => [item.turnId, item.quote]), [[turns[index].id, turns[index].content]]);
+  }
 });
 
 test('an extracted correction contains the value, exact UTF-16 offsets and a real citation after compaction and reload', async t => {

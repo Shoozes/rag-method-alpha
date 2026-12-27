@@ -11,10 +11,10 @@ Open **Memory** to explore the graph before loading the model. Drag to orbit, sc
 
 ## Try a correction
 
-1. Load the model. Tell it “The copper cabinet has tag 314.”
-2. Ask for the tag. Then send “Correction, I changed the copper cabinet tag. It is now 602.”
-3. Ask about another subject, then ask for the current cabinet tag. Try the original tag and a comparison as separate questions.
-4. Search **Memory** for “602” and follow the link to the earlier message. After a longer conversation, use **Compact now** when eligible, reload and ask again.
+1. Load the model in the local preview. Tell it “The copper cabinet has tag 314.” Ask for the tag.
+2. Send “The pine cabinet has tag 458.” Then send “Correction, I changed the copper cabinet tag. It is now 602.”
+3. Reload and load the model again. Ask for each cabinet’s current tag separately. Check for 602 on copper and 458 on pine. Ask for the original copper tag to find 314.
+4. Search **Memory** for “602” and select your correction. **Earlier match** should lead back to the copper message. **Context** shows the exact text sent with a request. After a longer conversation, use **Compact now** when eligible, reload and ask again.
 
 Corrections work best when you name the subject. The demo can miss implicit changes, ambiguous names and unrelated facts in the same message. The model can still make mistakes. The original chat stays in local browser storage. The app filters superseded exchanges in the model input and keeps the same 2,048-token window, with up to 1,888 prompt tokens and 160 reply tokens.
 
