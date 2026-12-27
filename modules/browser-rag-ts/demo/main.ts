@@ -1,6 +1,8 @@
 import "./aurel-gold.css";
 import "./styles.css";
 import "./cinematic.css";
+import "./demo-switch.css";
+import { demoSwitch, MEMORY_CHAT_URL } from "./demo-switch.js";
 import { evidenceCurve } from "../src/presentation/evidenceCurve.js";
 import { CinematicGraphPresentation } from "../src/presentation/cinematicGraph.js";
 import { BrowserRagWorkerClient, WorkerRequestHandle } from "../src/worker/client.js";
@@ -73,12 +75,17 @@ app.innerHTML = `
         <p id="welcome-state" class="status" aria-live="polite">Preparing the local Worker…</p>
         <button id="retry-example" type="button" hidden>Retry example availability</button>
         <button id="cancel-welcome-import" type="button" hidden>Cancel loading</button>
-        <a class="back-link" href="../#home">Back to RAG Method</a>
+        <nav class="back-link" aria-label="More from RAG Method">
+          <a href="../#home">Back to RAG Method</a>
+          <a id="welcome-chat" href="${MEMORY_CHAT_URL}" rel="noopener noreferrer">Memory Chat</a>
+        </nav>
       </div>
     </section>
     <header class="hero">
-      <div class="hero-title"><a href="../#home" class="eyebrow" title="RAG Method guide">RAG Method · ${BROWSER_RAG_TS_MODULE_VERSION}</a><h1>Knowledge Atlas</h1></div>
-      <p class="hero-copy">Search the vault, follow the ranked path, and read the exact source behind each result.</p>
+      <div class="hero-title">
+        <a href="../#home" class="eyebrow" title="RAG Method guide">RAG Method</a>
+        ${demoSwitch("atlas")}
+      </div>
       <nav class="hero-links" aria-label="Project links"><button id="toggle-inspector" type="button" class="secondary" aria-controls="evidence-pane" aria-expanded="false">Evidence</button><a href="../#about">How it works</a><a href="../#implementation">Implementation</a></nav>
       <p id="worker-state" class="status" aria-live="polite">Opening the local Worker…</p>
     </header>
@@ -221,6 +228,8 @@ function element<T extends Element>(selector: string): T {
 }
 
 const workerState = element<HTMLElement>("#worker-state");
+const chatLink = element<HTMLAnchorElement>(".demo-switch a");
+const welcomeChat = element<HTMLAnchorElement>("#welcome-chat");
 const vaultWelcome = element<HTMLElement>("#vault-welcome");
 const welcomeState = element<HTMLElement>("#welcome-state");
 const demoDocumentCount = element<HTMLElement>("#demo-document-count");
@@ -424,9 +433,20 @@ function setBusy(busy: boolean): void {
   openLocalVaultButton.disabled = busy || !workerReady;
 }
 
+function updateDemoSwitch(): void {
+  // Leaving this tab would dispose its Worker and discard unsubmitted text.
+  const keepOpen = runtimeSource === "local" || selectedFiles.length > 0
+    || (selectedPreset === null && queryInput.value.length > 0);
+  for (const link of [chatLink, welcomeChat]) {
+    if (keepOpen) link.target = "_blank";
+    else link.removeAttribute("target");
+  }
+}
+
 function updateControls(): void {
   app.dataset.operationOwner = foregroundOperation ?? (startupLocked ? "startup" : "idle");
   setBusy(startupLocked || foregroundOperation !== null);
+  updateDemoSwitch();
 }
 
 function updateOptionsSummary(): void {
@@ -756,6 +776,7 @@ function applyPreset(preset: QueryPreset): void {
 }
 
 function updateSuggestedSelection(): void {
+  updateDemoSwitch();
   for (const button of suggestedQuestions.querySelectorAll<HTMLButtonElement>("button[data-preset-id]")) {
     button.setAttribute("aria-pressed", String(button.dataset.presetId === selectedPreset?.id));
   }
@@ -1521,7 +1542,10 @@ openLocalVaultButton.addEventListener("click", () => localVaultInput.click());
 presetSelect.addEventListener("change", () => {
   const preset = activePresets.find((candidate) => candidate.id === presetSelect.value);
   if (preset) applyPreset(preset);
-  else selectedPreset = null;
+  else {
+    selectedPreset = null;
+    updateSuggestedSelection();
+  }
 });
 [modeSelect, topKInput, scopeInput, excludeScopeInput].forEach((control) => control.addEventListener("input", () => { markCustomPreset(); updateOptionsSummary(); }));
 queryInput.addEventListener("input", markCustomPreset);

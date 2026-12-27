@@ -8,11 +8,10 @@
 }
 .shell[data-presentation="atlas"] .hero {
   min-height: 4rem;
-  padding: .8rem 1.25rem;
+  padding: .7rem 1.25rem 0;
   background: #080807;
 }
-.shell[data-presentation="atlas"] .hero h1 { font-size: 1.65rem; }
-.shell[data-presentation="atlas"] .hero-title .eyebrow { display: block; font-size: .65rem; text-decoration: none; }
+.shell[data-presentation="atlas"] .hero-title .eyebrow { display: block; width: fit-content; font-size: .65rem; text-decoration: none; }
 .shell[data-presentation="atlas"] .hero-title .eyebrow:hover { text-decoration: underline; }
 .workspace-panel:has([data-renderer="svg"]) .camera-guide { display: none; }
 .shell[data-presentation="atlas"] .hero .status { font: 12px/1.4 var(--aurel-sans); max-width: 30rem; }
@@ -175,10 +174,9 @@
 }
 @media (max-width: 780px) {
   .shell[data-presentation="atlas"] { height: auto; min-height: 100svh; grid-template-rows: auto auto auto; }
-  .shell[data-presentation="atlas"] .hero { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; padding: .7rem; }
+  .shell[data-presentation="atlas"] .hero { grid-template-columns: minmax(0, 1fr) auto; gap: .5rem; padding: .55rem .75rem 0; }
   .shell[data-presentation="atlas"] .hero-links { display: flex; grid-column: 2; }
   .shell[data-presentation="atlas"] .hero-links a { display: none; }
-  .shell[data-presentation="atlas"] .hero h1 { font-size: 1.5rem; }
   .shell[data-presentation="atlas"] .stage-heading { gap: .5rem; padding: .65rem .7rem; }
   .shell[data-presentation="atlas"] .stage-heading h2 { max-width: 100%; font-size: 12px; }
   .shell[data-presentation="atlas"] .stage-actions { gap: .35rem; }

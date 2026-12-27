@@ -50,7 +50,8 @@ p { margin: 0; }
 .vault-choice span { color: var(--muted); font: .72rem/1.45 var(--aurel-mono); }
 .vault-choice:hover:not(:disabled) { border-color: var(--gold); transform: translateY(-1px); }
 .welcome-inner .status { min-height: 1.5rem; margin-top: 1rem; color: var(--subtle); font: .7rem/1.4 var(--aurel-mono); }
-.back-link { display: inline-block; margin-top: .8rem; color: var(--subtle); font: .68rem/1 var(--aurel-mono); }
+.back-link { display: flex; flex-wrap: wrap; gap: 0 1.5rem; margin-top: .8rem; font: .75rem/1 var(--aurel-mono); }
+.back-link a { display: inline-flex; align-items: center; min-height: 44px; }
 
 .hero {
   position: relative; z-index: 8; min-height: 4rem; display: grid;
@@ -59,10 +60,8 @@ p { margin: 0; }
   border-bottom: 1px solid var(--rule); background: linear-gradient(180deg, rgb(8 8 7 / 98%), rgb(8 8 7 / 88%));
 }
 .hero-title { grid-row: 1; }
-.hero-title, .hero-copy, .hero .status { min-width: 0; overflow-wrap: anywhere; }
-.hero h1 { margin: .2rem 0 0; font-family: var(--aurel-serif); font-weight: 500; font-size: 1.5rem; line-height: 1; letter-spacing: -.02em; }
+.hero-title, .hero .status { min-width: 0; overflow-wrap: anywhere; }
 .eyebrow, .field-label { color: var(--gold); font: 700 .69rem/1.2 var(--aurel-mono); letter-spacing: .16em; text-transform: uppercase; }
-.hero-copy { display: none; }
 .hero-links { display: flex; align-self: start; justify-self: end; gap: .55rem; }
 .hero-links a, .status { border: 1px solid var(--rule); background: rgb(13 13 11 / 78%); padding: .62rem .8rem; color: var(--muted); font-size: .76rem; text-decoration: none; }
 .hero .status { grid-column: 2; grid-row: 1; padding: 0; border: 0; background: transparent; color: var(--subtle); font: .65rem/1.4 var(--aurel-mono); }
@@ -223,7 +222,6 @@ tr[data-selected="true"] { background: rgb(var(--aurel-gold-rgb) / 10%); }
   .vault-choice { min-height: 6.5rem; }
   .hero { min-height: 3.5rem; grid-template-columns: minmax(0, 1fr); padding: .6rem .75rem; }
   .hero-title { grid-row: 1; }
-  .hero h1 { font-size: 1.35rem; }
   .hero-links { display: none; }
   .hero .status { grid-column: 1; grid-row: 2; }
   .stage-heading { padding: .5rem .75rem; flex-wrap: wrap; gap: .45rem; }

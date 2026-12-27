@@ -1,0 +1,28 @@
+{
+  "captured_at": "2026-12-27T03:16:08.721Z",
+  "browser": "Chrome 159.0.8154.113",
+  "viewport": [
+    1280,
+    800
+  ],
+  "delivery": "Local static preview using Playwright interception at the demo URLs. No model loaded.",
+  "source_base": "958d2c29a8abf47af260dab9d0cfb23107b77c9b",
+  "atlas_source_sha256": "8eb50c70b82c355e0e9aceb35179d2e31867ab7a96e07af73f4430dfa78e7afa",
+  "atlas_artifact_sha256": "31b80a20014f14e1effed0b3c378012898f5e2733596e211d3f77ba322cf37a5",
+  "chat_base": "a1ca910895c07a1c380bbfb9f32f1002e3713973",
+  "chat_index_sha256": "4318e45da6583e0d685c243243829303892707919c3a46a7dac6f0acfb7347f6",
+  "captures": [
+    {
+      "file": "demo-atlas.png",
+      "sha256": "fd0dacb13402d1393214bcdf7bdb4fcddcd91b5c6bd07ed6cffdb18e32f44262",
+      "bytes": 611605,
+      "state": "Documentation vault after the sample query with reduced motion"
+    },
+    {
+      "file": "demo-chat.png",
+      "sha256": "2f9ff8100408fdc0f2021b9ff5dfd55eac1723dbb8effe4032e35e61c5ff968c",
+      "bytes": 79476,
+      "state": "Memory available before loading the model, empty draft"
+    }
+  ]
+}

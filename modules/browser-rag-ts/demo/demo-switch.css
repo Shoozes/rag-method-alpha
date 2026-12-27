@@ -1,0 +1,59 @@
+/* Keep the current demo in the same position as its link on the other page. */
+.demo-switch {
+  display: flex;
+  align-items: center;
+  gap: clamp(1.35rem, 2vw, 1.65rem);
+}
+.demo-switch > :is(a, [aria-current]) {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  gap: .42rem;
+  min-height: 44px;
+  margin: 0;
+  color: var(--aurel-muted);
+  font: 500 1.27rem/1.15 var(--aurel-serif);
+  letter-spacing: -.025em;
+  white-space: nowrap;
+  text-decoration: none;
+}
+.demo-switch svg {
+  width: 1.05em;
+  height: 1.05em;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.65;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+.demo-switch > [aria-current], .demo-switch > a:is(:hover, :focus-visible) { color: var(--aurel-gold-high); }
+.demo-switch > [aria-current] svg { filter: drop-shadow(0 0 6px rgb(var(--aurel-gold-rgb) / 45%)); }
+.demo-switch > :is(a, [aria-current])::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  border-bottom: 2px solid var(--aurel-gold);
+  transform: scaleX(0);
+  transform-origin: left;
+}
+.demo-switch > [aria-current]::after, .demo-switch > a:is(:hover, :focus-visible)::after { transform: scaleX(1); }
+.demo-switch > a::after { opacity: .5; }
+.demo-switch > a:focus-visible { outline: 2px solid currentColor; outline-offset: 3px; }
+.demo-switch .demo-external { position: absolute; left: calc(100% + 1px); width: .7em; height: .7em; }
+.demo-switch a:not([target="_blank"]) :is(.demo-external, .demo-hint) { display: none; }
+.demo-hint { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+@media (max-width: 40rem) {
+  .demo-switch > :is(a, [aria-current]) { font-size: 1.1rem; gap: .28rem; }
+  .demo-prefix { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+}
+@media (max-width: 22rem) {
+  .demo-switch { gap: 1.2rem; }
+  .demo-switch > :is(a, [aria-current]) { font-size: 1rem; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .demo-switch > a::after { transition: transform .18s ease-out; }
+}
+@media (forced-colors: active) {
+  .demo-switch > [aria-current]::after { border-color: CanvasText; }
+  .demo-switch > a { color: LinkText; }
+}

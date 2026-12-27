@@ -557,6 +557,12 @@ try {
     }
   });
   await verify("default_presentation", async () => {
+    const memoryUrl = "https://shoozes.github.io/rag-method-alpha/model-chat/?memory=1";
+    const demos = page.getByRole("navigation", { name: "Demos" });
+    const chat = demos.getByRole("link", { name: "Memory Chat", exact: true });
+    const atlas = demos.getByRole("heading", { name: "Knowledge Atlas" });
+    if (!(await chat.isVisible()) || await chat.getAttribute("href") !== memoryUrl
+      || await chat.getAttribute("target") !== null || await atlas.getAttribute("aria-current") !== "page") return false;
     const advanced = page.locator("details.advanced");
     const closed = !(await advanced.getAttribute("open"));
     const optionsClosed = !(await page.locator("details.retrieval-options").getAttribute("open"));
@@ -570,10 +576,12 @@ try {
       await landingPage.goto(new URL("#home", baseUrl).href, { waitUntil: "networkidle", timeout: 30_000 });
       landingReady = await landingPage.getByRole("heading", { name: "Knowledge, in motion." }).isVisible()
         && await landingPage.getByRole("link", { name: "Open Atlas" }).isVisible()
+        && await landingPage.getByRole("link", { name: "Memory Chat" }).getAttribute("href") === memoryUrl
         && await landingPage.locator("canvas").count() === 0;
       await landingPage.goto(new URL("browser/", baseUrl).href, { waitUntil: "networkidle", timeout: 30_000 });
       await landingPage.locator("#open-local-vault:enabled").waitFor({ timeout: 30_000 });
       landingReady = landingReady
+        && await landingPage.locator("#vault-welcome").getByRole("link", { name: "Memory Chat" }).getAttribute("href") === memoryUrl
         && await landingPage.getByRole("button", { name: /Explore demo vault/u }).isVisible()
         && await landingPage.getByRole("button", { name: /Open your vault/u }).isVisible()
         && await landingPage.getByText("Markdown and text. Processed locally in this tab.").isVisible()
@@ -1112,6 +1120,9 @@ try {
     ]);
     await page.locator("#load-local-files").click();
     await page.waitForFunction(() => document.querySelector("#document-state")?.textContent?.includes("Indexed 2 document(s)"), undefined, { timeout: 15_000 });
+    const switchDemo = page.getByRole("navigation", { name: "Demos" }).getByRole("link", { name: /Memory Chat/u });
+    const rel = (await switchDemo.getAttribute("rel"))?.split(/\s+/u);
+    if (await switchDemo.getAttribute("target") !== "_blank" || !rel?.includes("noopener") || !rel.includes("noreferrer")) return false;
     await page.locator("#query-text").fill("copper compass browser marker");
     await page.selectOption("#query-mode", "exact_only");
     await page.locator("#query-top-k").fill("2");

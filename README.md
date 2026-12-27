@@ -1,16 +1,21 @@
 # RAG Method
 
-An inspectable retrieval method and two working applications for exploring source-backed knowledge. RAG Method makes indexing, ranking, provenance, and the context selected for a model visible and reproducible.
+See how a search becomes context. Follow the links between source documents or inspect what a small model remembers from a conversation.
 
-The repository owns the language-neutral `rag-indexing-v1` and `rag-behavior-v2` contracts, a Python reference implementation, and a browser-native TypeScript implementation. Graph layout and rendering come from the separately reusable `@ours/forcegraph-tsl` library; a graph view never changes retrieval scores.
+| [Open Knowledge Atlas](https://shoozes.github.io/rag-method-alpha/) | [Open Memory Chat](https://shoozes.github.io/rag-method-alpha/model-chat/?memory=1) |
+| :--- | :--- |
+| [![Knowledge Atlas showing connected sources for a TextureLoader search](docs/media/demo-atlas.png)](https://shoozes.github.io/rag-method-alpha/) | [![Memory Chat with the Memory button, a draft field and the option to load a local model](docs/media/demo-chat.png)](https://shoozes.github.io/rag-method-alpha/model-chat/?memory=1) |
+| Fly through a 3D map of 921 Three.js documents. Select a result to read the exact passage. No model required. | Chat with an on-device model. Open **Memory** to explore saved passages and the connections between them. |
 
-[![Knowledge Atlas with curved vault links and golden particles on search matches](docs/media/rag-method-evidence-workbench.png)](https://shoozes.github.io/rag-method-alpha/)
+Switch demos in the header. On small screens, look for **Atlas** and **Chat**. A small arrow means the other demo will open in a new tab to keep your work in place. Your vault and chat stay separate.
 
-The [evidence graph](docs/media/rag-method-evidence-graph.png) shows individual excerpts and cross-document references. See the [source reader](docs/media/rag-method-source-reader.png), [mobile layout](docs/media/rag-method-evidence-mobile.png), and [browser capture receipt](docs/media/atlas-presentation.json) for other views and their provenance.
+Memory Chat is an experimental preview. You can explore **Memory** before loading the model. **Load model** downloads 153.4 MB on first use, or you can choose a matching local file. Chat history and memory stay in your browser. The model can miss details, so check the linked sources.
 
 ## Explore Knowledge Atlas
 
 [Open the live Knowledge Atlas](https://shoozes.github.io/rag-method-alpha/) to watch a sample search light up the 3D graph. The example uses 921 pinned Three.js and TSL documents. Select a point to read its source or switch **Graph** to **Evidence** to explore individual excerpts and their references. You can also select your own bounded Markdown/text files or an Obsidian folder. Selected files stay in the browser Worker session: there is no upload, database, or model call.
+
+Explore the [vault overview](docs/media/rag-method-evidence-workbench.png), [evidence graph](docs/media/rag-method-evidence-graph.png), [source reader](docs/media/rag-method-source-reader.png), and [mobile layout](docs/media/rag-method-evidence-mobile.png). Capture details are available for the [two demo previews](docs/media/demo-previews.json) and the [Atlas views](docs/media/atlas-presentation.json).
 
 Use Node.js 22.12 or newer with npm. Dependency setup is an explicit action:
 
@@ -28,6 +33,8 @@ As the atlas fills in, colored lights travel along the curves. **Search** flies 
 Drag or zoom to take over mid-flight. **Skip flight** returns to your starting view, and **Replay trace** repeats the trip. Turn off **Follow results** in **Motion Studio** to watch the lights from a fixed camera. **Quiet** and reduced-motion preferences stop automatic movement. The animation leaves ranking and context unchanged. [Camera controls and first steps](docs/user/SETUP.md#browser-documentation-explorer)
 
 ## How the browser pipeline works
+
+RAG Method defines the language-neutral `rag-indexing-v1` and `rag-behavior-v2` contracts, a Python reference implementation, and a browser-native TypeScript implementation. The reusable `@ours/forcegraph-tsl` library provides graph layout and rendering.
 
 ![RAG Method infographic: selected files, local Worker indexing, scoped ranking, and ordered context; graph presentation is a separate consumer](docs/media/retrieval-flow.svg)
 
@@ -66,6 +73,6 @@ Use `--update-media` only to replace public screenshots after that journey passe
 
 Browser journeys are explicit tasks and use an installed local Chromium browser when available. Run/test/build tasks do not install packages, fetch documentation, or download models.
 
-The default demonstrations are model-free. They show real retrieval and context assembly rather than generated answers. Semantic model setup, authenticated remote browser access, persistence in the browser explorer, and large-corpus performance are outside this release's demonstrated scope.
+Knowledge Atlas and the local Lab demonstrate retrieval and context assembly without a model. Memory Chat is hosted separately and is outside the Atlas build and test commands above. Semantic model setup, authenticated remote browser access, persistence in the browser explorer, and large-corpus performance are outside this release's demonstrated scope.
 
 MIT licensed. The pinned graph archive, Three.js runtime, and redistributed Three.js documentation retain their own MIT notices. See [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md).
