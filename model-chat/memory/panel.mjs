@@ -1,11 +1,15 @@
+import { caption, connectMemory, mapPreferences, neighbors, segmentSize, traceRoute } from './connections.mjs';
+import { createPaths, flyTo, framePoint, placeLabels, spreadNodes } from './constellation.mjs';
 import { mountMemoryNavigation } from './navigation.mjs';
 import { createCompactionCue } from './compaction-cue.mjs';
 import { createContextInspector } from './context-panel.mjs';
 import { createSummaryEffects, createSummaryStartGate } from './summary-effects.mjs';
 
 export const MEMORY_SCOPE_COLORS = Object.freeze({ conversation: '#0ea5ff', persona: '#c81fff', global: '#f59e0b' });
+const REPLY_COLOR = '#ae9aff';
 export const MEMORY_SUMMARY_COLOR = '#22e37f';
 export function memoryNodeColor(node) {
+  if (node?.scope === 'conversation' && node.role === 'assistant') return Number.parseInt(REPLY_COLOR.slice(1), 16);
   return node?.kind === 'summary' && node.scope === 'conversation'
     ? Number.parseInt(MEMORY_SUMMARY_COLOR.slice(1), 16) : memoryScopeColor(node?.scope);
 }
@@ -105,10 +109,12 @@ export function projectMemoryMap({ active, turns, graphData, preferredRecordIds 
 }
 
 /** Storage and retrieval retain authority; this view owns only presentation. */
-export function mountMemoryPanel({ conversation, memory, retrieval, events, graph, automaticMemory, context, onChange, rendererBackend = 'auto' } = {}) {
+export function mountMemoryPanel({ conversation, memory, retrieval, events, graph, automaticMemory, context, sourcesForAnswer = () => [], onChange, rendererBackend = 'auto' } = {}) {
   if (!['auto', 'webgl2'].includes(rendererBackend)) throw Error('Unsupported memory graph backend.');
   const doc = document, options = doc.getElementById('chat-options');
   const motionPreference = matchMedia('(prefers-reduced-motion: reduce)');
+  const effects = doc.getElementById('effects');
+  const motionEnabled = () => !motionPreference.matches && effects?.checked !== false;
   if (!options?.parentElement || doc.getElementById('memory-dialog')) throw Error('Memory needs an unmounted chat header.');
   const listeners = new AbortController();
   const listen = (node, type, callback) => node.addEventListener(type, callback, { signal: listeners.signal });
@@ -141,7 +147,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   for (const [value, label] of [['all', 'All pockets'], ['global', 'Global'], ['persona', 'Persona'], ['conversation', 'Conversation']]) pocket.append(el('option', label, { value }));
   pocket.hidden = !automaticMemory;
   const clear = control('×', 'memory-query-clear'); clear.setAttribute('aria-label', 'Clear search'); clear.hidden = true;
-  const recall = control('Search', 'memory-recall'); recall.type = 'submit'; searchForm.append(pocket, query, clear, recall);
+  const recall = control('Search', 'memory-recall'); recall.setAttribute('aria-label', 'Search'); recall.type = 'submit'; searchForm.append(pocket, query, clear, recall);
   recall.title = 'Find memories in this graph. Searching does not send a model request.';
   query.title = recall.title;
   const searchSummary = el('p', '', { id: 'memory-search-summary', class: 'memory-search-summary', role: 'status', 'aria-live': 'polite' }); searchSummary.hidden = true;
@@ -149,6 +155,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   const picture = el('div', undefined, { id: 'memory-graph', class: 'memory-graph', 'aria-label': automaticMemory ? 'Memory from your active pockets' : 'Saved memories and their sources' });
   const canvas = el('canvas', undefined, { class: 'memory-canvas', 'aria-hidden': 'true', draggable: 'false' }); canvas.hidden = true;
   const empty = el('p', 'No saved memories yet.', { class: 'memory-empty' }); picture.append(canvas, empty); map.append(picture);
+  const paths = createPaths(picture);
   const compactionNote = el('p', '', { class: 'memory-compaction-cue', role: 'status', 'aria-live': 'polite' }); compactionNote.hidden = true; map.append(compactionNote);
   const detail = el('section', undefined, { id: 'memory-detail', class: 'memory-detail', 'aria-labelledby': 'memory-detail-title' }); detail.hidden = true;
   const preview = el('section', undefined, { id: 'memory-node-preview', class: 'memory-node-preview', role: 'tooltip' }); preview.hidden = true;
@@ -163,8 +170,9 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   const edit = control('Edit', 'memory-edit'), forget = control('Forget saved record', 'memory-forget'), remember = control('Remember for persona', 'memory-remember-persona'); remember.hidden = true;
   const forgetHint = el('p', 'Forgetting a saved record does not erase the transcript or other messages that repeat it.', { id: 'memory-forget-hint', class: 'memory-note' });
   forget.setAttribute('aria-describedby', 'memory-forget-hint');
+  const related = el('nav', undefined, { class: 'memory-related', 'aria-label': 'Connected memories' });
   const detailActions = el('div', undefined, { class: 'memory-actions' }); detailActions.append(remember, edit, forget);
-  detail.append(detailTitle, detailProvenance, detailText, summaryExact, detailSources, detailActions, forgetHint); map.append(detail);
+  detail.append(detailTitle, detailProvenance, detailText, summaryExact, detailSources, related, detailActions, forgetHint); map.append(detail);
   const editor = el('section', undefined, { id: 'memory-editor', class: 'memory-editor', 'aria-label': 'Save exact words from your chat' }); editor.hidden = true;
   const source = el('select', undefined, { id: 'memory-source-turn' });
   const text = el('textarea', undefined, { id: 'memory-text', rows: '5', maxlength: '4000', 'aria-describedby': 'memory-source-hint' });
@@ -184,18 +192,30 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   compactTools.hidden = typeof context?.compactNow !== 'function'; footer.append(compactTools);
   const legend = el('div', undefined, { class: 'memory-scope-legend', role: 'list', 'aria-label': 'Memory colors and types' }); legend.hidden = !automaticMemory;
   for (const [scope] of Object.entries(MEMORY_SCOPE_COLORS)) {
-    const label = el('span', scope[0].toUpperCase() + scope.slice(1), { role: 'listitem' });
+    const label = el('span', scope === 'conversation' ? 'You' : scope[0].toUpperCase() + scope.slice(1), { role: 'listitem' });
     label.style.setProperty('--memory-node-color', 'var(--memory-scope-' + scope + ')'); legend.append(label);
+    if (scope === 'conversation') {
+      const reply = el('span', 'AI reply', { role: 'listitem' });
+      reply.style.setProperty('--memory-node-color', REPLY_COLOR); legend.append(reply);
+    }
   }
-  const summaryLegend = el('span', 'Conversation summary', { role: 'listitem' });
+  const summaryLegend = el('span', 'Summary', { role: 'listitem' });
   summaryLegend.style.setProperty('--memory-node-color', 'var(--memory-summary-color)'); legend.append(summaryLegend);
+  const mapTools = el('div', undefined, { class: 'memory-map-tools' });
+  const segments = el('select', undefined, { id: 'memory-segments', 'aria-label': 'Explore conversation' });
+  const trace = control('Trace links', 'memory-trace');
+  const readout = el('span', '', { id: 'memory-link-count', role: 'status' });
+  const tip = el('span', 'Drag to orbit · Scroll or pinch to zoom', { class: 'memory-map-tip' });
+  mapTools.append(segments, readout, tip, trace);
   const status = el('p', '', { id: 'memory-status', role: 'status', 'aria-live': 'polite' });
   const graphRegion = el('section', undefined, { id: 'memory-graph-view', class: 'memory-graph-view', role: 'tabpanel', 'aria-labelledby': 'memory-graph-tab' });
-  graphRegion.append(searchForm, searchSummary, legend, map, editor, status, footer);
+  graphRegion.append(searchForm, searchSummary, legend, map, mapTools, editor, status, footer);
   body.append(graphRegion); dialog.append(header, body); doc.body.append(dialog);
 
   let disposed = false, busy = false, hits = null, sequence = 0, selected = null, editRecord = null, skipFocusReturn = false;
   let renderer = null, rendererModule = null, rendererPromise = null, rendererGeneration = 0, topology = '', currentMap = { nodes: [], links: [] }, expandFrame = 0, viewFrame = 0;
+  let segment = -1, stopFlight = null, homePose = null;
+  let tour = null, tourTimer = 0, tourLink = null, tourNode = null;
   let legacyView = false, suspendedCamera = null;
   let searchTimer = 0, searchEpoch = 0, searching = false, searchBinding = null, pendingSearchFit = false, previewNodeId = null;
   let compactController = null, compactMessage = '', manualCueNodeIds = [], lastDispatchSha256 = null;
@@ -207,7 +227,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     getNodePositions: () => renderer?.diagnostics().node_positions ?? [],
     beginNodePresentation: (ids, options) => renderer?.beginNodePresentation(ids, options) ?? null,
     onFinish: finishCompactionPresentation,
-    getMotionEnabled: () => !motionPreference.matches, initialEventIds: events.list().filter(event => event.type === 'compacted').map(event => event.id) });
+    getMotionEnabled: motionEnabled, initialEventIds: events.list().filter(event => event.type === 'compacted').map(event => event.id) });
   let pendingCompactionCue = null, compactionTimer = 0, requestHighlightTimer = 0, requestHighlightUntil = 0;
   const summaryStart = createSummaryStartGate({
     isCurrent: eventId => !disposed && dialog.open && !graphRegion.hidden && isAutomaticView() && editor.hidden && detail.hidden
@@ -266,20 +286,45 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   const selectedSource = () => userTurns().find(turn => turn.id === source.value);
   const selectedRecord = () => selected?.kind === 'record' ? active().find(item => item.id === selected.recordId) : null;
   const isAutomaticView = () => Boolean(automaticMemory && !legacyView);
-  const navigation = mountMemoryNavigation({ surface: picture, getMotionEnabled: () => !motionPreference.matches,
-    getRenderer: () => dialog.open && !graphRegion.hidden && editor.hidden && detail.hidden && picture.dataset.renderer === 'tsl' ? renderer : null });
+  const navigation = mountMemoryNavigation({ surface: picture, getMotionEnabled: motionEnabled,
+    getRenderer: () => dialog.open && !graphRegion.hidden && editor.hidden && picture.dataset.renderer === 'tsl' ? renderer : null });
   const inspector = createContextInspector({ context, document: doc, graphPanelId: graphRegion.id, onViewChange: view => {
     cancelCompactionCue(); navigation.cancel(); graphRegion.hidden = view !== 'graph';
     if (view !== 'graph') stopRenderer(true);
     if (viewFrame) cancelAnimationFrame(viewFrame);
     viewFrame = requestAnimationFrame(() => { viewFrame = 0; if (!disposed && dialog.open) { if (view === 'graph') drawMap(); buttons(); } });
   } });
-  body.prepend(inspector.tabs); body.append(inspector.panel);
+  header.insertBefore(inspector.tabs, fit); body.append(inspector.panel);
   const autoSnapshot = () => {
-    const preferred = hits?.map(hit => hit.nodeId) ?? manualCueNodeIds;
-    const visibleSources = [...(compactionPresentation?.sourceNodeIds ?? []), ...preferred];
-    return projectConversationSummary(automaticMemory.snapshot({ preferredNodeIds: visibleSources, limit: 12 }),
-      context.summarySnapshot?.(), visibleSources);
+    const preferred = [...(compactionPresentation?.sourceNodeIds ?? []), ...(hits?.map(hit => hit.nodeId) ?? manualCueNodeIds)];
+    const summary = context.summarySnapshot?.();
+    const inspection = context.inspectionSnapshot(), owner = scope();
+    const sent = submittedMemoryNodeIds(inspection, lastDispatchSha256, owner);
+    const inputs = automaticMemory.mapInputs();
+    if (preferred.length || segment * segmentSize >= inputs.messages.length || inputs.messages.length <= segmentSize) segment = -1;
+    if (segments.dataset.size !== String(inputs.messages.length)) {
+      segments.dataset.size = inputs.messages.length;
+      segments.replaceChildren(el('option', 'Overview', { value: '-1' }));
+      for (let i = 0; i < inputs.messages.length; i += segmentSize) {
+        const page = inputs.messages.slice(i, i + segmentSize);
+        const number = item => Number(item.turnId.slice(2));
+        segments.append(el('option', 'Messages ' + number(page[0]) + '–' + number(page.at(-1)), { value: String(i / segmentSize) }));
+      }
+    }
+    segments.value = String(segment); segments.hidden = inputs.messages.length <= segmentSize;
+    const visible = mapPreferences({ ...inputs, preferred, summary, answerSources: sourcesForAnswer, sent, segment });
+    let base = automaticMemory.snapshot({ preferredNodeIds: visible, limit: 12 });
+    if (segment >= 0) {
+      const ids = new Set(visible);
+      base = { ...base, nodes: base.nodes.filter(node => ids.has(node.id)),
+        links: base.links.filter(link => ids.has(link.source) && ids.has(link.target)) };
+    } else if (inputs.messages.length && !hits) {
+      // Keep the overview about this conversation. Unrelated starter cards
+      // are still searchable and available in their own Global pocket.
+      base = { ...base, nodes: base.nodes.filter(node => node.kind !== 'global' || visible.includes(node.id)) };
+    }
+    const projection = projectConversationSummary(base, segment < 0 ? summary : null, visible);
+    return connectMemory(projection, { answerSources: sourcesForAnswer, submitted: inspection?.lastSubmitted, sent, owner });
   };
   const setStatus = (value, error = false) => { status.textContent = value; status.classList.toggle('memory-error', error); status.setAttribute('role', error ? 'alert' : 'status'); status.hidden = !value; };
   const errorText = error => typeof error?.message === 'string' ? error.message.slice(0, 180) : 'The memory operation could not finish.';
@@ -291,7 +336,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     for (const target of nodeButtons.values()) target.removeAttribute('aria-describedby');
   }
   function showPreview(node) {
-    if (selected || !node || !dialog.open || !editor.hidden) return;
+    if (tour || selected || !node || !dialog.open || !editor.hidden) return;
     previewNodeId = node.id;
     const scopeLabel = node.scope ? node.scope[0].toUpperCase() + node.scope.slice(1) : 'Saved words';
     previewTitle.textContent = scopeLabel + ' · ' + (node.kind === 'summary' ? 'Retained summary' : node.role === 'assistant' ? 'Assistant · generated' : node.kind === 'global' ? 'Public starter' : 'Your words');
@@ -332,7 +377,13 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     savedWords.hidden = !automaticMemory || legacyView || !editor.hidden || selected !== null || active().length === 0;
     pocket.hidden = !isAutomaticView();
     legend.hidden = !isAutomaticView() || !editor.hidden;
-    fit.hidden = graphRegion.hidden || !renderer || !detail.hidden || !editor.hidden;
+    fit.hidden = graphRegion.hidden || !renderer || !editor.hidden;
+    mapTools.hidden = graphRegion.hidden || !editor.hidden || !currentMap.nodes.length;
+    if (!isAutomaticView()) segments.hidden = true;
+    trace.hidden = !renderer || !currentMap.links.length || !motionEnabled();
+    trace.disabled = busy; segments.disabled = busy;
+    tip.hidden = !renderer;
+    if (!tour) updateReadout();
     searchForm.classList.toggle('has-pockets', isAutomaticView());
     updateCompactControls();
   }
@@ -350,7 +401,58 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
       .flatMap(hit => ['record:' + hit.recordId, ...hit.sourceTurnIds.map(id => 'turn:' + id)])
       .filter(id => currentMap.nodes.some(node => node.id === id));
   }
+  function updateReadout() {
+    const n = currentMap.nodes.length, m = currentMap.links.length;
+    readout.textContent = n + (n === 1 ? ' node' : ' nodes') + ' · ' + m + (m === 1 ? ' link' : ' links');
+  }
+  function cancelFlight() { stopFlight?.(); stopFlight = null; }
+  function stopTour() {
+    cancelFlight();
+    if (!tour) return;
+    clearTimeout(tourTimer); tourTimer = 0; tour = null; tourLink = null; tourNode = null;
+    trace.textContent = 'Trace links'; trace.setAttribute('aria-pressed', 'false');
+    picture.removeAttribute('data-tracing'); updateReadout();
+    renderer?.setInteractionState(selected?.id ?? null, matchingNodeIds());
+  }
+  function fitMap() {
+    if (!renderer) return;
+    // The renderer fits the current orientation. Restore the original
+    // viewing direction first so Fit also undoes an edge-on orbit.
+    if (homePose) renderer.setCameraPose(homePose);
+    if (navigation.fit()) homePose = renderer.getCameraPose();
+  }
+  function focusNode(id, done) {
+    cancelFlight();
+    if (!renderer || !homePose) return;
+    const fitDistance = Math.hypot(...['x', 'y', 'z'].map(k => homePose.position[k] - homePose.target[k]));
+    const point = renderer.diagnostics().node_positions?.find(point => point.node_id === id);
+    if (!point) return;
+    const narrow = picture.clientWidth < 720;
+    const inset = { right: detail.hidden || narrow ? 0 : detail.offsetWidth + 20, bottom: detail.hidden || !narrow ? 0 : detail.offsetHeight + 20 };
+    const goal = framePoint(renderer.getCameraPose(), point, fitDistance, picture.clientWidth, picture.clientHeight, inset);
+    stopFlight = flyTo(renderer, goal, motionEnabled(), done);
+  }
+  function runTrace() {
+    if (tour) { stopTour(); return; }
+    const steps = traceRoute(currentMap, selected?.id ?? (isAutomaticView() ? hits?.[0]?.nodeId : undefined));
+    if (steps.length < 2) { setStatus('Select a connected node to trace its links.'); return; }
+    hidePreview(); cancelCompactionCue(); navigation.cancel();
+    if (selected) showDetail(null);
+    tour = steps; trace.textContent = 'Stop trace'; trace.setAttribute('aria-pressed', 'true');
+    picture.dataset.tracing = 'true';
+    function visit(index) {
+      if (tour !== steps || !renderer) return;
+      const step = steps[index];
+      if (!step) { stopTour(); fitMap(); return; }
+      tourNode = step.node.id; tourLink = step.edge?.id;
+      readout.textContent = (index + 1) + '/' + steps.length + ' · ' + (step.label ?? 'Start');
+      renderer.setInteractionState(tourNode, matchingNodeIds());
+      focusNode(tourNode, () => { tourTimer = setTimeout(() => visit(index + 1), 1050); });
+    }
+    visit(0);
+  }
   function showDetail(node, focus = false) {
+    if (focus || !node) stopTour();
     hidePreview();
     cancelCompactionCue();
     navigation.cancel();
@@ -402,21 +504,51 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
       sourceLinks(record?.sourceTurnIds ?? [original.id]); edit.hidden = !record; forget.hidden = !record; forgetHint.hidden = !record;
       forget.textContent = 'Forget saved record'; forgetHint.textContent = 'Forgetting a saved record does not erase the transcript or other messages that repeat it.';
       }
-      if (focus) detailTitle.focus({ preventScroll: true });
+      related.replaceChildren();
+      for (const { peer, label, edge } of neighbors(currentMap, selected.id)) {
+        const jump = control('', '');
+        jump.removeAttribute('id'); jump.dataset.memoryPeer = peer.id; jump.dataset.relation = edge.kind;
+        jump.append(el('strong', label), el('span', caption(peer))); related.append(jump);
+      }
+      related.hidden = !related.childElementCount;
+      detail.style.setProperty('--memory-selected-color', nodeButtons.get(node.id)?.style.getPropertyValue('--memory-node-color') || '#c4b5fd');
+      if (focus) { detail.scrollTop = 0; detailTitle.focus({ preventScroll: true }); }
     }
     for (const [id, target] of nodeButtons) target.setAttribute('aria-pressed', String(selected?.id === id));
-    renderer?.setInteractionState(selected?.id ?? null, matchingNodeIds()); buttons();
+    renderer?.setInteractionState(tourNode ?? selected?.id ?? null, matchingNodeIds()); buttons();
+    if (focus && selected) focusNode(selected.id);
   }
   function overlayPositions() {
     if (!renderer) return;
     const targets = renderer.diagnostics().node_targets;
-    const order = new Map(targets.slice().sort((a, b) => (b.depth ?? 0) - (a.depth ?? 0)).map((target, index) => [target.node_id, index + 1]));
+    const focus = tourNode ?? selected?.id;
+    const priority = [focus, ...matchingNodeIds()].filter(Boolean);
+    const width = picture.clientWidth, height = picture.clientHeight;
+    const blocked = [];
+    if (!detail.hidden) {
+      const panel = detail.getBoundingClientRect(), view = picture.getBoundingClientRect();
+      blocked.push({ x: panel.left - view.left, y: panel.top - view.top, w: panel.width, h: panel.height });
+    }
+    const positions = placeLabels(targets, width, height, priority, blocked);
+    paths.draw(currentMap.links, targets, focus, tourLink);
+    const neighborsOfFocus = new Set(focus ? neighbors(currentMap, focus).map(row => row.peer.id) : []);
     for (const target of targets) {
       const node = nodeButtons.get(target.node_id); if (!node) continue;
-      node.style.setProperty('--node-x', target.x + 'px'); node.style.setProperty('--node-y', target.y + 'px'); node.hidden = !target.visible;
-      const size = Math.max(44, 2 * (target.radius_px ?? 16) + 8);
-      node.style.setProperty('--node-size', size + 'px'); node.style.zIndex = String(order.get(target.node_id));
-      if (node.hidden && previewNodeId === target.node_id) hidePreview();
+      const box = positions.get(target.node_id);
+      node.hidden = !box;
+      if (node.hidden) { if (previewNodeId === target.node_id) hidePreview(); continue; }
+      node.style.setProperty('--node-x', target.x + 'px'); node.style.setProperty('--node-y', target.y + 'px');
+      node.style.setProperty('--node-size', box.size + 'px');
+      const active = focus === target.node_id;
+      node.style.zIndex = active ? '15' : '4';
+      node.classList.toggle('is-active', active);
+      node.classList.toggle('is-distant', Boolean(focus && !active && !neighborsOfFocus.has(target.node_id)));
+      const label = node.firstChild; label.hidden = !box.label;
+      if (box.label) {
+        label.style.setProperty('--label-x', box.label.x - target.x + 'px');
+        label.style.setProperty('--label-y', box.label.y - target.y + 'px');
+        label.style.setProperty('--label-width', box.label.w + 'px');
+      }
     }
     playCompactionCue();
   }
@@ -424,6 +556,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   const cameraMapKey = () => JSON.stringify([legacyView, scope(), automaticMemory?.getScope(),
     currentMap.nodes.map(node => node.id), currentMap.links.map(link => link.id)]);
   function stopRenderer(preserveCamera = false) {
+    stopTour(); paths.clear(); homePose = null;
     cancelCompactionCue();
     navigation.cancel(); fit.hidden = true;
     if (preserveCamera && renderer) suspendedCamera = { key: cameraMapKey(), pose: renderer.getCameraPose() };
@@ -434,12 +567,13 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     else if (preserveCamera) picture.dataset.renderer = 'suspended';
   }
   function fallback(reason = '') {
+    stopTour(); paths.clear(); homePose = null;
     const hadPresentation = Boolean(compactionPresentation); compactionPresentation = null;
     cancelCompactionCue();
     navigation.cancel(); fit.hidden = true;
     renderer?.dispose(); renderer = null; topology = ''; canvas.hidden = true;
     picture.dataset.renderer = 'list'; picture.classList.add('is-fallback');
-    for (const node of nodeButtons.values()) node.hidden = false;
+    for (const node of nodeButtons.values()) { node.hidden = false; node.firstChild.hidden = false; }
     if (hadPresentation) drawMap(false);
     if (reason) setStatus(isAutomaticView() ? 'Graph unavailable. Your memory is still available below.' : 'Graph unavailable. Your saved words are still available.', true);
     playCompactionCue();
@@ -450,17 +584,20 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     const aspect = Number((width / height).toFixed(2));
     canvas.dataset.memoryPacking = 'spatial';
     picture.dataset.presentation = 'spatial';
-    const key = JSON.stringify({ nodes: currentMap.nodes, links: currentMap.links, aspect });
+    const key = JSON.stringify({ nodes: currentMap.nodes, links: currentMap.links, aspect, compact: height < 425 });
     if (topology !== key) {
-      navigation.cancel();
+      stopTour(); navigation.cancel(); paths.clear();
       const data = { view: 'evidence', nodes: currentMap.nodes.map(node => ({ ...node, kind: node.kind === 'source' || node.kind === 'global' ? 'source' : 'chunk',
         record_id: node.recordId ?? null, source_id: node.turnId ?? node.sourceTurnId ?? node.recordId ?? node.id, path: 'memory/' + (node.recordId ?? node.sourceTurnId ?? node.id) })),
         links: currentMap.links, total_nodes: currentMap.nodes.length, total_links: currentMap.links.length, omitted_nodes: 0, omitted_links: 0 };
       const positioned = rendererModule.layoutMemoryGraph(data, hits?.map(hit => hit.recordId) ?? [], { aspect });
-      const nodes = positioned.nodes;
-      renderer.render({ ...positioned, nodes }); topology = key;
+      // The managed renderer still owns depth, projection and interaction.
+      // Paint each edge once, as a typed curve in the projected overlay.
+      const nodes = spreadNodes(positioned.nodes, aspect, height);
+      renderer.render({ ...positioned, nodes, links: [], total_links: 0 }); topology = key;
+      fitMap();
     }
-    renderer.setInteractionState(selected?.id ?? null, matchingNodeIds()); renderer.refreshViewport(); overlayPositions();
+    renderer.setInteractionState(tourNode ?? selected?.id ?? null, matchingNodeIds()); renderer.refreshViewport(); overlayPositions();
   }
   async function ensureRenderer() {
     if (!graph || !renderAllowed() || !currentMap.nodes.length) return;
@@ -485,12 +622,12 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
       }, nodeColor: id => memoryNodeColor(currentMap.nodes.find(node => node.id === id)), preserveNodeColors: true, nodeSurface: 'scope-colored', presentation: 'memory-spatial',
       onTerminalFailure: () => { if (generation === rendererGeneration && renderAllowed()) fallback('device unavailable'); } });
       if (generation !== rendererGeneration || !renderAllowed()) { value.dispose(); return; }
-      renderer = value; rendererModule = module; renderer.setMotionEnabled(!motionPreference.matches);
+      renderer = value; rendererModule = module; renderer.setMotionEnabled(motionEnabled());
       picture.dataset.renderer = 'tsl'; picture.dataset.backend = renderer.backend; picture.classList.remove('is-fallback'); drawRenderer();
       const restoreCamera = Boolean(suspendedCamera?.pose && suspendedCamera.key === cameraMapKey());
       navigation.bind(renderer, { preserveLimits: restoreCamera });
       if (restoreCamera) renderer.setCameraPose(suspendedCamera.pose);
-      if (pendingSearchFit) { pendingSearchFit = false; navigation.fit(); }
+      if (pendingSearchFit) { pendingSearchFit = false; fitMap(); }
       suspendedCamera = null; buttons(); playCompactionCue();
     })().catch(() => { if (generation === rendererGeneration && !disposed) fallback('initialization failed'); })
       .finally(() => {
@@ -528,7 +665,9 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
         for (const type of ['pointerleave', 'blur']) listen(target, type, () => { if (previewNodeId === node.id) hidePreview(); });
         picture.append(target); nodeButtons.set(node.id, target);
       }
-      target.firstChild.textContent = node.label;
+      target.firstChild.textContent = caption(node);
+      target.firstChild.dataset.message = node.kind === 'message' ? Number(node.turnId.slice(2)) : '';
+      target.firstChild.dataset.speaker = node.kind === 'message' ? (node.role === 'assistant' ? 'AI' : 'You') : '';
       const provenance = isAutomaticView() ? node.kind === 'summary' ? 'Derived conversation summary · ' + node.sourceTurnIds.length + ' authored sources: '
         : node.kind === 'global' ? 'Space starter · Global: ' : (node.role === 'assistant' ? 'Assistant · generated' : 'Your words') + ' · ' + node.scope + ': ' : node.kind === 'record' ? 'Memory: ' : 'Source message ' + node.sourceTurnId + ': ';
       const highlight = matches.has(node.id) ? hits ? 'search' : 'last-request' : '';
@@ -573,12 +712,17 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   function graphView(returnFocus = true) {
     hidePreview();
     cancelCompactionCue();
+    stopTour();
     const from = selected?.id; selected = null; editRecord = null; editor.hidden = true; detail.hidden = true; map.hidden = false; searchForm.hidden = false;
     back.hidden = !legacyView; title.textContent = legacyView ? 'Saved words' : 'Memory'; refresh();
-    if (returnFocus) (nodeButtons.get(from) ?? query).focus({ preventScroll: true });
+    if (from && renderer) fitMap();
+    if (returnFocus) {
+      (nodeButtons.get(from) ?? query).focus({ preventScroll: true });
+      hidePreview();
+    }
   }
   function beginEdit(record = null, sourceId) {
-    navigation.cancel();
+    stopTour(); navigation.cancel();
     editRecord = record ? { id: record.id, version: record.version } : null;
     stopRenderer(); editor.hidden = false; map.hidden = true; searchForm.hidden = true; detail.hidden = true; back.hidden = false;
     title.textContent = record ? 'Edit memory' : 'Save from chat'; source.replaceChildren(el('option', 'Choose a message', { value: '' }));
@@ -590,7 +734,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   async function write(operation, success, automatic = false) {
     if (busy || disposed) return; invalidateSearch(); setSearchSummary(''); cancelCompactionCue(); busy = true; buttons(); let committed = false;
     try {
-      const changed = await operation(); committed = true; hits = null; query.value = '';
+      const changed = await operation(); committed = true; hits = null; segment = -1; query.value = '';
       const persisted = automatic ? changed : await onChange?.();
       if (!disposed) {
         if (!automatic && automaticMemory && changed?.status === 'active') legacyView = true;
@@ -605,7 +749,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
   listen(add, 'click', () => beginEdit()); listen(edit, 'click', () => { const item = selectedRecord(); if (item) beginEdit(item); });
   listen(cancel, 'click', () => graphView()); listen(back, 'click', () => { if (legacyView && !selected && editor.hidden) { invalidateSearch(); setSearchSummary(''); legacyView = false; query.value = ''; } graphView(); });
   listen(savedWords, 'click', () => { invalidateSearch(); setSearchSummary(''); legacyView = true; query.value = ''; setStatus(''); graphView(); });
-  listen(pocket, 'change', () => { navigation.cancel(); const requested = pocket.value; void write(() => automaticMemory.setScope(requested), '', true); });
+  listen(pocket, 'change', () => { stopTour(); segment = -1; navigation.cancel(); const requested = pocket.value; void write(() => automaticMemory.setScope(requested), '', true); });
   listen(remember, 'click', () => {
     const node = selected;
     if (!isAutomaticView() || node?.kind !== 'message' || node.role !== 'user' || !node.turnId) return;
@@ -628,6 +772,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     hidePreview();
   }
   async function searchGraph() {
+    stopTour(); segment = -1;
     clearTimeout(searchTimer); searchTimer = 0;
     const requested = query.value.trim();
     if (busy || disposed || !requested) return;
@@ -650,7 +795,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
       }
       hits = automatic ? result.hits : result.hits.filter(hit => active().some(item => item.id === hit.recordId && item.version === hit.version));
       searchBinding = binding; pendingSearchFit = hits.length > 0; refresh();
-      if (pendingSearchFit && renderer) { pendingSearchFit = false; navigation.fit(); }
+      if (pendingSearchFit && renderer) { pendingSearchFit = false; fitMap(); }
       const shown = matchingNodeIds().length;
       setSearchSummary((hits.length ? hits.length + (hits.length === 1 ? ' match' : ' matches')
         + (shown < hits.length ? ' · ' + shown + ' shown' : '') : 'No matches') + ' · graph search only');
@@ -720,30 +865,46 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
           if (dialog.open && !graphRegion.hidden && isAutomaticView() && !controller.signal.aborted) {
             graphView(false);
             compactionPresentation = { eventId: summary.eventId, sourceNodeIds: summary.sourceTurnIds.map(id => 'turn:' + id) };
-            refresh(); navigation.fit(); pendingCompactionCue = compactionCue.take(currentMap.nodes); playCompactionCue();
+            refresh(); fitMap(); pendingCompactionCue = compactionCue.take(currentMap.nodes); playCompactionCue();
           } else compactionCue.take([]);
         }
       }
     }
   });
   listen(canvas, 'rag-camera-frame', overlayPositions);
-  listen(fit, 'click', () => { cancelCompactionCue(); navigation.fit(); });
+  listen(related, 'click', event => {
+    const id = event.target.closest?.('[data-memory-peer]')?.dataset.memoryPeer;
+    const peer = currentMap.nodes.find(node => node.id === id);
+    if (peer && !busy) showDetail(peer, true);
+  });
+  listen(segments, 'change', () => {
+    const next = Number(segments.value);
+    invalidateSearch(); query.value = ''; setSearchSummary(''); setStatus('');
+    segment = next; graphView(false); fitMap();
+  });
+  listen(trace, 'click', runTrace);
+  listen(fit, 'click', () => { stopTour(); cancelCompactionCue(); if (selected) graphView(false); else fitMap(); });
   listen(expand, 'click', () => {
-    cancelCompactionCue(); navigation.cancel();
+    stopTour(); cancelCompactionCue(); navigation.cancel();
     const expanded = dialog.classList.toggle('is-expanded');
     expand.textContent = expanded ? '⤡' : '⤢';
     expand.setAttribute('aria-expanded', String(expanded));
     expand.setAttribute('aria-label', expanded ? 'Collapse Memory' : 'Expand Memory');
     expand.title = expanded ? 'Collapse Memory' : 'Expand Memory';
     if (expandFrame) cancelAnimationFrame(expandFrame);
-    expandFrame = requestAnimationFrame(() => { expandFrame = 0; if (!disposed && dialog.open) { drawRenderer(); navigation.fit(); } });
+    expandFrame = requestAnimationFrame(() => { expandFrame = 0; if (!disposed && dialog.open) { drawRenderer(); fitMap(); } });
   });
-  for (const type of ['pointerdown', 'wheel']) listen(picture, type, () => { hidePreview(); cancelCompactionCue(); });
+  for (const type of ['pointerdown', 'wheel']) listen(picture, type, () => { stopTour(); hidePreview(); cancelCompactionCue(); });
   for (const type of ['dragstart', 'selectstart', 'contextmenu']) listen(picture, type, event => {
     if (picture.dataset.renderer === 'tsl') event.preventDefault();
   });
-  listen(motionPreference, 'change', () => { if (motionPreference.matches) stopCompactionAnimation(); renderer?.setMotionEnabled(!motionPreference.matches); });
-  const viewport = () => { cancelCompactionCue(); dialog.style.setProperty('--memory-viewport-height', (window.visualViewport?.height ?? window.innerHeight) + 'px'); drawRenderer(); renderer?.refreshViewport(); };
+  function applyMotionPreference() {
+    if (!motionEnabled()) { stopTour(); stopCompactionAnimation(); }
+    dialog.toggleAttribute('data-quiet', !motionEnabled()); renderer?.setMotionEnabled(motionEnabled()); buttons();
+  }
+  listen(motionPreference, 'change', applyMotionPreference);
+  if (effects) listen(effects, 'change', applyMotionPreference);
+  const viewport = () => { hidePreview(); stopTour(); cancelCompactionCue(); dialog.style.setProperty('--memory-viewport-height', (window.visualViewport?.height ?? window.innerHeight) + 'px'); drawRenderer(); renderer?.refreshViewport(); };
   if (window.visualViewport) listen(window.visualViewport, 'resize', viewport); listen(window, 'resize', viewport); viewport();
   listen(doc, 'visibilitychange', () => {
     if (doc.visibilityState === 'hidden') {
@@ -753,13 +914,13 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
     } else if (renderAllowed()) { drawMap(); buttons(); }
   });
   listen(button, 'click', () => {
-    options.open = false; inspector.showGraph(); graphView(false); dialog.showModal(); refresh();
+    options.open = false; applyMotionPreference(); inspector.showGraph(); graphView(false); dialog.showModal(); refresh();
     // take() marks each new event seen before asynchronous renderer startup or playback.
     if (isAutomaticView()) pendingCompactionCue = compactionCue.take(currentMap.nodes);
     playCompactionCue(); query.focus({ preventScroll: true });
   });
   listen(close, 'click', () => dialog.close());
-  listen(dialog, 'cancel', event => { if (inspector.selectedTab === 'context') return; if (!editor.hidden || selected) { event.preventDefault(); graphView(); } else if (query.value) { event.preventDefault(); clearQuery(); } });
+  listen(dialog, 'cancel', event => { if (inspector.selectedTab === 'context') return; if (tour) { event.preventDefault(); stopTour(); fitMap(); return; } if (!editor.hidden || selected) { event.preventDefault(); graphView(); } else if (query.value) { event.preventDefault(); clearQuery(); } });
   listen(dialog, 'close', () => { compactController?.abort(); invalidateSearch({ preserveResults: true }); if (viewFrame) cancelAnimationFrame(viewFrame); viewFrame = 0; if (expandFrame) cancelAnimationFrame(expandFrame); expandFrame = 0; stopRenderer(); if (!skipFocusReturn && !button.hidden && !disposed) button.focus({ preventScroll: true }); skipFocusReturn = false; });
   listen(dialog, 'click', event => {
     const anchor = event.target.closest?.('a[data-memory-source]'); if (!anchor) return;
@@ -791,7 +952,7 @@ export function mountMemoryPanel({ conversation, memory, retrieval, events, grap
       cancelCompactionCue();
       compactionPresentation = { eventId: summary.eventId, sourceNodeIds: summary.sourceTurnIds.map(id => 'turn:' + id) }; refresh();
       if (dialog.open && isAutomaticView()) {
-        navigation.fit(); pendingCompactionCue = compactionCue.take(currentMap.nodes); playCompactionCue();
+        fitMap(); pendingCompactionCue = compactionCue.take(currentMap.nodes); playCompactionCue();
       }
     });
     if (event.type === 'context-dispatched') {

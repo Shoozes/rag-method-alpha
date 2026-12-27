@@ -1,3 +1,4 @@
+import { rankFacts } from './recall.mjs';
 import { createConversationIndex } from './conversation-index.mjs';
 import { createScopedPockets } from './scoped-pockets.mjs';
 import { SPACE_STARTER_FACTS } from './starter-facts.mjs';
@@ -67,7 +68,7 @@ export async function createAutomaticMemory({ ownerScope, conversation, memory, 
     const candidates = [...(chat.inspection?.candidates ?? []), ...(shared.inspection?.candidates ?? [])];
     const scored = candidates.reduce((total, row) => total + Number(row.score_micro !== null) + Number(row.keyword_micro !== null), 0);
     const inspection = freeze({ candidates,
-      coverage: 'Conversation core returns followed by shared-pocket core returns, before the existing automatic first-three limit; no cross-source ranking or exhaustive scanned candidate list.',
+      coverage: 'The core returns separate lists with no cross-source ranking. The prompt selects up to three distinct excerpts across them, preferring relevant updates and saved statements over repeated questions.',
       availability: { scores: scored && scored === candidates.length * 2 ? 'available' : scored ? 'partial' : 'unavailable',
         reasons: 'unavailable', reason: limited ? chat.status.reason : scored === candidates.length * 2 && candidates.length ? null : 'No complete numeric core ranking was returned.' } });
     return { hits, status: { state: limited ? 'limit' : 'ok', ...(limited ? { message: chat.status.reason } : {}) }, inspection };
@@ -77,6 +78,20 @@ export async function createAutomaticMemory({ ownerScope, conversation, memory, 
     ownerScope: owner, getScope, identity, retentionIdentity, notify,
     allowConversation: () => selectedScope === 'all' || selectedScope === 'conversation',
     getBlockedTurnIds: () => [...new Set([...blockedIds(), ...personaSources()])],
+    // Navigation uses the same owner, scope, turn bounds and exclusions as
+    // the display index. Only snapshot() can admit nodes into the map.
+    mapInputs() {
+      const empty = { messages: [], pins: [] };
+      try { ensureSharedFresh(); } catch { return empty; }
+      if (index.snapshot({ limit: 1 }).status.state !== 'ready') return empty;
+      const hidden = new Set(blockedIds());
+      const messages = conversation.snapshot().turns.filter(turn => !hidden.has(turn.id)).map(turn => ({
+        id: 'turn:' + turn.id, turnId: turn.id, role: turn.role,
+        excerpt: turn.role === 'user' ? turn.content.slice(0, 720) : '',
+      }));
+      const pins = pockets.snapshot().nodes.filter(node => node.scope === 'persona').map(normalize);
+      return { messages, pins };
+    },
     snapshot({ preferredNodeIds = [], limit = 12 } = {}) {
       if (!Number.isSafeInteger(limit) || limit < 1 || limit > 12) throw Error('Memory view admits at most twelve nodes.');
       try { ensureSharedFresh(); } catch (error) { return { nodes: [], links: [], usedNodeIds: [], status: { state: 'limit', message: error.message } }; }
@@ -98,7 +113,7 @@ export async function createAutomaticMemory({ ownerScope, conversation, memory, 
       const result = await search({ query, purpose: 'prompt', excludeTurnIds: [...new Set([excludeTurnId, ...excludeTurnIds].filter(Boolean))] });
       if (result.status.state === 'limit') throw Error(result.status.message || 'Conversation memory exceeded its local scan bound.');
       const hits = [];
-      for (const hit of result.hits.slice(0, 3)) {
+      for (const hit of rankFacts(result.hits, query, hit => hit.text).slice(0, 3)) {
         if (hit.role === 'assistant') throw Error('Generated replies cannot become quoted user evidence.');
         const { text, offset } = promptWindow(hit.text, query);
         const offsets = hit.offsets ? { ...hit.offsets, start: hit.offsets.start + offset, end: hit.offsets.start + offset + text.length } : undefined;

@@ -4,6 +4,19 @@ import { MODEL, RUNTIME } from './model-contract.mjs';
 import { formatRuntimeError } from './runtime-errors.mjs';
 import { renderMessageContent, flushMessageContent } from './message-renderer.mjs';
 
+// A text-only chat has no tool executor. A malformed generation is an
+// interrupted attempt, never an answer to copy, cite or send back as history.
+export function replyProblem(text, request = '') {
+  if (/<\|tool_(?:call|response)(?:_(?:start|end))?\|>/u.test(text) && !request.includes('<|tool_')) {
+    return 'The model returned a tool request. No action was taken. Try asking for a plain-text answer.';
+  }
+  if (!/\b(?:repeat|repetition|times|loop|chant)\b/iu.test(request) && !text.includes('~~~') && !text.includes('```')
+      && /(?:^|\s)([\p{L}]{2,40})(?:[ \t]+\1){7}(?=\s|[.!?,]|$)/iu.test(text) && !request.includes(text.trim())) {
+    return 'The model got stuck repeating a word. Try a shorter question.';
+  }
+  return null;
+}
+
 // A read-only view of the existing send-time meter, never a token estimator.
 export function contextUsageView(state) {
   const phase = state?.phase || 'unmeasured';
@@ -228,7 +241,9 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
       resizePrompt();
     }
     if (state.phase === 'generating' && pendingMessage) {
-      paintMessage(pendingMessage, state.text || '', true);
+      const partial = state.text || '';
+      const hold = workspace && (replyProblem(partial, messages.at(-1)?.content) || /<\|[^|>]*$/u.test(partial));
+      if (!hold) paintMessage(pendingMessage, partial, true);
       scrollLatest();
     }
     if (inChat && previousPhase !== 'ready' && previousPhase !== 'generating') {
@@ -424,6 +439,12 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
       preparationController?.signal.throwIfAborted();
       const answer = await controller.send(prepared?.messages || [{ role: 'system', content: 'You are a concise, helpful assistant. Answer in plain text.' }, ...messages]);
       if (epoch !== sessionEpoch) return;
+      const problem = workspace && replyProblem(answer, text);
+      if (problem) {
+        paintMessage(replyNode, '');
+        workspace.context.replyFailed({ requestSha256: prepared.measurement.requestSha256 });
+        throw Error(problem);
+      }
       paintMessage(replyNode, answer);
       const completion = controller.getState().completion;
       replyNode.dataset.finishReason = completion?.finishReason || 'unknown';
