@@ -1,0 +1,33 @@
+# Memory Chat
+
+[Open the demo](https://shoozes.github.io/rag-method-alpha/model-chat/?memory=1)
+
+Open **Memory** to explore the graph before loading the model. Drag to orbit, scroll or pinch to zoom, and choose **Fit** to restore the overview. Select a message to read it and follow one of its connections. **Trace links** follows a path automatically. Drag or press **Stop trace** to take over.
+
+- Numbered nodes refer to original chat messages. Blue marks your messages and violet marks AI replies.
+- Select a node to see which messages were sent as context, saved for a persona, or quoted in a summary. A sent source shows what the model received. It cannot establish what influenced the answer.
+- Dotted gaps connect messages that are apart in the transcript. Related updates and shared words are text matches. Check the originals in chat.
+- The graph shows at most 12 nodes at a time. Use **Overview** to choose a range of messages, or search for specific text. Switching pockets changes which memories are available. **Context** shows the actual request when available.
+
+## Try a correction
+
+1. Load the model. Tell it “The copper cabinet has tag 314.”
+2. Ask for the tag. Then send “Correction, I changed the copper cabinet tag. It is now 602.”
+3. Ask about another subject, then ask for the current cabinet tag. Try the original tag and a comparison as separate questions.
+4. Search **Memory** for “602” and follow the link to the earlier message. After a longer conversation, use **Compact now** when eligible, reload and ask again.
+
+Corrections work best when you name the subject. The demo can miss implicit changes, ambiguous names and unrelated facts in the same message. The model can still make mistakes. The original chat stays in local browser storage. The app filters superseded exchanges in the model input and keeps the same 2,048-token window, with up to 1,888 prompt tokens and 160 reply tokens.
+
+## Run locally
+
+Use a full Git clone with the `gh-pages` history available, Git and Node.js 22 or newer. The standalone chat has its own browser runtime. `stage.mjs` verifies each unchanged asset against the pinned public release, overlays the editable modules here and writes a fresh manifest. It does not download the model or rebuild Knowledge Atlas.
+
+From the repository root, run the following commands. Choose a new directory for the output.
+
+```sh
+node --test examples/browser-model-chat/tests/graph.test.mjs examples/browser-model-chat/tests/recall.test.mjs
+node examples/browser-model-chat/stage.mjs ../chat-preview
+node --input-type=module -e "import { createStaticServer } from './modules/browser-rag-ts/scripts/static-server.mjs'; createStaticServer('../chat-preview').listen(4173, '127.0.0.1')"
+```
+
+Open [the local preview](http://127.0.0.1:4173/?memory=1). The repository server handles JavaScript modules and WebAssembly. Use **Load model** for a real browser inference check. Press Ctrl+C in the terminal to stop the server. The Node tests use the shipped retrieval core and a synthetic meter. They verify source selection, exact quotes, scope, persistence, graphs and limits without loading weights.

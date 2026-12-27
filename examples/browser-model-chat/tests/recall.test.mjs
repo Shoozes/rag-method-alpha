@@ -1,0 +1,220 @@
+// Real browser workspace, RAG bundle and context manager. The synthetic
+// meter below only exercises admission logic. These tests do not load weights.
+import { after, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createHash } from 'node:crypto';
+import { mkdirSync, mkdtempSync, readFileSync, rmdirSync, unlinkSync, writeFileSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import { join } from 'node:path';
+import { pathToFileURL } from 'node:url';
+import { once } from 'node:events';
+import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/static-server.mjs';
+import { readBase, assemble, changes } from '../stage.mjs';
+import { currentExchanges, isRevision, joinedRanges, rankFacts, superseded } from '../memory/recall.mjs';
+
+const sha = data => createHash('sha256').update(data).digest('hex');
+const base = readBase();
+const { files, manifest } = assemble(base);
+const root = mkdtempSync(join(tmpdir(), 'memory-chat-'));
+const modules = join(root, 'memory');
+const written = [];
+after(() => {
+  for (const [path, data] of written) {
+    assert.ok(readFileSync(path).equals(data));
+    unlinkSync(path);
+  }
+  rmdirSync(modules);
+  rmdirSync(root);
+});
+mkdirSync(modules);
+for (const [name, bytes] of files) {
+  if (!/^(?:memory\/)?[a-z-]+\.mjs$/.test(name)) continue;
+  const path = join(root, name);
+  writeFileSync(path, bytes, { flag: 'wx' });
+  written.push([path, bytes]);
+}
+const load = name => import(pathToFileURL(join(modules, name)));
+const core = await load('rag-core.mjs');
+const { createWorkspace } = await load('workspace.mjs');
+const { replyProblem } = await load('../app.mjs');
+const { extractAutomaticContext } = await load('automatic-context.mjs');
+
+test('standalone release changes only the declared modules and binds their exact bytes', () => {
+  assert.deepEqual(manifest.model, base.original.model);
+  const { identitySha256, ...body } = manifest;
+  assert.equal(identitySha256, sha(JSON.stringify(body)));
+  const updates = manifest.files.filter(f => !base.assets.get(f.path)?.equals(files.get(f.path)));
+  assert.deepEqual(updates.map(f => f.path), changes.slice().sort());
+  for (const { path, bytes, sha256 } of manifest.files) {
+    assert.equal(files.get(path).length, bytes);
+    assert.equal(sha(files.get(path)), sha256);
+  }
+  assert.ok([...base.assets.keys()].every(key => files.has(key)));
+});
+
+const original = 'The Indigo studio cabinet has tag 314.';
+const revised = 'Correction: I moved the Indigo studio cabinet. Its new tag is 602.';
+const revisedAgain = 'Update: the Indigo studio cabinet has a new tag. The new tag is 438.';
+const alternate = 'The Coral studio cabinet has tag 904.';
+const current = 'What is the current Indigo studio cabinet tag?';
+const first = 'What was the original Indigo studio cabinet tag?';
+const text = prepared => prepared.messages.map(m => m.content).join('\n');
+const user = (ws, content) => ws.conversation.append({ role: 'user', content });
+function exchange(ws, question, answer) {
+  const u = user(ws, question);
+  ws.conversation.append({ role: 'assistant', content: answer });
+  return u;
+}
+function workspace(t, storage, overflow = false) {
+  const adapter = {
+    async measure() {
+      const count = overflow ? 1900 : 300;
+      overflow = false;
+      return { meter: 'synthetic', actualNativeTokenization: false, promptTokens: count, contextTokens: 2048, overflow: false };
+    },
+    async reply(messages, options) {
+      options.beforeDispatch();
+      options.onDispatch();
+      return 'Test reply.';
+    },
+  };
+  return createWorkspace({ adapter, storage, core, graphEnabled: false, getControllerState: () => ({ phase: 'ready' }) })
+    .then(ws => { t.after(() => ws.dispose()); return ws; });
+}
+
+test('current requests omit superseded answers only in the inference copy, and preserve the other cabinet and explicit history', async t => {
+  const ws = await workspace(t);
+  exchange(ws, original, 'Tag 314.');
+  exchange(ws, alternate, 'Tag 904.');
+  exchange(ws, current + ' Just the number.', 'The previous answer was 314.');
+  exchange(ws, revised, 'Tag 602.');
+  exchange(ws, revisedAgain, 'Tag 438.');
+  const request = current + ' Give only the number.';
+  user(ws, request);
+  const canonical = ws.conversation.exportState();
+  const prepared = await ws.prepare();
+  assert.doesNotMatch(text(prepared), /314|602/);
+  assert.match(text(prepared), /438/);
+  assert.match(text(prepared), /904/);
+  assert.equal(prepared.messages.at(-1).content, request);
+  assert.equal(ws.conversation.exportState(), canonical);
+  ws.conversation.append({ role: 'assistant', content: 'Test reply.' });
+  user(ws, first);
+  const asOf = text(await ws.prepare());
+  assert.match(asOf, /314/); assert.doesNotMatch(asOf, /602|438/);
+  ws.conversation.append({ role: 'assistant', content: 'The first tag was 314.' });
+  user(ws, current);
+  const next = text(await ws.prepare());
+  assert.doesNotMatch(next, /314|602/); assert.match(next, /438/);
+});
+
+test('an extracted correction contains the value, exact UTF-16 offsets and a real citation after compaction and reload', async t => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  const ws = await workspace(t, storage, true);
+  exchange(ws, original, 'The original tag was 314.');
+  exchange(ws, alternate, 'The other tag was 904.');
+  const change = exchange(ws, '🗝️ Note.\n\n' + revised, 'Tag 602.');
+  for (let i = 0; i < 5; i++) exchange(ws, current, 'A generated answer with no authority.');
+  exchange(ws, 'A separate subject.', 'Understood.');
+  user(ws, current);
+  const prepared = await ws.prepare();
+  assert.ok(prepared.compaction);
+  assert.match(text(prepared), /602/);
+  assert.doesNotMatch(text(prepared), /314/);
+  const summary = ws.context.summarySnapshot();
+  const item = summary.items.find(v => v.turnId === change.id);
+  assert.equal(item.quote, revised);
+  assert.equal(change.content.slice(item.offsets.start, item.offsets.end), revised);
+  assert.equal(item.turnHash, sha(change.content));
+  assert.equal(item.sourceRefs[0].lineHash, sha(revised));
+  assert.equal(sha(summary.text), summary.summaryHash);
+  assert.equal(prepared.messages.filter(m => m.role === 'system' && m.content === summary.text).length, 1);
+  const record = ws.context.inspectionSnapshot().latestPrepared;
+  assert.equal(record.capacity, 2048);
+  assert.equal(record.reserve, 160);
+  assert.ok(prepared.memorySources.length <= 3 && prepared.extractiveSources.length <= 8);
+  assert.equal(sha(JSON.stringify(prepared.messages)), record.requestSha256);
+  const answer = ws.conversation.append({ role: 'assistant', content: await ws.provider.reply(prepared.messages) });
+  await ws.captureAnswerSources({ answerTurnId: answer.id, requestSha256: record.requestSha256 });
+  assert.ok((await ws.persist()).durable);
+  const reloaded = await workspace(t, storage);
+  assert.ok(reloaded.sourcesForAnswer(answer.id).some(source => source.turnId === change.id && source.lineHash === sha(revised)));
+  assert.equal(reloaded.context.summarySnapshot().summaryHash, summary.summaryHash);
+  user(reloaded, current);
+  assert.match(text(await reloaded.prepare()), /602/);
+});
+
+test('a saved correction wins over repeated questions, scoped exclusion and forgetting still win over recall', async t => {
+  const ws = await workspace(t);
+  exchange(ws, original, '314');
+  const change = exchange(ws, revised, '602');
+  for (let i = 0; i < 6; i++) exchange(ws, current, 'No answer.');
+  await ws.automaticMemory.pinPersona({ turnId: change.id, text: revised });
+  user(ws, current);
+  const prepared = await ws.prepare();
+  assert.match(text(prepared), /602/);
+  assert.doesNotMatch(text(prepared), /314/);
+  const pin = prepared.memorySources.find(hit => hit.scope === 'persona');
+  assert.equal(pin.quoteSource.turnId, change.id);
+  assert.equal(pin.quoteSource.lineHash, sha(revised));
+  await ws.automaticMemory.setScope('global');
+  assert.doesNotMatch(text(await ws.prepare()), /314|602/);
+  assert.deepEqual(ws.automaticMemory.mapInputs(), { messages: [], pins: [] });
+  await ws.automaticMemory.setScope('persona');
+  assert.match(text(await ws.prepare()), /602/);
+  await ws.automaticMemory.forget(ws.automaticMemory.snapshot().nodes.find(n => n.id === pin.nodeId));
+  assert.doesNotMatch(text(await ws.prepare()), /602/);
+  await ws.automaticMemory.setScope('all');
+  assert.ok(!ws.automaticMemory.mapInputs().messages.some(m => m.turnId === change.id));
+  assert.doesNotMatch(text(await ws.prepare()), /602/);
+});
+
+test('small bounds, paragraph breaks, questions, hypotheticals and structured lineage stay protected', async () => {
+  const input = [{ id: 'a', role: 'user', content: revised + '\n\nIts floor is 407.' },
+    { id: 'b', role: 'assistant', content: 'Correction: the Indigo studio cabinet tag is 184.' }];
+  const summary = await extractAutomaticContext(input, { core, hashText: sha, query: current, maxItems: 1, preferFacts: true });
+  assert.deepEqual(summary.items.map(i => i.quote), [revised]);
+  assert.equal(summary.coverage.limits.maxQuoteCodepoints, 360);
+  assert.equal(summary.coverage.limits.maxTotalCodepoints, 2200);
+  assert.equal(summary.coverage.limits.maxScanBytes, 512 * 1024);
+  assert.equal(summary.coverage.limits.maxCandidates, 2048);
+  assert.equal(summary.coverage.limits.maxTurns, 512);
+  const start = revised.indexOf('Its');
+  const spans = [{ start: 0, end: start - 1 }, { start, end: revised.length }];
+  assert.deepEqual([...joinedRanges(revised, spans, revised.length - 1)], spans);
+  for (const value of ['If I moved the cabinet, what would happen?', 'Move my cabinet.', 'Correction[room]: moved', 'Did the code change?']) {
+    assert.equal(isRevision(value), false);
+  }
+  const rows = [original, alternate, revised].map((text, at) => ({ item: at, text, at }));
+  assert.deepEqual([...superseded(current, rows)], [0]);
+  assert.deepEqual([...superseded(first, rows)], [2]);
+  assert.deepEqual([...superseded('Compare the original and current Indigo cabinet tags.', rows)], []);
+  assert.deepEqual(rankFacts([current, current, revised], current, s => s), [revised]);
+  assert.equal(currentExchanges(input, new Set()), input);
+});
+
+test('unsupported tool syntax and degenerate completions stay out of the accepted transcript', () => {
+  const markup = '<|tool_call_start|>[search()]<|tool_call_end|>';
+  assert.match(replyProblem(markup), /No action was taken/);
+  const loop = 'violet '.repeat(15);
+  assert.match(replyProblem(loop), /repeating/);
+  assert.equal(replyProblem(loop, 'Repeat violet 15 times'), null);
+  assert.equal(replyProblem(markup, 'Explain this syntax ' + markup), null);
+  assert.equal(replyProblem('Yes, the cabinet tag is **438**.'), null);
+});
+
+test('the preview server delivers the staged memory module as executable JavaScript', async () => {
+  const server = createStaticServer(root);
+  server.listen(0, '127.0.0.1');
+  try {
+    await once(server, 'listening');
+    const response = await fetch('http://127.0.0.1:' + server.address().port + '/memory/recall.mjs');
+    assert.equal(response.status, 200);
+    assert.equal(response.headers.get('content-type'), 'application/javascript; charset=utf-8');
+    assert.equal(response.headers.get('x-content-type-options'), 'nosniff');
+    assert.deepEqual(Buffer.from(await response.arrayBuffer()), files.get('memory/recall.mjs'));
+  } finally {
+    await new Promise(resolve => server.close(resolve));
+  }
+});
