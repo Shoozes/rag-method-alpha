@@ -344,8 +344,8 @@
     },
     {
       "path": "app.mjs",
-      "bytes": 32178,
-      "sha256": "b18442f6542644c174288a176343ef40835339b341527f21c1839a2195381bc4"
+      "bytes": 32803,
+      "sha256": "f7dc7241abd63dc0ecc3020b99921a94f71ee9ba2e6d7803d79ebeeb5ee8c1c6"
     },
     {
       "path": "bootstrap.mjs",
@@ -409,8 +409,8 @@
     },
     {
       "path": "memory/context.mjs",
-      "bytes": 43509,
-      "sha256": "987dee5a47806af3fb61c4b04d303ee6953344cc75bea3c5a5937caf28b010c1"
+      "bytes": 44304,
+      "sha256": "8580bf93524ea8fafffee07f1d51cd118a8b91d548140419151fce59b30a6c7c"
     },
     {
       "path": "memory/conversation-index.mjs",
@@ -426,6 +426,11 @@
       "path": "memory/graph-renderer.mjs",
       "bytes": 1324013,
       "sha256": "6472ea58741464fff73401c640c094acb145adcbf732025329937e48f608c651"
+    },
+    {
+      "path": "memory/grounding.mjs",
+      "bytes": 6182,
+      "sha256": "17a1732f584450c4cf42215cb9bde2b38519700beaaf5742b3fad47ae7d0f523"
     },
     {
       "path": "memory/navigation.mjs",
@@ -592,8 +597,8 @@
     "files": [
       {
         "path": "app.mjs",
-        "bytes": 32178,
-        "sha256": "b18442f6542644c174288a176343ef40835339b341527f21c1839a2195381bc4"
+        "bytes": 32803,
+        "sha256": "f7dc7241abd63dc0ecc3020b99921a94f71ee9ba2e6d7803d79ebeeb5ee8c1c6"
       },
       {
         "path": "memory/automatic-context.mjs",
@@ -617,8 +622,13 @@
       },
       {
         "path": "memory/context.mjs",
-        "bytes": 43509,
-        "sha256": "987dee5a47806af3fb61c4b04d303ee6953344cc75bea3c5a5937caf28b010c1"
+        "bytes": 44304,
+        "sha256": "8580bf93524ea8fafffee07f1d51cd118a8b91d548140419151fce59b30a6c7c"
+      },
+      {
+        "path": "memory/grounding.mjs",
+        "bytes": 6182,
+        "sha256": "17a1732f584450c4cf42215cb9bde2b38519700beaaf5742b3fad47ae7d0f523"
       },
       {
         "path": "memory/panel.css",
@@ -636,7 +646,7 @@
         "sha256": "d4299bd2bac77354f9347f6b27ec20a9e8090c304fd209f3927c9bfdc7329e07"
       }
     ],
-    "fingerprint": "5b4f310a3e610079036b72c4c7fae2f5b4bacf60bcb864d17223e95fa3e11f69"
+    "fingerprint": "987973d4c7dde4df56cb9976848ad170a2b1afc9c1434188f872398aff0f638c"
   },
-  "identitySha256": "48281f8a4579c051de4ccdd759c2ff4968457c3a15dacb92bd63af14418adbaa"
+  "identitySha256": "3506dcfbc0d3d5970c1f983e012bbd65e51d60ca931d56cdce9af0de44ff7ba0"
 }
