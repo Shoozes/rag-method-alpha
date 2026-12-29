@@ -487,6 +487,91 @@ test('separate revisions in one turn respect the quote budget and never detach a
   assert.deepEqual(noteParts('If our plan changes:\n' + latest), []);
 });
 
+test('three compactions keep the exact correction when a route changes back to the same gate', async t => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  let ws = await workspace(t, storage, true);
+  const saved = new Map();
+  const update = 'Correction for the shuttle: the gate is now East 3.';
+  const middle = 'For the shuttle, the gate is now South 2.';
+  const batch = [...Array.from({ length: 5 }, (_, i) =>
+    'For route ' + i + ', the gate is North ' + i + '. The coordinator is Rémi. The call time is 9 AM.'), '  ' + middle].join('\r\n');
+  assert.ok(batch.length > 360);
+  exchange(ws, 'For the shuttle, the gate is West 1.', 'OK.');
+  const changes = [];
+  async function check(query, source, value, cycle) {
+    user(ws, query);
+    const p = await ws.prepare();
+    assert.equal(p.compaction?.cycle, cycle);
+    const [ref] = p.grounding.sources.map(row => row.reference);
+    const line = source.content === batch ? middle : update;
+    assert.equal(ref.turnId, source.id);
+    assert.equal(ref.turnHash, sha(source.content));
+    assert.equal(ref.lineHash, sha(line));
+    assert.equal(source.content.slice(ref.offsets.start, ref.offsets.end), line);
+    assert.ok(p.messages.some(m => m.role === 'system' && m.content.includes(line)));
+    assert.ok(p.extractiveSources.length <= 8);
+    await ws.provider.reply(p.messages);
+    const content = groundedReply('North 4, approved by Rémi.', p.grounding);
+    assert.ok(content.includes(value + ' [' + Number(source.id.slice(2)) + ']'));
+    assert.doesNotMatch(content, /approved|North|Rémi/);
+    const answer = ws.conversation.append({ role: 'assistant', content });
+    await ws.captureAnswerSources({ answerTurnId: answer.id, requestSha256: p.measurement.requestSha256 });
+    saved.set(answer.id, ws.sourcesForAnswer(answer.id));
+    assert.ok(saved.get(answer.id).some(s => s.turnId === source.id && s.lineHash === ref.lineHash));
+    assert.ok((await ws.persist()).durable);
+    ws = await workspace(t, storage, cycle < 3);
+    assert.ok(ws.context.summaryStatus().available);
+    assert.equal(ws.context.exportCompaction().cycle, changes.length);
+    for (const [id, refs] of saved) assert.deepEqual(ws.sourcesForAnswer(id), refs);
+  }
+  for (const change of [update, batch, update]) {
+    const source = exchange(ws, change, 'Got it.');
+    changes.push(source);
+    for (let i = 0; i < 3; i++) exchange(ws, 'For route ' + i + ', the gate is North ' + i + '.', 'OK.');
+    await check('What is the current gate for the shuttle?', source, change === batch ? 'South 2' : 'East 3', changes.length);
+  }
+  await check('What was the previous gate?', changes[1], 'South 2');
+  await check('And before that?', changes[0], 'East 3');
+});
+
+test('a long batch requires complete named lines and cannot invite invented details', async () => {
+  const lines = Array.from({ length: 7 }, (_, i) => 'For office ' + i + ', the new room is Oak ' + i + '. The host is Mina.');
+  const content = lines.join('\n');
+  assert.ok(content.length > 360);
+  assert.equal(noteParts(content).length, lines.length);
+  const queryTurn = { id: 't-0001', role: 'user', content };
+  const input = { state: { turns: [queryTurn] }, recent: [queryTurn], hits: [], queryTurn, hashText: sha };
+  assert.equal(groundedReply('Here is the signed schedule.', await answerEvidence(input)), 'Got it.');
+  assert.deepEqual(noteParts(content + '\nThese are tentative.'), []);
+  assert.deepEqual(noteParts(content + '\n' + lines[0].repeat(8)), []);
+  assert.deepEqual(noteParts((content + '\n').repeat(12)), []);
+  const question = { id: 't-0003', role: 'user', content: 'What is the new room for office 2?' };
+  assert.equal(noteRequest([queryTurn, question], new Set([queryTurn.id])), undefined);
+});
+
+test('identical corrections share a slot unless both occurrences are needed for history', async () => {
+  const first = 'Correction for parcel pickup: the window is now noon.';
+  const turns = [first, 'For parcel pickup, the window is now 2 PM.', first,
+    'What was the previous window for parcel pickup?', 'And before that?']
+    .map((content, i) => ({ role: 'user', content, id: 't-' + (i + 1) }));
+  const queryTurn = turns.at(-1);
+  const request = noteRequest(turns, new Set());
+  const options = { core, hashText: sha, query: queryTurn.content, preferFacts: true, preferredNotes: request.preferred };
+  const earlier = turns.slice(0, 3);
+  const extract = opts => extractAutomaticContext(earlier, { ...options, ...opts });
+  const normal = await extract({ query: 'parcel pickup', preferredNotes: [] });
+  assert.equal(normal.items.filter(row => row.quote === first).length, 1);
+  const complete = await extract({});
+  assert.deepEqual(complete.items.map(row => row.turnId), ['t-1', 't-2', 't-3']);
+  const input = { state: { turns }, recent: [queryTurn], hits: [], request, queryTurn, hashText: sha };
+  for (const opts of [{ maxItems: 2 }, { protectedTurnIds: ['t-3'] }]) {
+    const summary = await extract(opts);
+    assert.ok(summary.items.length <= 2);
+    assert.equal(groundedReply('Noon.', await answerEvidence({ ...input, summary })), noEvidence);
+  }
+});
+
 test('an explicit acknowledgment of a long list cannot volunteer a project or a correction', async () => {
   const content = 'Packing list\n' + 'One box of fittings\n'.repeat(40) + 'Just acknowledge it with "Got it."';
   const queryTurn = { id: 't-0001', role: 'user', content };

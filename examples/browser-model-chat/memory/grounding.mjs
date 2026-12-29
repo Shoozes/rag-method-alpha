@@ -31,7 +31,8 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
   const unavailable = { ask: true, sources: [], plan: { rows: [], clarify: Boolean(request?.clarify) } };
   if (request?.clarify) return unavailable;
   const query = request?.query ?? queryTurn.content;
-  if (ackOnly(query)) return { ask: false, sources: [], acknowledge: true };
+  // Acknowledge a batch once. Cite its individual lines when asked for facts.
+  if (ackOnly(query) || noteParts(query).length > 1) return { ask: false, sources: [], acknowledge: true };
   const focus = timeFocus(query);
   const ask = noteQuestion(query);
   const compare = focus === 'history' && /\boriginal\b/iu.test(query) && /\bcurrent\b/iu.test(query);

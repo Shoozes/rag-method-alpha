@@ -164,9 +164,12 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
   if (points(render([])) > maxTotalCodepoints) limit('The derived-context notice exceeds the total codepoint limit.');
   // Reserve existing slots for eligible, whole notes addressed by a follow-up.
   // The same quote and total budgets apply, including after manual compaction.
-  const addressed = candidates.filter(row => preferred.has(noteKey(row.turnId, row.offsets)) && readNote(row.quote));
+  const addressed = new Set(candidates.filter(row => preferred.has(noteKey(row.turnId, row.offsets)) && readNote(row.quote)));
   for (const candidate of [...addressed, ...(fallback ? [fallback] : []), ...ranked]) {
-    if (selected.some(item => item.id === candidate.id || item.quote === candidate.quote)) continue;
+    // A change back to an earlier value can repeat the exact wording. Keep
+    // both occurrences only when the question needs both source positions.
+    if (selected.some(item => item.id === candidate.id ||
+        item.quote === candidate.quote && !(addressed.has(item) && addressed.has(candidate)))) continue;
     if (selected.length >= maxItems) continue;
     if (points(render([...selected, candidate])) > maxTotalCodepoints) { omittedByBudgetCount++; continue; }
     selected.push(candidate);

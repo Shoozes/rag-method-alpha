@@ -28,11 +28,12 @@ export function noteRequest(turns, blocked) {
   let focus, pending;
   for (const [at, turn] of [...history, last].entries()) {
     const text = turn.content;
-    if (blocked.has(turn.id) || text.length > 360) {
+    const excluded = blocked.has(turn.id);
+    const parts = excluded ? [] : noteParts(text);
+    if (excluded || (!parts.length && text.length > 360)) {
       focus = pending = undefined;
       continue;
     }
-    const parts = noteParts(text);
     if (parts.length) {
       for (const { note, offsets } of parts) notes.push({ at, turn, note, offsets });
       const names = [...new Set(parts.map(({ note }) => note.subject.toLowerCase()))];
