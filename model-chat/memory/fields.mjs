@@ -55,12 +55,13 @@ export function mentionsNote(query, text) {
   const note = readNote(text);
   return Boolean(note && hasPhrase(query, note.subject));
 }
-export const noteQuestion = text => /^(?:who|what|where|when|which|how|give|list|summarize|compare|remind|tell|can you|could you)\b/iu.test(text);
+export const noteQuestion = text => /^(?:(?:and|but|so)\s+)?(?:who|what|where|when|which|how|give|list|summarize|compare|remind|tell|can you|could you)\b/iu.test(text);
 
-function asksFor(clause, key) {
+export function asksFor(clause, key) {
   const words = tokens(clause).map(canonical);
   const field = tokens(key).map(canonical);
   if (field.every(word => words.includes(word))) return true;
+  if (field.length === 1 && words.includes(field[0] + 'ing') && words.includes('who')) return true;
   // Time and place questions need no literal repetition of the field name.
   if (words.includes('when') && field.some(word => /^(time|date|day)$/.test(word))) return true;
   if (words.includes('where') && field.some(word => /^(location|destination|venue|room|address)$/.test(word))) return true;
@@ -69,8 +70,7 @@ function asksFor(clause, key) {
   return field.length > 1 && field.at(-1) === 'time' && words.includes(field[0]);
 }
 
-export function resolveNotes(query, candidates) {
-  if (!candidates.length || !noteQuestion(query)) return;
+export function namedSubjects(query, candidates) {
   // Consume the longest name at each position, including both in "A and A West".
   const names = [...new Set(candidates.map(row => row.note.subject.toLowerCase()))].sort((a, b) => b.length - a.length);
   const words = tokens(query), requested = new Set();
@@ -78,7 +78,13 @@ export function resolveNotes(query, candidates) {
     const found = names.find(n => tokens(n).every((word, j) => words[i + j] === word));
     if (found) { requested.add(found); i += tokens(found).length - 1; }
   }
-  const mentions = candidates.filter(row => requested.has(row.note.subject.toLowerCase())).sort((a, b) => a.at - b.at);
+  return [...requested];
+}
+
+export function resolveNotes(query, candidates, steps = 1) {
+  if (!candidates.length || !noteQuestion(query)) return;
+  const requested = namedSubjects(query, candidates);
+  const mentions = candidates.filter(row => requested.includes(row.note.subject.toLowerCase())).sort((a, b) => a.at - b.at);
   const unavailable = { groups: [], rows: [], missing: true };
   if (!mentions.length) {
     // An explicitly different owner must not borrow a known field from a neighbor.
@@ -98,6 +104,7 @@ export function resolveNotes(query, candidates) {
     }
   }
   const original = /\b(?:first|original|initial)\b/iu.test(query);
+  const previous = /\b(?:previous|preceding|before (?:that|the (?:last|latest|most recent) (?:change|update|correction)))\b/iu.test(query);
   const changes = /\b(?:changed|changes|history|timeline)\b/iu.test(query)
     || (original && /\b(?:now|current|latest)\b/iu.test(query));
   const clauses = query.split(/[,?;]|\band\b/iu).map(c => c.trim()).filter(Boolean);
@@ -110,7 +117,7 @@ export function resolveNotes(query, candidates) {
     }
     return asksFor(c, key);
   });
-  const groups = [];
+  const groups = [], chronology = new Set();
   let missing = false;
   for (const fields of subjects.values()) {
     const specific = [...fields.keys()].some(matches);
@@ -119,6 +126,18 @@ export function resolveNotes(query, candidates) {
     for (const [key, versions] of fields) {
       if (!all && !matches(key)) continue;
       const first = versions[0], latest = versions.at(-1);
+      if (previous && !original && !changes) {
+        let cursor = versions.length - 1;
+        for (let n = 0; n < steps && cursor >= 0; n++) {
+          const current = versions[cursor];
+          if (!current.revised) { cursor = -1; break; }
+          chronology.add(current.row.turn.id);
+          while (cursor >= 0 && versions[cursor].value === current.value) cursor--;
+        }
+        if (cursor >= 0) items.push({ ...versions[cursor], period: 'Previous' });
+        else missing = true;
+        continue;
+      }
       if (changes && all && versions.length === 1 && !first.revised) continue;
       if (original || changes) {
         if (!first.revised) items.push({ ...first, period: 'Original' });
@@ -143,18 +162,20 @@ export function resolveNotes(query, candidates) {
   }
   const rows = [...new Set(groups.flat().map(item => item.row))];
   if (!rows.length || rows.length > 8 || groups.flat().length > 10) return unavailable;
-  return { groups, rows, missing };
+  return { groups, rows, missing, chronology: [...chronology] };
 }
 
 export const noEvidence = 'I can’t confirm that from the messages available to me.';
+export const clarifySubject = 'Which subject do you mean? Please name it so I can check the right messages.';
 
 // The transcript keeps the formatted answer. A subsequent prompt can use
 // the primary user statements without replaying a derived list as new facts.
 export function noteAnswer(text) {
-  return text === noEvidence || /^(?:From your messages\n\n)?\*\*[^*\n]+\*\*\n- [^\n]+ \[\d+\]/u.test(text);
+  return text === noEvidence || text === clarifySubject || /^(?:From your messages\n\n)?\*\*[^*\n]+\*\*\n- [^\n]+ \[\d+\]/u.test(text);
 }
 
 export function noteReply(answer, plan) {
+  if (plan.clarify) return clarifySubject;
   if (!plan.rows.length) return noEvidence;
   // Only reproduce a model line when its field and value match as a pair.
   // Otherwise quote the source value and visibly attribute the extraction.
