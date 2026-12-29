@@ -344,8 +344,8 @@
     },
     {
       "path": "app.mjs",
-      "bytes": 32803,
-      "sha256": "f7dc7241abd63dc0ecc3020b99921a94f71ee9ba2e6d7803d79ebeeb5ee8c1c6"
+      "bytes": 34047,
+      "sha256": "2882a40b0a7d3996f745338cc17df7f8892d35a16ef00bb71f9dffbc830b5323"
     },
     {
       "path": "bootstrap.mjs",
@@ -374,8 +374,8 @@
     },
     {
       "path": "memory/automatic-context.mjs",
-      "bytes": 14495,
-      "sha256": "4b867e5cf19e07ecc7c667a60561c48d277456f27e1d66e4269721cfa09910bb"
+      "bytes": 14712,
+      "sha256": "c59c466897e1eb12b55c4e99cd2dd36c7c01f81b49bdd6c9cb97e77043800827"
     },
     {
       "path": "memory/automatic-memory.mjs",
@@ -409,8 +409,8 @@
     },
     {
       "path": "memory/context.mjs",
-      "bytes": 44304,
-      "sha256": "8580bf93524ea8fafffee07f1d51cd118a8b91d548140419151fce59b30a6c7c"
+      "bytes": 45455,
+      "sha256": "abd8b92cbe608c587bd71986b0e778f6a2b5f2609b171a5d4f597aaffa067faa"
     },
     {
       "path": "memory/conversation-index.mjs",
@@ -423,14 +423,19 @@
       "sha256": "1b266f1dd2da58e847500cf7fd67e5f8e4b9562dff1b0331104c428c0e021fcc"
     },
     {
+      "path": "memory/fields.mjs",
+      "bytes": 9659,
+      "sha256": "447f6dd23e6f6cf3085ac962aa1401efae0939edd239f5aa094ea9d2f98c9575"
+    },
+    {
       "path": "memory/graph-renderer.mjs",
       "bytes": 1324013,
       "sha256": "6472ea58741464fff73401c640c094acb145adcbf732025329937e48f608c651"
     },
     {
       "path": "memory/grounding.mjs",
-      "bytes": 6182,
-      "sha256": "17a1732f584450c4cf42215cb9bde2b38519700beaaf5742b3fad47ae7d0f523"
+      "bytes": 6657,
+      "sha256": "e904ea631753e7ca1ce7f34b055828ffff3a98fc1fff29de70ad0231e43a0775"
     },
     {
       "path": "memory/navigation.mjs",
@@ -597,13 +602,13 @@
     "files": [
       {
         "path": "app.mjs",
-        "bytes": 32803,
-        "sha256": "f7dc7241abd63dc0ecc3020b99921a94f71ee9ba2e6d7803d79ebeeb5ee8c1c6"
+        "bytes": 34047,
+        "sha256": "2882a40b0a7d3996f745338cc17df7f8892d35a16ef00bb71f9dffbc830b5323"
       },
       {
         "path": "memory/automatic-context.mjs",
-        "bytes": 14495,
-        "sha256": "4b867e5cf19e07ecc7c667a60561c48d277456f27e1d66e4269721cfa09910bb"
+        "bytes": 14712,
+        "sha256": "c59c466897e1eb12b55c4e99cd2dd36c7c01f81b49bdd6c9cb97e77043800827"
       },
       {
         "path": "memory/automatic-memory.mjs",
@@ -622,13 +627,18 @@
       },
       {
         "path": "memory/context.mjs",
-        "bytes": 44304,
-        "sha256": "8580bf93524ea8fafffee07f1d51cd118a8b91d548140419151fce59b30a6c7c"
+        "bytes": 45455,
+        "sha256": "abd8b92cbe608c587bd71986b0e778f6a2b5f2609b171a5d4f597aaffa067faa"
+      },
+      {
+        "path": "memory/fields.mjs",
+        "bytes": 9659,
+        "sha256": "447f6dd23e6f6cf3085ac962aa1401efae0939edd239f5aa094ea9d2f98c9575"
       },
       {
         "path": "memory/grounding.mjs",
-        "bytes": 6182,
-        "sha256": "17a1732f584450c4cf42215cb9bde2b38519700beaaf5742b3fad47ae7d0f523"
+        "bytes": 6657,
+        "sha256": "e904ea631753e7ca1ce7f34b055828ffff3a98fc1fff29de70ad0231e43a0775"
       },
       {
         "path": "memory/panel.css",
@@ -646,7 +656,7 @@
         "sha256": "d4299bd2bac77354f9347f6b27ec20a9e8090c304fd209f3927c9bfdc7329e07"
       }
     ],
-    "fingerprint": "987973d4c7dde4df56cb9976848ad170a2b1afc9c1434188f872398aff0f638c"
+    "fingerprint": "7d5d4f6071526db7ca3c74c3f488693434e58be1ecde8e2157807401cee26dae"
   },
-  "identitySha256": "3506dcfbc0d3d5970c1f983e012bbd65e51d60ca931d56cdce9af0de44ff7ba0"
+  "identitySha256": "ed3635ad34d23f4ed282e22cc96d7b0a03aec687a61a4f23839bc1af9864ae84"
 }

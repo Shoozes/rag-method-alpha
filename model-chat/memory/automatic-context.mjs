@@ -1,4 +1,5 @@
 import { preferredRevision, joinedRanges, rankFacts } from './recall.mjs';
+import { readNote } from './fields.mjs';
 
 // Derived exact passages, never a semantic summary or saved-fact admission.
 const strategy = 'source-linked-automatic-extractive-v1';
@@ -98,9 +99,12 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
     if (turn.role === 'assistant') { ignoredAssistantTurnCount++; continue; }
     if (protectedIds.has(turn.id)) continue;
     eligibleUserTurnCount++;
-    const spans = paragraph => preferFacts
-      ? joinedRanges(turn.content, sentences(turn.content, paragraph), maxQuoteCodepoints)
-      : sentences(turn.content, paragraph);
+    function spans(paragraph) {
+      const text = turn.content.slice(paragraph.start, paragraph.end);
+      if (preferFacts && points(text) <= maxQuoteCodepoints && readNote(text)) return [paragraph];
+      const parts = sentences(turn.content, paragraph);
+      return preferFacts ? joinedRanges(turn.content, parts, maxQuoteCodepoints) : parts;
+    }
     for (const paragraph of paragraphs(turn.content)) for (const sentence of spans(paragraph)) {
       // Preserve internal line breaks in ordinary sentences. Within an
       // overlong sentence, hard lines are useful exact passage boundaries.

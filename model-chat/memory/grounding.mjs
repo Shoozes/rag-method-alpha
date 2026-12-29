@@ -1,4 +1,5 @@
 import { isRevision, sameSubject, timeFocus } from './recall.mjs';
+import { noteQuestion, noteReply, provisional, readNote, resolveNotes } from './fields.mjs';
 
 const terms = text => text.toLowerCase().match(/[\p{L}\d-]+/gu) ?? [];
 const framing = new Set(('a an the of on in to at for my our i its is are was were did do what where which tell me give remind ' +
@@ -20,31 +21,35 @@ function fact(text) {
 }
 
 export function memoryStatement(text) {
-  return Boolean(fact(text)) || (text.length <= 320 && !/[?\n<>[\]{}*\x60]/u.test(text)
+  return Boolean(readNote(text) || provisional(text) || fact(text)) || (text.length <= 320 && !/[?\n<>[\]{}*\x60]/u.test(text)
     && /^(?:the|my|our|for|I)\s.+\.\s+(?:please remember (?:that|this)|just acknowledge)\.?$/iu.test(text));
 }
 
 export async function answerEvidence({ state, recent, hits, summary, queryTurn, hashText }) {
   const query = queryTurn.content;
   const focus = timeFocus(query);
-  const ask = /^(?:what|where|which|tell me|remind me|give me)\b/iu.test(query);
+  const ask = noteQuestion(query);
   const compare = focus === 'history' && /\boriginal\b/iu.test(query) && /\bcurrent\b/iu.test(query);
-  if (ask && !compare && (focus === 'history' || /\b(?:and|or|why|explain|describe)\b/iu.test(query))) return;
+  const complex = ask && !compare && (focus === 'history' || /\b(?:and|or|why|explain|describe)\b/iu.test(query));
   if (!ask && !memoryStatement(query)) return;
-  const matches = new Map();
+  const matches = new Map(), notes = [];
   const requested = terms(query.split('?')[0]).filter(word => !framing.has(word));
   function consider(turnId, text, ref) {
-    const row = ask ? fact(text) : { quote: text, revision: isRevision(text) };
-    if (!row || (ask && !sameSubject(query, text))) return;
-    // A shared subject alone cannot answer a question about another field.
-    const available = new Set(terms(row.quote));
-    if (ask && !requested.every(word => available.has(word) || (word.endsWith('s') && available.has(word.slice(0, -1))))) return;
+    const note = ask && readNote(text);
+    const row = ask ? !complex && fact(text) : { quote: text, revision: isRevision(text) };
+    if (!note && !row) return;
     const at = state.turns.findIndex(t => t.id === turnId);
     const turn = state.turns[at];
     const offsets = ref?.offsets ?? { start: 0, end: text.length, unit: 'utf16' };
     if (turn?.role !== 'user' || offsets.unit !== 'utf16' || offsets.start < 0 ||
         offsets.end > turn.content.length || turn.content.slice(offsets.start, offsets.end) !== text) return;
-    matches.set(turnId, { ...row, at, turn, text, offsets, ref });
+    const source = { at, turn, text, offsets, ref };
+    if (note) notes.push({ ...source, note, quote: text, revision: note.fields.some(f => f.revised) });
+    if (!row || (ask && !sameSubject(query, text))) return;
+    // A shared subject alone cannot answer a question about another field.
+    const available = new Set(terms(row.quote));
+    if (ask && !requested.every(word => available.has(word) || (word.endsWith('s') && available.has(word.slice(0, -1))))) return;
+    matches.set(turnId, { ...row, ...source });
   }
   for (const turn of recent) {
     if (turn.role === 'user' && (ask ? turn.id !== queryTurn.id : turn.id === queryTurn.id)) consider(turn.id, turn.content);
@@ -60,27 +65,29 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
       }
     }
   }
+  const plan = resolveNotes(query, notes);
   const ordered = [...matches.values()].sort((a, b) => a.at - b.at);
   const original = ordered.find(row => !row.revision);
   const latest = ordered.findLast(row => row.revision);
-  const selected = compare ? [original, latest] : focus === 'original' ? [original]
-    : [latest ?? (ordered.length === 1 ? original : undefined)];
-  if (selected.some(row => !row) || (compare && original.at >= latest.at)) return;
+  const selected = plan?.rows ?? (compare ? [original, latest] : focus === 'original' ? [original]
+    : [latest ?? (ordered.length === 1 ? original : undefined)]);
+  if (selected.some(row => !row) || (!plan && compare && original.at >= latest.at)) return;
   const sources = [];
   for (const { turn, text, offsets, ref, revision, quote, value } of selected) {
     const turnHash = await hashText(turn.content);
     const lineHash = await hashText(text);
     if (ref && (ref.turnHash !== turnHash || (ref.lineHash ?? ref.sourceRefs?.[0]?.lineHash) !== lineHash)) return;
-    const label = revision ? 'correction' : focus === 'original' || compare ? 'original' : 'fact';
+    const label = revision ? 'correction' : plan ? 'note' : focus === 'original' || compare ? 'original' : 'fact';
     sources.push({ quote, value, reference: { key: label + '.' + turn.id, turnId: turn.id, turnHash, offsets, lineHash } });
   }
-  return { ask, sources };
+  return { ask, sources, plan };
 }
 
 // Keep only a supported model sentence or value. If the model blends a
 // guess into the claim, show the exact user wording with explicit attribution.
 export function groundedReply(answer, evidence) {
   if (!evidence) return answer;
+  if (evidence.plan) return noteReply(answer, evidence.plan);
   const { sources, ask } = evidence;
   const excerpts = () => sources.map(row => 'You wrote: “' + row.quote + '”').join('\n\n');
   if (!ask) return answer.match(/^(?:ok(?:ay)?|got it|noted|understood|acknowledged)(?:[.!]|$)/iu)?.[0] ?? excerpts();
