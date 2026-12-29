@@ -11,6 +11,7 @@ import { once } from 'node:events';
 import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/static-server.mjs';
 import { readBase, assemble, changes } from '../stage.mjs';
 import { currentExchanges, isRevision, joinedRanges, preferredRevision, rankFacts, superseded } from '../memory/recall.mjs';
+import { answerEvidence, groundedReply, memoryStatement } from '../memory/grounding.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const base = readBase();
@@ -134,6 +135,67 @@ test('a newer update about a different subject cannot take the preferred revisio
   }
 });
 
+test('the supported part of a reply survives, with its exact recent correction linked after reload', async t => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  const ws = await workspace(t, storage);
+  exchange(ws, original, 'The tag identifies the product line.');
+  exchange(ws, alternate, 'Tag 904.');
+  const change = exchange(ws, revised, 'The tag is likely used to identify the product or series.');
+  user(ws, current);
+  const { messages, measurement, grounding, extractiveSources } = await ws.prepare();
+  const answer = 'The current tag on the Indigo studio cabinet is 602.';
+  assert.equal(groundedReply(answer + ' This tag is likely used to identify the product or series.', grounding), answer);
+  assert.equal(groundedReply('**602**. It is located downstairs.', grounding), '602.');
+  for (const wrong of ['Sure.', 'The Coral studio cabinet tag is 602.', 'The current tag is 314.',
+    'The tag in the basement is 602.', 'The original tag is 602.', 'The tag is 602 because it is on sale.']) {
+    assert.equal(groundedReply(wrong, grounding), 'You wrote: “' + revised + '”');
+  }
+  assert.deepEqual(extractiveSources.map(ref => ref.turnId), [change.id]);
+  assert.equal(extractiveSources[0].lineHash, sha(revised));
+  await ws.provider.reply(messages);
+  const accepted = ws.conversation.append({ role: 'assistant', content: answer });
+  await ws.captureAnswerSources({ answerTurnId: accepted.id, requestSha256: measurement.requestSha256 });
+  assert.ok((await ws.persist()).durable);
+  const restored = await workspace(t, storage);
+  assert.deepEqual(restored.sourcesForAnswer(accepted.id), [{ kind: 'extractive', ...extractiveSources[0] }]);
+});
+
+test('links distinguish the original from a correction in a comparison', async t => {
+  const ws = await workspace(t);
+  const first = exchange(ws, original, '314');
+  exchange(ws, alternate, '904');
+  const update = exchange(ws, revised, '602');
+  user(ws, 'What were the original and current tags on the Indigo studio cabinet?');
+  const { grounding, extractiveSources } = await ws.prepare();
+  assert.deepEqual(extractiveSources.map(s => s.turnId), [first.id, update.id]);
+  const answer = 'The original tag was 314. The current tag is 602.';
+  assert.equal(groundedReply(answer + ' They were made in June.', grounding), answer);
+  assert.match(groundedReply('The original tag was 602. The current tag is 314.', grounding), /^You wrote/);
+});
+
+test('no grounding from a different field, an assistant, a missing turn or a pin from another chat', async t => {
+  const ws = await workspace(t);
+  exchange(ws, alternate, revised);
+  exchange(ws, revised, '602');
+  user(ws, 'What is the weight of the Indigo studio cabinet?');
+  assert.equal((await ws.prepare()).grounding, undefined);
+  const state = ws.conversation.snapshot();
+  const change = state.turns[2];
+  const ref = { actorId: state.actorId, conversationId: state.conversationId, turnId: change.id, turnHash: sha(revised),
+    lineHash: sha(revised), offsets: { start: 0, end: revised.length, unit: 'utf16' } };
+  const input = { state, recent: [], queryTurn: { content: current }, hashText: sha };
+  for (const overrides of [{ conversationId: 'other' }, { actorId: 'another' }, { turnId: state.turns[1].id },
+    { turnId: 'missing' }, { lineHash: sha('stale') }, { offsets: { ...ref.offsets, end: 9 } }]) {
+    const hit = { scope: 'persona', role: 'user', text: revised, quoteSource: { ...ref, ...overrides } };
+    assert.equal(await answerEvidence({ ...input, hits: [hit] }), undefined);
+  }
+  assert.equal(groundedReply('Here is an explanation.', undefined), 'Here is an explanation.');
+  for (const text of ['Update my order to 45.', 'I need to calculate 123.', 'What is 3 plus 4?', 'Imagine the new tag is 602.']) {
+    assert.equal(memoryStatement(text), false);
+  }
+});
+
 test('labels after a noun identify the subject, but changing the value still supersedes the older statement', () => {
   for (const [a, b] of [['1', '2'], ['A', 'B'], ['14', '15']]) {
     const rows = ['The cabinet ' + a + ' has tag 314.', 'The cabinet ' + b + ' has tag 458.',
@@ -177,6 +239,7 @@ test('an extracted correction contains the value, exact UTF-16 offsets and a rea
   user(ws, current);
   const prepared = await ws.prepare();
   assert.ok(prepared.compaction);
+  assert.equal(prepared.grounding.sources[0].reference.turnId, change.id);
   assert.match(text(prepared), /602/);
   assert.doesNotMatch(text(prepared), /314/);
   const summary = ws.context.summarySnapshot();
@@ -215,13 +278,18 @@ test('a saved correction wins over repeated questions, scoped exclusion and forg
   const pin = prepared.memorySources.find(hit => hit.scope === 'persona');
   assert.equal(pin.quoteSource.turnId, change.id);
   assert.equal(pin.quoteSource.lineHash, sha(revised));
+  assert.equal(prepared.grounding.sources[0].reference.lineHash, sha(revised));
   await ws.automaticMemory.setScope('global');
   assert.doesNotMatch(text(await ws.prepare()), /314|602/);
   assert.deepEqual(ws.automaticMemory.mapInputs(), { messages: [], pins: [] });
   await ws.automaticMemory.setScope('persona');
-  assert.match(text(await ws.prepare()), /602/);
+  const persona = await ws.prepare();
+  assert.match(text(persona), /602/);
+  assert.deepEqual(persona.extractiveSources.map(s => s.turnId), [change.id]);
   await ws.automaticMemory.forget(ws.automaticMemory.snapshot().nodes.find(n => n.id === pin.nodeId));
-  assert.doesNotMatch(text(await ws.prepare()), /602/);
+  const forgotten = await ws.prepare();
+  assert.doesNotMatch(text(forgotten), /602/);
+  assert.equal(forgotten.grounding, undefined);
   await ws.automaticMemory.setScope('all');
   assert.ok(!ws.automaticMemory.mapInputs().messages.some(m => m.turnId === change.id));
   assert.doesNotMatch(text(await ws.prepare()), /602/);

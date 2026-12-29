@@ -16,6 +16,10 @@ Open **Memory** to explore the graph before loading the model. Drag to orbit, sc
 3. Reload and load the model again. Ask for each cabinet’s current tag separately. Check for 602 on copper and 458 on pine. Ask for the original copper tag to find 314.
 4. Search **Memory** for “602” and select your correction. **Earlier match** should lead back to the copper message. **Context** shows the exact text sent with a request. After a longer conversation, use **Compact now** when eligible, reload and ask again.
 
+For a short factual answer, follow **Correction**, **Original** or **Your message** to the user message that supplied the value. A comparison can link both versions. These links also work after reload and for a pinned passage from this chat. The app checks short answers against the text sent to the model. It trims extra commentary or shows a **You wrote** excerpt when the answer fails that check.
+
+This check covers simple statements with a number, code or single-word value. Complex questions and ambiguous subjects can still produce unsupported details. **Sources sent at the time** lists other context the model received. Verify the claim against the message itself.
+
 Corrections work best when you name the subject. The demo can miss implicit changes, ambiguous names and unrelated facts in the same message. The model can still make mistakes. The original chat stays in local browser storage. The app filters superseded exchanges in the model input and keeps the same 2,048-token window, with up to 1,888 prompt tokens and 160 reply tokens.
 
 ## Run locally

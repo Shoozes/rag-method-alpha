@@ -3,6 +3,7 @@ import { createRuntimeAdapter } from './runtime-adapter.mjs';
 import { MODEL, RUNTIME } from './model-contract.mjs';
 import { formatRuntimeError } from './runtime-errors.mjs';
 import { renderMessageContent, flushMessageContent } from './message-renderer.mjs';
+import { groundedReply } from './memory/grounding.mjs';
 
 // A text-only chat has no tool executor. A malformed generation is an
 // interrupted attempt, never an answer to copy, cite or send back as history.
@@ -240,7 +241,7 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
       $('chat-heading').focus({ preventScroll: true });
       resizePrompt();
     }
-    if (state.phase === 'generating' && pendingMessage) {
+    if (state.phase === 'generating' && pendingMessage && !pendingMessage.hasAttribute('data-checking-source')) {
       const partial = state.text || '';
       const hold = workspace && (replyProblem(partial, messages.at(-1)?.content) || /<\|[^|>]*$/u.test(partial));
       if (!hold) paintMessage(pendingMessage, partial, true);
@@ -298,11 +299,14 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
     const references = workspace?.sourcesForAnswer(turnId) || [];
     if (!references.length) return;
     const sources = document.createElement('p'); sources.className = 'memory-sources';
-    sources.append('Sources sent at the time: ');
-    for (const source of references) {
+    const labels = { correction: 'Correction', original: 'Original', fact: 'Your message' };
+    const focused = references.filter(s => s.kind === 'extractive' && Object.hasOwn(labels, s.key.split('.')[0]));
+    if (!focused.length) sources.append('Sources sent at the time: ');
+    for (const source of focused.length ? focused : references) {
       const link = document.createElement('a'); link.href = '#turn-' + source.turnId;
       const label = source.kind === 'saved-record' ? `${source.recordId} v${source.version}` : source.key;
-      link.textContent = `${label} · ${source.turnId}`; sources.append(link, ' ');
+      link.textContent = focused.length ? labels[source.key.split('.')[0]] + ' · ' + Number(source.turnId.slice(2)) : `${label} · ${source.turnId}`;
+      sources.append(link, ' ');
     }
     node.append(sources);
   }
@@ -437,14 +441,16 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
       preparationController?.signal.throwIfAborted();
       const prepared = workspace ? await workspace.prepare({ signal: preparationController.signal }) : null;
       preparationController?.signal.throwIfAborted();
-      const answer = await controller.send(prepared?.messages || [{ role: 'system', content: 'You are a concise, helpful assistant. Answer in plain text.' }, ...messages]);
+      if (prepared?.grounding) replyNode.setAttribute('data-checking-source', '');
+      const generated = await controller.send(prepared?.messages || [{ role: 'system', content: 'You are a concise, helpful assistant. Answer in plain text.' }, ...messages]);
       if (epoch !== sessionEpoch) return;
-      const problem = workspace && replyProblem(answer, text);
+      const problem = workspace && replyProblem(generated, text);
       if (problem) {
         paintMessage(replyNode, '');
         workspace.context.replyFailed({ requestSha256: prepared.measurement.requestSha256 });
         throw Error(problem);
       }
+      const answer = groundedReply(generated, prepared?.grounding);
       paintMessage(replyNode, answer);
       const completion = controller.getState().completion;
       replyNode.dataset.finishReason = completion?.finishReason || 'unknown';
