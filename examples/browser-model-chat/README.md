@@ -18,9 +18,19 @@ Open **Memory** to explore the graph before loading the model. Drag to orbit, sc
 
 For a short factual answer, follow **Correction**, **Original** or **Your message** to the user message that supplied the value. A comparison can link both versions. These links also work after reload and for a pinned passage from this chat. The app checks short answers against the text sent to the model. It trims extra commentary or shows a **You wrote** excerpt when the answer fails that check.
 
-This check covers simple statements with a number, code or single-word value. Complex questions and ambiguous subjects can still produce unsupported details. **Sources sent at the time** lists other context the model received. Verify the claim against the message itself.
+## Try a handoff
 
-Corrections work best when you name the subject. The demo can miss implicit changes, ambiguous names and unrelated facts in the same message. The model can still make mistakes. The original chat stays in local browser storage. The app filters superseded exchanges in the model input and keeps the same 2,048-token window, with up to 1,888 prompt tokens and 160 reply tokens.
+1. Send “For the gallery opening, Val Lin is the host. The venue is Hall 8. The start time is 6 PM.”
+2. Send “For the gallery rehearsal, the venue is Hall 4. The host is Jo Bell.”
+3. Send “Correction for the gallery opening: the venue is now Atrium 3.”
+4. Ask “Give me the current venue and host for the gallery opening.” Follow the numbers beside the facts. The venue should link to the correction and the host to the first message.
+5. Ask “Who approved the budget for the gallery opening?” No approval was recorded.
+
+Name the subject in each update. The app can check short named notes, including schedules, against the user messages sent to the model. It keeps unchanged fields when one detail changes. **From your messages** means the app extracted values directly because it could not verify the model’s wording. Missing or conflicting details can produce a partial answer or a request for more information.
+
+These checks depend on recognizable phrasing. Ambiguous subjects, implicit updates and open-ended questions can still produce unsupported details. **Sources sent at the time** lists other context the model received. Verify claims against the messages themselves.
+
+The original chat stays in local browser storage. The app filters superseded exchanges and earlier formatted handoffs in the model input. The 2,048-token window allows up to 1,888 prompt tokens and 160 reply tokens.
 
 ## Run locally
 

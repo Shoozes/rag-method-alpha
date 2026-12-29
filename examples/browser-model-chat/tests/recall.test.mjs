@@ -12,6 +12,7 @@ import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/stat
 import { readBase, assemble, changes } from '../stage.mjs';
 import { currentExchanges, isRevision, joinedRanges, preferredRevision, rankFacts, superseded } from '../memory/recall.mjs';
 import { answerEvidence, groundedReply, memoryStatement } from '../memory/grounding.mjs';
+import { noEvidence, readNote } from '../memory/fields.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const base = readBase();
@@ -293,6 +294,87 @@ test('a saved correction wins over repeated questions, scoped exclusion and forg
   await ws.automaticMemory.setScope('all');
   assert.ok(!ws.automaticMemory.mapInputs().messages.some(m => m.turnId === change.id));
   assert.doesNotMatch(text(await ws.prepare()), /602/);
+});
+
+test('a partial update preserves the other facts, including through compaction and a fresh workspace', async t => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  const ws = await workspace(t, storage, true);
+  const original = exchange(ws, 'For the gallery opening, Val Lin is the host. The venue is Hall 8. The start time is 6 PM.', 'Understood.');
+  const other = exchange(ws, 'For the gallery rehearsal, the venue is Hall 4. The host is Jo Bell.', 'The host is Val Lin.');
+  const update = exchange(ws, 'Correction for the gallery opening: the venue is now Atrium 3.', 'Noted.');
+  for (let i = 0; i < 5; i++) exchange(ws, 'What is two plus two?', 'Four.');
+  const query = 'Give me the current venue and host for the gallery opening.';
+  user(ws, query);
+  const prepared = await ws.prepare();
+  assert.ok(prepared.compaction);
+  const reply = groundedReply('The host is Jo Bell. The venue is Hall 8. Free drinks are included.', prepared.grounding);
+  assert.match(reply, /host — Val Lin \[1\]/);
+  assert.match(reply, /venue — Atrium 3 \[5\]/);
+  assert.doesNotMatch(reply, /Jo Bell|Hall|drinks|6 PM/);
+  const ids = [original.id, update.id];
+  assert.deepEqual(prepared.grounding.sources.map(s => s.reference.turnId), ids);
+  for (const source of prepared.grounding.sources) {
+    assert.ok(prepared.messages.some(m => m.role !== 'assistant' && m.content.includes(source.quote)));
+    assert.equal(sha(source.quote), source.reference.lineHash);
+  }
+  assert.ok(prepared.extractiveSources.length <= 8);
+  await ws.provider.reply(prepared.messages);
+  const answer = ws.conversation.append({ role: 'assistant', content: reply });
+  await ws.captureAnswerSources({ answerTurnId: answer.id, requestSha256: prepared.measurement.requestSha256 });
+  assert.ok((await ws.persist()).durable);
+  const restored = await workspace(t, storage);
+  const links = restored.sourcesForAnswer(answer.id).filter(s => /^(?:note|correction)\./u.test(s.key));
+  assert.deepEqual(links.map(s => s.turnId), ids);
+  assert.ok(!links.some(s => s.turnId === other.id));
+});
+
+test('compare two owners with overlapping names, qualifying each answer and reporting incomplete requests', async t => {
+  const ws = await workspace(t);
+  exchange(ws, 'For Atlas, the room is Wren. The budget is 400.', 'Got it.');
+  exchange(ws, 'For Atlas West, the room is Robin.', 'Got it.');
+  const ask = async query => {
+    user(ws, query);
+    const { grounding } = await ws.prepare();
+    const output = groundedReply('Room: Wren. The budget is 400.', grounding);
+    ws.conversation.append({ role: 'assistant', content: output });
+    return output;
+  };
+  const partial = await ask('What are the room and budget for Atlas West?');
+  assert.match(partial, /Robin \[3\]/);
+  assert.match(partial, /not confirmed/);
+  assert.doesNotMatch(partial, /Wren|400/);
+  const both = await ask('Compare the rooms for Atlas and Atlas West.');
+  assert.match(both, /Atlas\*\*[\s\S]*Wren \[1\][\s\S]*Atlas West\*\*[\s\S]*Robin \[3\]/);
+  assert.doesNotMatch(both, /400|not confirmed/);
+  assert.equal(await ask('What is the room for Solstice?'), noEvidence);
+  assert.equal(await ask('Who approved the budget for Atlas West?'), noEvidence);
+  assert.equal(await ask('Who approved the budget for Atlas?'), noEvidence);
+  user(ws, 'How many days are there in a week?');
+  const messages = (await ws.prepare()).messages;
+  assert.ok(messages.some(m => m.role === 'user' && m.content.includes('the room is Robin')));
+  assert.ok(!messages.some(m => m.content.includes('From your messages') || m.content === noEvidence));
+  assert.ok(ws.conversation.snapshot().turns.some(t => t.content === both));
+});
+
+test('scheduled events retain identifiers while a revised departure replaces only its time', async t => {
+  const ws = await workspace(t);
+  exchange(ws, 'My ferry to Dover departs at 07:30. The ticket code is TW9.', 'Got it.');
+  exchange(ws, 'Actually, my ferry to Dover departs at 08:10 now.', 'Got it.');
+  const guess = 'The pier for my ferry to Dover might be 7. That is just a guess.';
+  exchange(ws, guess, 'It must be pier 7.');
+  assert.equal(readNote(guess), undefined);
+  user(ws, 'When does my ferry to Dover depart and what is the ticket code?');
+  const { grounding } = await ws.prepare();
+  const answer = groundedReply('07:30 at pier 7.', grounding);
+  assert.match(answer, /08:10 \[3\]/);
+  assert.match(answer, /TW9 \[1\]/);
+  assert.doesNotMatch(answer, /07:30|pier/);
+  ws.conversation.append({ role: 'assistant', content: answer });
+  user(ws, 'What is the confirmed pier for my ferry to Dover?');
+  const missing = await ws.prepare();
+  assert.deepEqual(missing.grounding.sources, []);
+  assert.equal(groundedReply('Pier 7', missing.grounding), noEvidence);
 });
 
 test('small bounds, paragraph breaks, questions, hypotheticals and structured lineage stay protected', async () => {
