@@ -49,10 +49,10 @@ export function readNote(text) {
   if (fields.length) return { subject, fields };
 }
 
-// A short batch may contain independent notes. Require a named subject on
-// every nonempty line so a qualifier cannot become detached from its fact.
+// The message limit applies to the batch. readNote checks the quote limit
+// per line. Never detach a qualifying line from the fact it describes.
 export function noteParts(text) {
-  if (text.length > 360) return [];
+  if (text.length > 4000) return [];
   const parts = [];
   for (const line of text.matchAll(/[^\r\n]+/gu)) {
     const quote = line[0].trim();
