@@ -49,11 +49,28 @@ export function readNote(text) {
   if (fields.length) return { subject, fields };
 }
 
+// A short batch may contain independent notes. Require a named subject on
+// every nonempty line so a qualifier cannot become detached from its fact.
+export function noteParts(text) {
+  if (text.length > 360) return [];
+  const parts = [];
+  for (const line of text.matchAll(/[^\r\n]+/gu)) {
+    const quote = line[0].trim();
+    if (!quote) continue;
+    const note = readNote(quote);
+    if (!note) return [];
+    const start = line.index + line[0].indexOf(quote);
+    parts.push({ note, quote, offsets: { start, end: start + quote.length, unit: 'utf16' } });
+  }
+  return parts;
+}
+
+export const noteKey = (id, offsets) => id + ':' + offsets.start + '-' + offsets.end;
+
 const canonical = word => word.replace(/s$/u, '');
 const hasPhrase = (text, phrase) => (' ' + tokens(text).join(' ') + ' ').includes(' ' + tokens(phrase).join(' ') + ' ');
 export function mentionsNote(query, text) {
-  const note = readNote(text);
-  return Boolean(note && hasPhrase(query, note.subject));
+  return noteParts(text).some(({ note }) => hasPhrase(query, note.subject));
 }
 export const noteQuestion = text => /^(?:(?:and|but|so)\s+)?(?:who|what|where|when|which|how|give|list|summarize|compare|remind|tell|can you|could you)\b/iu.test(text);
 
@@ -84,7 +101,8 @@ export function namedSubjects(query, candidates) {
 export function resolveNotes(query, candidates, steps = 1) {
   if (!candidates.length || !noteQuestion(query)) return;
   const requested = namedSubjects(query, candidates);
-  const mentions = candidates.filter(row => requested.includes(row.note.subject.toLowerCase())).sort((a, b) => a.at - b.at);
+  const mentions = candidates.filter(row => requested.includes(row.note.subject.toLowerCase()))
+    .sort((a, b) => a.at - b.at || a.offsets.start - b.offsets.start);
   const unavailable = { groups: [], rows: [], missing: true };
   if (!mentions.length) {
     // An explicitly different owner must not borrow a known field from a neighbor.
@@ -131,7 +149,7 @@ export function resolveNotes(query, candidates, steps = 1) {
         for (let n = 0; n < steps && cursor >= 0; n++) {
           const current = versions[cursor];
           if (!current.revised) { cursor = -1; break; }
-          chronology.add(current.row.turn.id);
+          chronology.add(current.row);
           while (cursor >= 0 && versions[cursor].value === current.value) cursor--;
         }
         if (cursor >= 0) items.push({ ...versions[cursor], period: 'Previous' });

@@ -2,7 +2,7 @@
 import { extractStructuredContext } from './structured-context.mjs';
 import { currentExchanges, superseded, timeFocus } from './recall.mjs';
 import { answerEvidence, memoryStatement } from './grounding.mjs';
-import { mentionsNote, noteAnswer, noteQuestion, readNote } from './fields.mjs';
+import { mentionsNote, noteAnswer, noteParts, noteQuestion } from './fields.mjs';
 import { noteRequest } from './followups.mjs';
 import { extractAutomaticContext, withoutSuperseded } from './automatic-context.mjs';
 import { compactionPolicyHash, retainedCompactionData, retainedSourceTurnIds, retainedSummaryNode, validateRetainedCompaction } from './retained-compaction.mjs';
@@ -245,7 +245,7 @@ export function createContextManager({ conversation, memory, retrieval, core, au
     const protectedSources = new Set([...records.flatMap(record => record.sourceTurnIds), ...(automaticMemory?.getBlockedTurnIds() ?? [])]);
     const structured = await extractStructuredContext(turns, { protectedTurnIds: [...protectedSources], hashText });
     if (structured) return structured;
-    return extractAutomaticContext(turns, { query, preferFacts: true, preferredTurnIds: request?.preferred,
+    return extractAutomaticContext(turns, { query, preferFacts: true, preferredNotes: request?.preferred,
       protectedTurnIds: [...protectedSources], core, hashText });
   }
   async function resolveUpdates(state, queryTurn, cutoff, summary, hits) {
@@ -265,7 +265,7 @@ export function createContextManager({ conversation, memory, retrieval, core, au
       if (turn.role === 'user' && turn.id !== queryTurn.id) rows.push({ item: turn, text: turn.content, at: order.get(turn.id) });
     }
     // A partial change must not drop the other fields of a named note.
-    const excluded = superseded(queryTurn.content, rows.filter(row => !readNote(row.text)));
+    const excluded = superseded(queryTurn.content, rows.filter(row => !noteParts(row.text).length));
     if (!/\b(?:what did I ask|questions?|messages?|wording)\b/iu.test(queryTurn.content)) {
       for (let i = 1; i < recent.length; i++) {
         const prior = recent[i - 1], reply = recent[i];
