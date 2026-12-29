@@ -12,7 +12,8 @@ import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/stat
 import { readBase, assemble, changes } from '../stage.mjs';
 import { currentExchanges, isRevision, joinedRanges, preferredRevision, rankFacts, superseded } from '../memory/recall.mjs';
 import { answerEvidence, groundedReply, memoryStatement } from '../memory/grounding.mjs';
-import { noEvidence, readNote } from '../memory/fields.mjs';
+import { clarifySubject, noEvidence, readNote } from '../memory/fields.mjs';
+import { noteRequest } from '../memory/followups.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
 const base = readBase();
@@ -355,6 +356,76 @@ test('compare two owners with overlapping names, qualifying each answer and repo
   assert.ok(messages.some(m => m.role === 'user' && m.content.includes('the room is Robin')));
   assert.ok(!messages.some(m => m.content.includes('From your messages') || m.content === noEvidence));
   assert.ok(ws.conversation.snapshot().turns.some(t => t.content === both));
+});
+
+test('short questions keep a field across subjects, ask before guessing and accept a clarification', async t => {
+  const ws = await workspace(t);
+  const east = exchange(ws, 'For East session, the host is Jo Kent. The room is Oak.', 'The host is Finn.');
+  const west = exchange(ws, 'For West session, the host is Pat Ford. The room is Ash.', 'OK.');
+  const edit = exchange(ws, 'For East session, the host has changed to Ty Lee.', 'OK.');
+  const ask = async (query, turns) => {
+    user(ws, query);
+    const p = await ws.prepare();
+    assert.deepEqual(p.grounding.sources.map(s => s.reference.turnId), turns.map(t => t.id));
+    const answer = groundedReply('Finn is hosting both in Oak.', p.grounding);
+    ws.conversation.append({ role: 'assistant', content: answer });
+    return answer;
+  };
+  assert.match(await ask('Which room is East session in?', [east]), /Oak \[1\]/);
+  assert.match(await ask('And who is hosting it?', [edit]), /Ty Lee \[5\]/);
+  assert.match(await ask('What about the other one?', [west]), /Pat Ford \[3\]/);
+  await ask('Compare rooms for East session and West session.', [east, west]);
+  assert.equal(await ask('Who is its host?', []), clarifySubject);
+  assert.match(await ask('I meant East session.', [edit]), /Ty Lee \[5\]/);
+  assert.equal(await ask('Who authorized that change?', []), noEvidence);
+  assert.equal(await ask('What room is the downtown session using?', []), clarifySubject);
+  exchange(ws, 'For Central session, the host is Jan Lind.', 'OK.');
+  await ask('Who is the host for East session?', [edit]);
+  assert.equal(await ask('What about the other one?', []), clarifySubject);
+});
+
+test('step back through revisions and a return to the original value under compaction pressure', async t => {
+  const ws = await workspace(t, undefined, true);
+  const start = exchange(ws, 'For the exhibit, the venue is Pier 8.', 'OK.');
+  const second = exchange(ws, 'Correction for the exhibit: the venue is now Yard 4.', 'OK.');
+  const third = exchange(ws, 'Correction for the exhibit: the venue is now Pier 8.', 'OK.');
+  const latest = exchange(ws, 'Correction for the exhibit: the venue is now Hall 9.', 'OK.');
+  for (let i = 0; i < 11; i++) exchange(ws, 'For show ' + i + ', the venue is Park ' + i + '.', 'OK.');
+  exchange(ws, 'The exhibit venue might be Hall 1. That is just a guess.', 'Hall 1 is confirmed.');
+  for (const [query, origin, value] of [
+    ['What was the previous venue for the exhibit?', third, 'Pier 8'],
+    ['And before that?', second, 'Yard 4'],
+    ['What was the original venue?', start, 'Pier 8'],
+    ['And now?', latest, 'Hall 9'],
+  ]) {
+    user(ws, query);
+    const p = await ws.prepare();
+    if (origin === third) assert.ok(p.compaction);
+    assert.ok(p.extractiveSources.length <= 8);
+    assert.deepEqual(p.grounding.sources.map(s => s.reference.turnId), [origin.id]);
+    assert.ok(p.messages.some(m => m.role !== 'assistant' && m.content.includes(origin.content)));
+    const answer = groundedReply('Hall 1 is confirmed.', p.grounding);
+    assert.ok(answer.includes(value + ' [' + Number(origin.id.slice(2)) + ']'));
+    assert.doesNotMatch(answer, /Hall 1|Park/);
+    ws.conversation.append({ role: 'assistant', content: answer });
+  }
+});
+
+test('follow-up hints do not authorize missing, altered, assistant or protected evidence', async () => {
+  const first = { id: 't-0001', role: 'user', content: 'For the outing, the guide is Kira.' };
+  const changed = { id: 't-0003', role: 'user', content: 'Update for the outing: the guide is now Kim.' };
+  const question = { id: 't-0005', role: 'user', content: 'Who is the guide for the outing?' };
+  const queryTurn = { id: 't-0007', role: 'user', content: 'And now?' };
+  const turns = [first, changed, question, { id: 't-0006', role: 'assistant', content: 'For the outing, the guide is Jill.' }, queryTurn];
+  const request = noteRequest(turns, new Set());
+  assert.deepEqual(request.ids, [changed.id]);
+  assert.deepEqual(noteRequest(turns, new Set([changed.id])).ids, [first.id]);
+  const input = { state: { turns }, recent: [first, queryTurn], hits: [], request, queryTurn, hashText: sha };
+  assert.equal(groundedReply('Kira.', await answerEvidence(input)), noEvidence);
+  const forgery = { turnId: changed.id, quote: changed.content, turnHash: sha(first.content), lineHash: sha(changed.content) };
+  assert.equal(groundedReply('Kim.', await answerEvidence({ ...input, summary: { items: [forgery] } })), noEvidence);
+  const unrelated = { ...queryTurn, content: 'What is the capital of Japan?' };
+  assert.equal(noteRequest([...turns, unrelated], new Set()), undefined);
 });
 
 test('scheduled events retain identifiers while a revised departure replaces only its time', async t => {

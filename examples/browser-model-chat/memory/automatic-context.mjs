@@ -72,7 +72,7 @@ function* passageRanges(content, sentence, maximum) {
 }
 
 /** Recompute bounded query-conditioned exact passages from canonical originals. */
-export async function extractAutomaticContext(turns, { query, protectedTurnIds = [], core, hashText, preferFacts = false,
+export async function extractAutomaticContext(turns, { query, protectedTurnIds = [], core, hashText, preferFacts = false, preferredTurnIds = [],
   maxItems = 8, maxQuoteCodepoints = 360, maxTotalCodepoints = 2200 } = {}) {
   if (!Array.isArray(turns) || typeof query !== 'string' || points(query) > 4000 || typeof hashText !== 'function') invalid('Canonical turns, a bounded query and SHA-256 hashText are required.');
   if (typeof core?.RagEngine !== 'function' || typeof core?.recordFromMapping !== 'function') invalid('Existing RagEngine and recordFromMapping are required.');
@@ -81,6 +81,7 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
   if (!(Array.isArray(protectedTurnIds) || protectedTurnIds instanceof Set) || [...protectedTurnIds].some(id => typeof id !== 'string' || !id)) invalid('Protected sources must be explicit turn IDs.');
   if (turns.length > MAX_TURNS) limit('Automatic context exceeds its 512-turn scan bound.');
   // Own immutable scalar inputs before the first asynchronous hash/rank boundary.
+  const preferred = new Set(preferredTurnIds.slice(0, maxItems));
   const protectedIds = new Set(protectedTurnIds), ids = new Set(), originals = [], encoder = new TextEncoder();
   let scanBytes = 0;
   for (const turn of turns) {
@@ -159,7 +160,10 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
   const selected = []; let omittedByBudgetCount = 0;
 
   if (points(render([])) > maxTotalCodepoints) limit('The derived-context notice exceeds the total codepoint limit.');
-  for (const candidate of [...(fallback ? [fallback] : []), ...ranked]) {
+  // Reserve existing slots for eligible, whole notes addressed by a follow-up.
+  // The same quote and total budgets apply, including after manual compaction.
+  const addressed = candidates.filter(row => preferred.has(row.turnId) && readNote(row.quote));
+  for (const candidate of [...addressed, ...(fallback ? [fallback] : []), ...ranked]) {
     if (selected.some(item => item.id === candidate.id || item.quote === candidate.quote)) continue;
     if (selected.length >= maxItems) continue;
     if (points(render([...selected, candidate])) > maxTotalCodepoints) { omittedByBudgetCount++; continue; }

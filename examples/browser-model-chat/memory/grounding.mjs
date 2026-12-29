@@ -25,8 +25,10 @@ export function memoryStatement(text) {
     && /^(?:the|my|our|for|I)\s.+\.\s+(?:please remember (?:that|this)|just acknowledge)\.?$/iu.test(text));
 }
 
-export async function answerEvidence({ state, recent, hits, summary, queryTurn, hashText }) {
-  const query = queryTurn.content;
+export async function answerEvidence({ state, recent, hits, summary, queryTurn, hashText, request }) {
+  const unavailable = { ask: true, sources: [], plan: { rows: [], clarify: Boolean(request?.clarify) } };
+  if (request?.clarify) return unavailable;
+  const query = request?.query ?? queryTurn.content;
   const focus = timeFocus(query);
   const ask = noteQuestion(query);
   const compare = focus === 'history' && /\boriginal\b/iu.test(query) && /\bcurrent\b/iu.test(query);
@@ -65,7 +67,12 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
       }
     }
   }
-  const plan = resolveNotes(query, notes);
+  const plan = resolveNotes(query, notes, request?.steps);
+  // Never substitute an older or partial quote for a requested version that
+  // did not fit. Only the admitted, hash-checked rows below supply values.
+  if (request && (!plan || !request.ids.length || plan.rows.length !== request.ids.length ||
+      plan.rows.some(row => !request.ids.includes(row.turn.id) || row.text !== row.turn.content) ||
+      request.preferred.some(id => !notes.some(row => row.turn.id === id && row.text === row.turn.content)))) return unavailable;
   const ordered = [...matches.values()].sort((a, b) => a.at - b.at);
   const original = ordered.find(row => !row.revision);
   const latest = ordered.findLast(row => row.revision);
@@ -76,7 +83,7 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
   for (const { turn, text, offsets, ref, revision, quote, value } of selected) {
     const turnHash = await hashText(turn.content);
     const lineHash = await hashText(text);
-    if (ref && (ref.turnHash !== turnHash || (ref.lineHash ?? ref.sourceRefs?.[0]?.lineHash) !== lineHash)) return;
+    if (ref && (ref.turnHash !== turnHash || (ref.lineHash ?? ref.sourceRefs?.[0]?.lineHash) !== lineHash)) return plan ? unavailable : undefined;
     const label = revision ? 'correction' : plan ? 'note' : focus === 'original' || compare ? 'original' : 'fact';
     sources.push({ quote, value, reference: { key: label + '.' + turn.id, turnId: turn.id, turnHash, offsets, lineHash } });
   }

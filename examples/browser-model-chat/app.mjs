@@ -4,7 +4,7 @@ import { MODEL, RUNTIME } from './model-contract.mjs';
 import { formatRuntimeError } from './runtime-errors.mjs';
 import { renderMessageContent, flushMessageContent } from './message-renderer.mjs';
 import { groundedReply } from './memory/grounding.mjs';
-import { noEvidence } from './memory/fields.mjs';
+import { clarifySubject, noEvidence } from './memory/fields.mjs';
 
 // A text-only chat has no tool executor. A malformed generation is an
 // interrupted attempt, never an answer to copy, cite or send back as history.
@@ -322,7 +322,7 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
   }
   function answerSources(node, turnId) {
     const references = workspace?.sourcesForAnswer(turnId) || [];
-    if (!references.length || rawMessages.get(node) === noEvidence) return;
+    if (!references.length || [noEvidence, clarifySubject].includes(rawMessages.get(node))) return;
     const sources = document.createElement('p'); sources.className = 'memory-sources';
     const labels = { correction: 'Correction', original: 'Original', fact: 'Your message', note: 'Source' };
     const focused = references.filter(s => s.kind === 'extractive' && Object.hasOwn(labels, s.key.split('.')[0]));

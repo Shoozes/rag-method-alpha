@@ -28,6 +28,10 @@ For a short factual answer, follow **Correction**, **Original** or **Your messag
 
 Name the subject in each update. The app can check short named notes, including schedules, against the user messages sent to the model. It keeps unchanged fields when one detail changes. **From your messages** means the app extracted values directly because it could not verify the model’s wording. Missing or conflicting details can produce a partial answer or a request for more information.
 
+Try another correction, “For the gallery opening, the venue is now Terrace 5.” Ask “What was the previous venue for the gallery opening?” and then “And before that?” Follow the links back to Atrium 3 and Hall 8. “And now?” returns to Terrace 5.
+
+Short follow-ups use your recent messages to identify the subject and field. After comparing two events, “Who is hosting it?” may prompt you to clarify. Reply “I mean the gallery opening.” If the conversation has moved on, include both the subject and field in the question.
+
 These checks depend on recognizable phrasing. Ambiguous subjects, implicit updates and open-ended questions can still produce unsupported details. **Sources sent at the time** lists other context the model received. Verify claims against the messages themselves.
 
 The original chat stays in local browser storage. The app filters superseded exchanges and earlier formatted handoffs in the model input. The 2,048-token window allows up to 1,888 prompt tokens and 160 reply tokens.
