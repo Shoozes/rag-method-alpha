@@ -691,6 +691,97 @@ test('rejected alternatives, speculation, questions and unknown reasons stay out
   assert.doesNotMatch(result, /12:15|ABC4|gate/);
 });
 
+test('a uniquely misspelled revision survives compaction, but ambiguous names need clarification', async t => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  let ws = await workspace(t, storage, true);
+  const initial = exchange(ws, 'The garden tour is in Blue Hall at 4 pm. Iris Lake is hosting it.', 'OK.');
+  const neighbor = exchange(ws, 'Also, the warden tour is at Sun Lodge at 2 pm.', 'OK.');
+  const edit = exchange(ws, 'Oops, the gadren tour moved to Pine House.', 'OK.');
+  for (let n = 0; n < 6; n++) exchange(ws, 'Label ' + n, 'OK.');
+  async function ask(q, sources) {
+    user(ws, q);
+    const p = await ws.prepare();
+    assert.equal(p.messages.at(-1).content, q);
+    assert.deepEqual(p.grounding.sources.map(s => s.reference.turnId), sources.map(s => s.id));
+    await ws.provider.reply(p.messages);
+    const content = groundedReply('Sun Lodge for both, approved by Iris.', p.grounding);
+    const a = ws.conversation.append({ role: 'assistant', content });
+    await ws.captureAnswerSources({ answerTurnId: a.id, requestSha256: p.measurement.requestSha256 });
+    return content;
+  }
+  const result = await ask("wher's the garden tour and who's hostng it?", [edit, initial]);
+  assert.match(result, /garden tour[\s\S]*Pine House \[5\][\s\S]*Iris Lake \[1\]/);
+  const a = ws.conversation.snapshot().turns.at(-1);
+  const refs = ws.sourcesForAnswer(a.id);
+  assert.ok(refs.some(s => s.turnId === edit.id && s.lineHash === sha(edit.content)));
+  assert.ok(ws.context.summaryStatus().available && (await ws.persist()).durable);
+  ws = await workspace(t, storage);
+  assert.deepEqual(ws.sourcesForAnswer(a.id), refs);
+  assert.equal(await ask('Where is the arden tour?', []), clarifySubject);
+  assert.match(await ask('Sorry, I meant the warden tour.', [neighbor]), /Sun Lodge \[3\]/);
+  const third = exchange(ws, 'Switching gears, the poster sale is at Market Hall at noon. Finn Oak is hosting it.', 'OK.');
+  assert.ok((await ask('Who is hosting it?', [third])).includes('Finn Oak [' + Number(third.id.slice(2)) + ']'));
+  assert.match(await ask('Anyway, back to the garden tour. Who is hosting it?', [initial]), /Iris Lake \[1\]/);
+});
+
+test('disputed alternatives are neither a current answer nor part of the confirmed history', async t => {
+  const ws = await workspace(t);
+  const start = exchange(ws, 'For the sound check, the venue is Deck A. The host is Erin Cho.', 'OK.');
+  const moved = exchange(ws, 'Correction for the sound check: the venue is now Deck B.', 'OK.');
+  exchange(ws, 'Two conflicting updates for the sound check: the venue is Deck C or Deck D.', 'Definitely Deck D.');
+  async function ask(query, ...origins) {
+    user(ws, query);
+    const { grounding } = await ws.prepare();
+    assert.deepEqual(grounding.sources.map(s => s.reference.turnId), origins.map(s => s.id));
+    const answer = groundedReply('Deck C, chosen by Erin Cho.', grounding);
+    ws.conversation.append({ role: 'assistant', content: answer });
+    assert.doesNotMatch(answer, /Deck [CD]|chosen/);
+    return answer;
+  }
+  assert.equal(await ask('Where is the sound check?'), noEvidence);
+  const partial = await ask('Give me the host and venue for the sound check.', start);
+  assert.match(partial, /Erin Cho \[1\][\s\S]*not confirmed/);
+  assert.doesNotMatch(partial, /Deck/);
+  const settled = exchange(ws, 'Final correction: the sound check moved to Deck A, not Deck D.', 'OK.');
+  assert.match(await ask('Where is the sound check?', settled), /Deck A \[11\]/);
+  assert.match(await ask('What was the last confirmed venue before that?', moved), /Deck B \[3\]/);
+  assert.match(await ask('And originally?', start), /Deck A \[1\]/);
+  exchange(ws, 'For the sound check, the host is Tim Bell. The venue is either Deck B or Deck C.', 'OK.');
+  assert.equal(await ask('What is the venue for the sound check?'), noEvidence);
+});
+
+test('an update cannot borrow a field from a missing, hidden or conflicting message', async () => {
+  const [original, changed, conflict, queryTurn] = [
+    'For the island ferry, the ticket code is KM84. The gate is Gate 1.',
+    'Correciton for the island ferry: the ticekt code is now KM48.',
+    'Update for the island ferry: the gate is either Gate 2 or Gate 3.',
+    "Waht's the ticket code and gate for the island ferry?",
+  ].map((content, i) => ({ role: 'user', id: 't-' + (2 * i + 1), content }));
+  const turns = [original, changed, conflict, queryTurn], request = noteRequest(turns, new Set());
+  assert.deepEqual(request.ids, [changed.id]);
+  assert.equal(request.preferred.length, 3);
+  const check = async recent => groundedReply('KM84 at Gate 2.', await answerEvidence({
+    state: { turns }, hits: [], request, queryTurn, recent, hashText: sha,
+  }));
+  const partial = await check(turns);
+  assert.match(partial, /ticket code — KM48 \[3\][\s\S]*not confirmed/);
+  assert.doesNotMatch(partial, /KM84|Gate/);
+  for (const missing of [original, changed, conflict]) assert.equal(await check(turns.filter(t => t !== missing)), noEvidence);
+  assert.deepEqual(noteRequest(turns, new Set([changed.id])).ids, [original.id]);
+  assert.deepEqual(noteRequest(turns, new Set([original.id])).ids, []);
+});
+
+test('exact names, different identifiers and unrelated fields stay distinct', () => {
+  const ask = (a, b, q) => noteRequest([a, b, q].map((content, i) => ({ role: 'user', content, id: 't-' + i })), new Set());
+  const session = 'The drawing group is at Rowan Hall at 9 am.';
+  assert.deepEqual(ask(session, 'The drawing groups moved to Oak House.', 'Where is the drawing group?').ids, ['t-0']);
+  const note = 'For the track 73 booking, the price is 40.';
+  assert.deepEqual(ask(note, 'Correction for the track 37 booking: the price is now 50.', 'What is the price for the track 73 booking?').ids, ['t-0']);
+  assert.deepEqual(ask(note, 'Update for the track 73 booking: the prize is now 80.', 'What is the price for the track 73 booking?').ids, ['t-0']);
+  assert.equal(ask(note, session, 'What is the price for the track 74 booking?').clarify, true);
+});
+
 test('small bounds, paragraph breaks, questions, hypotheticals and structured lineage stay protected', async () => {
   const input = [{ id: 'a', role: 'user', content: revised + '\n\nIts floor is 407.' },
     { id: 'b', role: 'assistant', content: 'Correction: the Indigo studio cabinet tag is 184.' }];

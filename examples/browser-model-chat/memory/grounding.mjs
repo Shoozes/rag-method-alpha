@@ -1,5 +1,5 @@
 import { isRevision, sameSubject, timeFocus } from './recall.mjs';
-import { noteKey, noteParts, noteQuestion, noteReply, provisional, resolveNotes } from './fields.mjs';
+import { noteKey, noteParts, noteQuestion, noteReply, provisional, requestedFields, resolveNotes } from './fields.mjs';
 import { bindChange } from './phrasing.mjs';
 
 const terms = text => text.toLowerCase().match(/[\p{L}\d-]+/gu) ?? [];
@@ -33,7 +33,10 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
   if (request?.clarify) return unavailable;
   const query = request?.query ?? queryTurn.content;
   // Acknowledge a batch once. Cite its individual lines when asked for facts.
-  if (ackOnly(query) || noteParts(query).length > 1) return { ask: false, sources: [], acknowledge: true };
+  const parts = noteParts(query);
+  if (ackOnly(query) || parts.length > 1 || parts.some(part => part.note.fields.some(f => f.disputed))) {
+    return { ask: false, sources: [], acknowledge: true };
+  }
   const focus = timeFocus(query);
   const ask = noteQuestion(query);
   const compare = focus === 'history' && /\boriginal\b/iu.test(query) && /\bcurrent\b/iu.test(query);
@@ -88,7 +91,7 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
   // Never substitute an older or partial quote for a requested version that
   // did not fit. Only the admitted, hash-checked rows below supply values.
   if (request && (!plan || !request.targets.length || plan.rows.length !== request.targets.length ||
-      plan.rows.some(row => !request.targets.includes(row.key)) ||
+      plan.rows.some(row => !request.targets.includes(row.key)) || requestedFields(plan) !== request.fields ||
       request.preferred.some(key => !bound.some(row => row.key === key)))) return unavailable;
   for (const row of plan?.chronology ?? []) {
     if (row.ref && (row.ref.turnHash !== await hashText(row.turn.content) ||

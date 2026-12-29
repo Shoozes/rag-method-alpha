@@ -34,6 +34,10 @@ Short follow-ups use your recent messages to identify the subject and field. Aft
 
 You can also write “The print workshop is in Pine Hall at 11 am. Léa Stone is hosting it.” Then send “Wait, the print workshop moved to Fern House. Same time though.” Ask “Where’s the print workshop and who’s hosting it?” Follow the venue link to the move and the host link to your first message. A simple “Got it” has no citation. You can still inspect its request in **Context**.
 
+After changing topics, try “Back to the print workshop, who’s hosting it?” The chat can recognize some single-letter slips in a known multiword name or field. It keeps the original spelling in the linked message. If two names fit, reply with the full name.
+
+Try “For the print workshop, the venue is either Loft A or Loft B.” The venue is now unconfirmed. The host stays the same. Send “Final correction: the print workshop moved to Loft B.” The venue link should point to this correction. Asking for the previous confirmed venue should take you back to Fern House.
+
 For a batch of corrections, write each update on its own line and repeat the subject. Keep each line within 360 characters. The whole message can be longer. Try sending both lines together.
 
 > For the gallery opening, the venue is now Hall 2.<br>
