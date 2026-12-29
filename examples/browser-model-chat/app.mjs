@@ -327,7 +327,12 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
     const labels = { correction: 'Correction', original: 'Original', fact: 'Your message', note: 'Source' };
     const focused = references.filter(s => s.kind === 'extractive' && Object.hasOwn(labels, s.key.split('.')[0]));
     if (!focused.length) sources.append('Sources sent at the time: ');
+    // Separate excerpts from one message keep distinct hashes in the ledger
+    // but share a single destination in the transcript.
+    const destinations = new Set();
     for (const source of focused.length ? focused : references) {
+      if (focused.length && destinations.has(source.turnId)) continue;
+      destinations.add(source.turnId);
       const link = document.createElement('a'); link.href = '#turn-' + source.turnId;
       const label = source.kind === 'saved-record' ? `${source.recordId} v${source.version}` : source.key;
       if (focused.length) link.dataset.sourceNumber = String(Number(source.turnId.slice(2)));

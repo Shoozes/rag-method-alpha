@@ -1,4 +1,4 @@
-import { asksFor, namedSubjects, noteQuestion, readNote, resolveNotes } from './fields.mjs';
+import { asksFor, namedSubjects, noteKey, noteParts, noteQuestion, resolveNotes } from './fields.mjs';
 
 const clarification = /^I (?:mean|meant|was referring to)\b/iu;
 const relative = /^(?:and |but |so )?(?:now|currently|originally|before that|the other one)\??$/iu;
@@ -32,10 +32,11 @@ export function noteRequest(turns, blocked) {
       focus = pending = undefined;
       continue;
     }
-    const note = readNote(text);
-    if (note) {
-      notes.push({ at, turn, note });
-      focus = at < history.length - 12 ? undefined : { names: [note.subject.toLowerCase()], keys: [] };
+    const parts = noteParts(text);
+    if (parts.length) {
+      for (const { note, offsets } of parts) notes.push({ at, turn, note, offsets });
+      const names = [...new Set(parts.map(({ note }) => note.subject.toLowerCase()))];
+      focus = at < history.length - 12 ? undefined : { names, keys: [] };
       pending = undefined;
       continue;
     }
@@ -99,7 +100,9 @@ export function noteRequest(turns, blocked) {
       const plan = resolveNotes(query, notes, steps);
       if (!plan) return;
       const ids = plan.rows.map(row => row.turn.id);
-      return { query, ids, steps, preferred: [...new Set([...ids, ...(plan.chronology ?? [])])] };
+      const key = row => noteKey(row.turn.id, row.offsets);
+      const targets = plan.rows.map(key);
+      return { query, ids, steps, targets, preferred: [...new Set([...targets, ...(plan.chronology ?? []).map(key)])] };
     }
   }
 }

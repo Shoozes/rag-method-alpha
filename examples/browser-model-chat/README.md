@@ -32,6 +32,13 @@ Try another correction, “For the gallery opening, the venue is now Terrace 5.�
 
 Short follow-ups use your recent messages to identify the subject and field. After comparing two events, “Who is hosting it?” may prompt you to clarify. Reply “I mean the gallery opening.” If the conversation has moved on, include both the subject and field in the question.
 
+For a short batch of corrections, write each update on its own line and repeat the subject. For example, send both lines in one message.
+
+> For the gallery opening, the venue is now Hall 2.<br>
+> For the gallery rehearsal, the venue is now Studio 5.
+
+After the chat compacts, compare the venues and follow the numbers. Both point to the same message, with each answer checked against its own line. Reload the page and load the model again to continue. If the relevant lines cannot fit, the app can leave the answer unconfirmed. Keep qualifications with the fact they describe.
+
 These checks depend on recognizable phrasing. Ambiguous subjects, implicit updates and open-ended questions can still produce unsupported details. **Sources sent at the time** lists other context the model received. Verify claims against the messages themselves.
 
 The original chat stays in local browser storage. The app filters superseded exchanges and earlier formatted handoffs in the model input. The 2,048-token window allows up to 1,888 prompt tokens and 160 reply tokens.

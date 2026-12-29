@@ -12,7 +12,7 @@ import { createStaticServer } from '../../../modules/browser-rag-ts/scripts/stat
 import { readBase, assemble, changes } from '../stage.mjs';
 import { currentExchanges, isRevision, joinedRanges, preferredRevision, rankFacts, superseded } from '../memory/recall.mjs';
 import { answerEvidence, groundedReply, memoryStatement } from '../memory/grounding.mjs';
-import { clarifySubject, noEvidence, readNote } from '../memory/fields.mjs';
+import { clarifySubject, noEvidence, noteParts, readNote } from '../memory/fields.mjs';
 import { noteRequest } from '../memory/followups.mjs';
 
 const sha = data => createHash('sha256').update(data).digest('hex');
@@ -426,6 +426,73 @@ test('follow-up hints do not authorize missing, altered, assistant or protected 
   assert.equal(groundedReply('Kim.', await answerEvidence({ ...input, summary: { items: [forgery] } })), noEvidence);
   const unrelated = { ...queryTurn, content: 'What is the capital of Japan?' };
   assert.equal(noteRequest([...turns, unrelated], new Set()), undefined);
+});
+
+test('one message with two updates retains separate quotes and a shared destination across compaction and reload', async t => {
+  const data = new Map();
+  const storage = { getItem: key => data.get(key) ?? null, setItem: (key, value) => data.set(key, value), removeItem: key => data.delete(key) };
+  const ws = await workspace(t, storage, true);
+  const intro = exchange(ws, 'For the May recital, the stage is Copper. The host is Asha.', 'OK.');
+  exchange(ws, 'For the June recital, the stage is Glass.', 'OK.');
+  const first = 'For the May recital, the stage has changed to Silver.';
+  const second = 'Update for the June recital: the stage is now Gold.';
+  const updates = exchange(ws, first + '\r\n\r\n  ' + second, 'The stage is Glass.');
+  for (let i = 0; i < 10; i++) exchange(ws, 'For recital ' + i + ', the stage is Hall ' + i + '.', 'OK.');
+  user(ws, 'Compare the stages for the May recital and the June recital.');
+  const p = await ws.prepare();
+  assert.ok(p.compaction);
+  const refs = p.grounding.sources.map(s => s.reference);
+  assert.equal(new Set(refs.map(s => s.key)).size, 2);
+  assert.deepEqual(refs.map(s => s.turnId), [updates.id, updates.id]);
+  for (const [i, ref] of refs.entries()) {
+    const quoted = updates.content.slice(ref.offsets.start, ref.offsets.end);
+    assert.equal(quoted, [first, second][i]);
+    assert.equal(ref.lineHash, sha(quoted));
+    assert.equal(ref.turnHash, sha(updates.content));
+    assert.ok(p.messages.some(m => m.role === 'system' && m.content.includes(quoted)));
+  }
+  await ws.provider.reply(p.messages);
+  const reply = groundedReply('Glass and Copper.', p.grounding);
+  assert.match(reply, /Silver \[5\][\s\S]*Gold \[5\]/);
+  const answer = ws.conversation.append({ role: 'assistant', content: reply });
+  await ws.captureAnswerSources({ answerTurnId: answer.id, requestSha256: p.measurement.requestSha256 });
+  assert.ok((await ws.persist()).durable);
+  const restored = await workspace(t, storage);
+  assert.ok(restored.context.summaryStatus().available);
+  const kept = restored.sourcesForAnswer(answer.id).filter(s => s.turnId === updates.id);
+  assert.deepEqual(kept.map(s => s.lineHash), refs.map(s => s.lineHash));
+  user(restored, 'What are the stage and host for the May recital?');
+  const next = await restored.prepare();
+  assert.deepEqual(next.grounding.sources.map(s => s.reference.turnId), [updates.id, intro.id]);
+  assert.deepEqual(next.grounding.sources.map(s => s.quote), [first, intro.content]);
+  assert.doesNotMatch(groundedReply('Glass.', next.grounding), /Gold|Copper|Glass/);
+});
+
+test('separate revisions in one turn respect the quote budget and never detach a caveat', async () => {
+  const old = 'For pickup, the stop is now West.';
+  const latest = 'For pickup, the stop is now North.';
+  const turn = { role: 'user', id: 't-0001', content: old + '\n' + latest };
+  const queryTurn = { role: 'user', id: 't-0003', content: 'What is the current stop for pickup?' };
+  const turns = [turn, queryTurn];
+  const request = noteRequest(turns, new Set());
+  const options = { core, hashText: sha, query: queryTurn.content, preferFacts: true, preferredNotes: request.preferred, maxItems: 1 };
+  const summary = await extractAutomaticContext([turn], options);
+  assert.deepEqual(summary.items.map(item => item.quote), [latest]);
+  const input = { state: { turns }, recent: [queryTurn], hits: [], queryTurn, request, hashText: sha };
+  const evidence = await answerEvidence({ ...input, summary });
+  assert.match(groundedReply('West.', evidence), /North \[1\]/);
+  const excluded = await extractAutomaticContext([turn], { ...options, protectedTurnIds: [turn.id] });
+  assert.equal(groundedReply('West.', await answerEvidence({ ...input, summary: excluded })), noEvidence);
+  assert.deepEqual(noteParts(old + '\nThat is only a guess.'), []);
+  assert.deepEqual(noteParts('If our plan changes:\n' + latest), []);
+});
+
+test('an explicit acknowledgment of a long list cannot volunteer a project or a correction', async () => {
+  const content = 'Packing list\n' + 'One box of fittings\n'.repeat(40) + 'Just acknowledge it with "Got it."';
+  const queryTurn = { id: 't-0001', role: 'user', content };
+  const evidence = await answerEvidence({ state: { turns: [queryTurn] }, recent: [queryTurn], hits: [], queryTurn, hashText: sha });
+  assert.equal(groundedReply('Got it. These are for the night shift.', evidence), 'Got it.');
+  assert.equal(memoryStatement('What is on that list?'), false);
 });
 
 test('scheduled events retain identifiers while a revised departure replaces only its time', async t => {

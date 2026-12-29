@@ -1,5 +1,5 @@
 import { preferredRevision, joinedRanges, rankFacts } from './recall.mjs';
-import { readNote } from './fields.mjs';
+import { noteKey, noteParts, readNote } from './fields.mjs';
 
 // Derived exact passages, never a semantic summary or saved-fact admission.
 const strategy = 'source-linked-automatic-extractive-v1';
@@ -72,7 +72,7 @@ function* passageRanges(content, sentence, maximum) {
 }
 
 /** Recompute bounded query-conditioned exact passages from canonical originals. */
-export async function extractAutomaticContext(turns, { query, protectedTurnIds = [], core, hashText, preferFacts = false, preferredTurnIds = [],
+export async function extractAutomaticContext(turns, { query, protectedTurnIds = [], core, hashText, preferFacts = false, preferredNotes = [],
   maxItems = 8, maxQuoteCodepoints = 360, maxTotalCodepoints = 2200 } = {}) {
   if (!Array.isArray(turns) || typeof query !== 'string' || points(query) > 4000 || typeof hashText !== 'function') invalid('Canonical turns, a bounded query and SHA-256 hashText are required.');
   if (typeof core?.RagEngine !== 'function' || typeof core?.recordFromMapping !== 'function') invalid('Existing RagEngine and recordFromMapping are required.');
@@ -81,7 +81,7 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
   if (!(Array.isArray(protectedTurnIds) || protectedTurnIds instanceof Set) || [...protectedTurnIds].some(id => typeof id !== 'string' || !id)) invalid('Protected sources must be explicit turn IDs.');
   if (turns.length > MAX_TURNS) limit('Automatic context exceeds its 512-turn scan bound.');
   // Own immutable scalar inputs before the first asynchronous hash/rank boundary.
-  const preferred = new Set(preferredTurnIds.slice(0, maxItems));
+  const preferred = new Set(preferredNotes.slice(0, maxItems));
   const protectedIds = new Set(protectedTurnIds), ids = new Set(), originals = [], encoder = new TextEncoder();
   let scanBytes = 0;
   for (const turn of turns) {
@@ -106,7 +106,9 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
       const parts = sentences(turn.content, paragraph);
       return preferFacts ? joinedRanges(turn.content, parts, maxQuoteCodepoints) : parts;
     }
-    for (const paragraph of paragraphs(turn.content)) for (const sentence of spans(paragraph)) {
+    const parts = preferFacts ? noteParts(turn.content) : [];
+    const sections = parts.length ? parts.map(part => part.offsets) : paragraphs(turn.content);
+    for (const paragraph of sections) for (const sentence of spans(paragraph)) {
       // Preserve internal line breaks in ordinary sentences. Within an
       // overlong sentence, hard lines are useful exact passage boundaries.
       for (const range of passageRanges(turn.content, sentence, maxQuoteCodepoints)) {
@@ -162,7 +164,7 @@ export async function extractAutomaticContext(turns, { query, protectedTurnIds =
   if (points(render([])) > maxTotalCodepoints) limit('The derived-context notice exceeds the total codepoint limit.');
   // Reserve existing slots for eligible, whole notes addressed by a follow-up.
   // The same quote and total budgets apply, including after manual compaction.
-  const addressed = candidates.filter(row => preferred.has(row.turnId) && readNote(row.quote));
+  const addressed = candidates.filter(row => preferred.has(noteKey(row.turnId, row.offsets)) && readNote(row.quote));
   for (const candidate of [...addressed, ...(fallback ? [fallback] : []), ...ranked]) {
     if (selected.some(item => item.id === candidate.id || item.quote === candidate.quote)) continue;
     if (selected.length >= maxItems) continue;
