@@ -16,7 +16,7 @@ const descriptor = (path, data) => ({ path, bytes: data.length, sha256: hash(dat
 export const changes = [
   'app.mjs',
   'memory/automatic-context.mjs', 'memory/automatic-memory.mjs', 'memory/context.mjs',
-  'memory/recall.mjs', 'memory/grounding.mjs', 'memory/fields.mjs', 'memory/followups.mjs',
+  'memory/recall.mjs', 'memory/grounding.mjs', 'memory/fields.mjs', 'memory/followups.mjs', 'memory/phrasing.mjs',
   'memory/connections.mjs', 'memory/constellation.mjs',
   'memory/panel.mjs', 'memory/panel.css',
 ];

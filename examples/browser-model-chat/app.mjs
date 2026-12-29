@@ -322,7 +322,10 @@ export function mountApp(adapter = createRuntimeAdapter(), { controllerOptions, 
   }
   function answerSources(node, turnId) {
     const references = workspace?.sourcesForAnswer(turnId) || [];
-    if (!references.length || [noEvidence, clarifySubject].includes(rawMessages.get(node))) return;
+    const text = rawMessages.get(node);
+    // An acknowledgment makes no factual claim. Its context is still inspectable.
+    if (!references.length || [noEvidence, clarifySubject].includes(text) ||
+        /^(?:got it|ok(?:ay)?|noted|understood|acknowledged)[.!]?$/iu.test(text)) return;
     const sources = document.createElement('p'); sources.className = 'memory-sources';
     const labels = { correction: 'Correction', original: 'Original', fact: 'Your message', note: 'Source' };
     const focused = references.filter(s => s.kind === 'extractive' && Object.hasOwn(labels, s.key.split('.')[0]));

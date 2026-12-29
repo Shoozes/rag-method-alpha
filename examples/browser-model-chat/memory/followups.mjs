@@ -1,4 +1,5 @@
 import { asksFor, namedSubjects, noteKey, noteParts, noteQuestion, resolveNotes } from './fields.mjs';
+import { bindChange, questionText } from './phrasing.mjs';
 
 const clarification = /^I (?:mean|meant|was referring to)\b/iu;
 const relative = /^(?:and |but |so )?(?:now|currently|originally|before that|the other one)\??$/iu;
@@ -21,27 +22,35 @@ function shortQuestion(query, fields) {
 // selects source IDs only. Dispatch must still admit and verify the quotes.
 export function noteRequest(turns, blocked) {
   const last = turns.at(-1);
-  if (!last || last.content.length > 360 || blocked.has(last.id) ||
-      !(noteQuestion(last.content) || clarification.test(last.content) || relative.test(last.content) || fragment.test(last.content))) return;
+  if (!last || last.content.length > 360 || blocked.has(last.id)) return;
+  const question = questionText(last.content);
+  if (!(noteQuestion(question) || clarification.test(question) || relative.test(question) || fragment.test(question))) return;
   const history = turns.slice(-512, -1).filter(t => t.role === 'user');
   const notes = [];
   let focus, pending;
   for (const [at, turn] of [...history, last].entries()) {
-    const text = turn.content;
+    const raw = turn.content;
     const excluded = blocked.has(turn.id);
-    const parts = excluded ? [] : noteParts(text);
-    if (excluded || (!parts.length && text.length > 360)) {
+    const parts = excluded ? [] : noteParts(raw);
+    if (excluded || (!parts.length && raw.length > 360)) {
       focus = pending = undefined;
       continue;
     }
     if (parts.length) {
-      for (const { note, offsets } of parts) notes.push({ at, turn, note, offsets });
-      const names = [...new Set(parts.map(({ note }) => note.subject.toLowerCase()))];
+      const subjects = new Set();
+      for (const { note, offsets } of parts) {
+        const row = bindChange({ at, turn, note, offsets }, notes);
+        if (!row) continue;
+        notes.push(row);
+        subjects.add(row.note.subject.toLowerCase());
+      }
+      const names = [...subjects];
       focus = at < history.length - 12 ? undefined : { names, keys: [] };
       pending = undefined;
       continue;
     }
     if (at < history.length - 12 || !notes.length) continue;
+    const text = questionText(raw);
     const named = namedSubjects(text, notes);
     let names = named, query = text, steps = 1;
     if (clarification.test(text) && pending && named.length === 1) {
@@ -56,8 +65,11 @@ export function noteRequest(turns, blocked) {
         /\b(?:it|its|there|that (?:one|change|update|correction)|the other one)\b/iu.test(text) ||
         fieldMatch && !/\b(?:for|of|on|about|in|to)\s+\w/iu.test(text));
       if (!implicit || !focus) {
-        if (turn === last && implicit && (other.test(text) || relative.test(text))) return ambiguous();
-        focus = pending = undefined;
+        const unclear = implicit && (other.test(text) || relative.test(text)
+          || fieldMatch && /\b(?:it|its|there|that one)\b/iu.test(text));
+        if (turn === last && unclear) return ambiguous();
+        focus = undefined;
+        pending = unclear ? query : undefined;
         continue;
       }
       names = focus.names;
@@ -96,7 +108,7 @@ export function noteRequest(turns, blocked) {
       if (!names.includes(row.note.subject.toLowerCase())) continue;
       for (const field of row.note.fields) if (asksFor(query, field.key)) keys.add(field.key.toLowerCase());
     }
-    focus = { names, keys: [...keys], steps: /\b(?:previous|preceding|before)\b/iu.test(query) ? steps : 0 };
+    focus = { names, keys: [...keys], steps: /\b(?:old|previous|preceding|before)\b/iu.test(query) ? steps : 0 };
     if (turn === last) {
       const plan = resolveNotes(query, notes, steps);
       if (!plan) return;

@@ -1,5 +1,6 @@
 import { isRevision, sameSubject, timeFocus } from './recall.mjs';
 import { noteKey, noteParts, noteQuestion, noteReply, provisional, resolveNotes } from './fields.mjs';
+import { bindChange } from './phrasing.mjs';
 
 const terms = text => text.toLowerCase().match(/[\p{L}\d-]+/gu) ?? [];
 const framing = new Set(('a an the of on in to at for my our i its is are was were did do what where which tell me give remind ' +
@@ -8,7 +9,7 @@ const framing = new Set(('a an the of on in to at for my our i its is are was we
 // Restrict the short-answer path to explicit user facts. Never search the
 // transcript for a better answer after dispatch or use a model echo as proof.
 function fact(text) {
-  if (text.length > 320 || /[?\n<>[\]{}*\x60]|\b(?:if|suppose|imagine|might|probably|maybe|not|never|either|instead of)\b/iu.test(text)) return;
+  if (text.length > 320 || provisional(text) || /[?\n<>[\]{}*\x60]|\b(?:if|suppose|imagine|might|probably|maybe|not|never|either|or|instead of|pending|heard|think|believe|unless)\b/iu.test(text)) return;
   const quote = text.replace(/\s+(?:Just acknowledge|Please remember (?:that|this)|Use this (?:new )?\w+ from now on)\.?$/iu, '');
   if (!isRevision(quote) && (!/^(?:the|my|our|for|I)\s/iu.test(quote) || /[.!]\s/u.test(quote))) return;
   if (/^(?:update|change|move|replace|set) (?:the|my|our)\b|\b(?:need|want|please|calculate|explain|generate|write|solve|could|would)\b/iu.test(quote)) return;
@@ -76,12 +77,23 @@ export async function answerEvidence({ state, recent, hits, summary, queryTurn, 
       }
     }
   }
-  const plan = resolveNotes(query, notes, request?.steps);
+  // Rebuild the same relationships from admitted user quotes only. Retrieval
+  // order need not match the order in which the user supplied the changes.
+  const bound = [];
+  for (const row of notes.sort((a, b) => a.at - b.at || a.offsets.start - b.offsets.start)) {
+    const resolved = bindChange(row, bound);
+    if (resolved) bound.push(resolved);
+  }
+  const plan = resolveNotes(query, bound, request?.steps);
   // Never substitute an older or partial quote for a requested version that
   // did not fit. Only the admitted, hash-checked rows below supply values.
   if (request && (!plan || !request.targets.length || plan.rows.length !== request.targets.length ||
       plan.rows.some(row => !request.targets.includes(row.key)) ||
-      request.preferred.some(key => !notes.some(row => row.key === key)))) return unavailable;
+      request.preferred.some(key => !bound.some(row => row.key === key)))) return unavailable;
+  for (const row of plan?.chronology ?? []) {
+    if (row.ref && (row.ref.turnHash !== await hashText(row.turn.content) ||
+        (row.ref.lineHash ?? row.ref.sourceRefs?.[0]?.lineHash) !== await hashText(row.text))) return unavailable;
+  }
   const ordered = [...matches.values()].sort((a, b) => a.at - b.at);
   const original = ordered.find(row => !row.revision);
   const latest = ordered.findLast(row => row.revision);

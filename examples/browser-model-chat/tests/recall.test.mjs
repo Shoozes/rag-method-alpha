@@ -600,6 +600,97 @@ test('scheduled events retain identifiers while a revised departure replaces onl
   assert.equal(groundedReply('Pier 7', missing.grounding), noEvidence);
 });
 
+test('casual event updates keep the requested fields and their original links across a restart', async t => {
+  const data = new Map();
+  const storage = { getItem: k => data.get(k) ?? null, setItem: (k, v) => data.set(k, v), removeItem: k => data.delete(k) };
+  let ws = await workspace(t, storage, true);
+  const intro = exchange(ws, 'Hey! We’re organizing two sessions. The print workshop is in Pine Hall at 11 am. Léa Stone is hosting it.', 'OK.');
+  const other = exchange(ws, 'The design talk is at 4 pm in Moss Studio, and Remy Lane is hosting that one.', 'OK.');
+  const venue = exchange(ws, 'Wait, scratch that — the print workshop moved to Fern House. Same time though.', 'OK.');
+  const host = exchange(ws, "Actually, for the design talk it's Ari Moss instead of Remy Lane as host.", 'OK.');
+  exchange(ws, 'Someone suggested Red Room for the print workshop. That’s just a maybe.', 'It is definitely Red Room.');
+  for (let i = 0; i < 6; i++) exchange(ws, 'Counted box ' + i + '.', 'OK.');
+  async function ask(question, expected) {
+    user(ws, question);
+    const p = await ws.prepare();
+    assert.deepEqual(p.grounding.sources.map(s => s.reference.turnId), expected.map(t => t.id));
+    for (const item of expected) assert.ok(p.messages.some(m => m.role !== 'assistant' && m.content.includes(item.content)));
+    await ws.provider.reply(p.messages);
+    const content = groundedReply('Remy Lane approved Red Room at 8 am.', p.grounding);
+    assert.doesNotMatch(content, /Red Room|Remy Lane|8 am|approved/);
+    const answer = ws.conversation.append({ role: 'assistant', content });
+    await ws.captureAnswerSources({ answerTurnId: answer.id, requestSha256: p.measurement.requestSha256 });
+    return content;
+  }
+  const first = await ask('Quick check: where’s the print workshop and who’s hosting the design talk?', [venue, host]);
+  assert.match(first, /Fern House \[5\][\s\S]*Ari Moss \[7\]/);
+  assert.doesNotMatch(first, /Moss Studio|Léa|not confirmed/);
+  assert.ok(ws.context.summaryStatus().available);
+  const turn = ws.conversation.snapshot().turns.at(-1);
+  const saved = ws.sourcesForAnswer(turn.id);
+  assert.ok((await ws.persist()).durable);
+  ws = await workspace(t, storage);
+  assert.deepEqual(ws.sourcesForAnswer(turn.id), saved);
+  assert.equal(await ask('Who’s hosting it?', []), clarifySubject);
+  assert.match(await ask('Sorry, I meant the print workshop.', [intro]), /Léa Stone \[1\]/);
+  assert.equal(await ask('Do we know who signed off on the move for the print workshop?', []), noEvidence);
+  const both = await ask('Can you give me the time and place for the print workshop and the design talk?', [venue, intro, other]);
+  assert.match(both, /Fern House \[5\][\s\S]*11 am \[1\][\s\S]*Moss Studio \[3\][\s\S]*4 pm \[3\]/);
+});
+
+test('a shorthand time change requires its matching original value in the admitted context', async () => {
+  const [outbound, other, update, queryTurn] = [
+    'My ferry to Douglas leaves at 07:10. The ticket code is FX5.',
+    'Almost forgot — my ferry to Dublin leaves at 07:10. The ticket code is FX8.',
+    'Oops, Douglas ferry correction: it’s 08:35 instead of 07:10.',
+    'Hang on, when does my ferry to Douglas leave?',
+  ].map((content, i) => ({ role: 'user', id: 't-' + (i * 2 + 1), content }));
+  const older = [outbound, other, update], turns = [...older, queryTurn];
+  const request = noteRequest(turns, new Set());
+  assert.deepEqual(request.ids, [update.id]);
+  assert.equal(request.preferred.length, 2);
+  const options = { query: queryTurn.content, hashText: sha, core, preferFacts: true, preferredNotes: request.preferred };
+  const summary = await extractAutomaticContext(older, options);
+  const answer = async items => {
+    const input = { state: { turns }, recent: [queryTurn], hits: [], summary: { items }, queryTurn, request, hashText: sha };
+    return groundedReply('07:10 from Dublin.', await answerEvidence(input));
+  };
+  assert.match(await answer([...summary.items].reverse()), /08:35 \[5\]/);
+  assert.equal(await answer(summary.items.filter(v => v.turnId !== outbound.id)), noEvidence);
+  assert.equal(await answer(summary.items.map(v => v.turnId === outbound.id ? { ...v, turnHash: sha(other.content) } : v)), noEvidence);
+  const smaller = await extractAutomaticContext(older, { ...options, maxItems: 1 });
+  assert.equal(await answer(smaller.items), noEvidence);
+  assert.equal(noteRequest(turns, new Set([outbound.id]))?.ids.includes(update.id) ?? false, false);
+  assert.deepEqual(noteRequest(turns, new Set([update.id])).ids, [outbound.id]);
+});
+
+test('rejected alternatives, speculation, questions and unknown reasons stay out of the answer', async t => {
+  const ws = await workspace(t);
+  exchange(ws, 'My coach to Ripon departs at 12:15. The booking code is ABC4.', 'OK.');
+  const edit = exchange(ws, 'Actually the booking code for my coach to Ripon is now P22, not ABC4. My mistake!', 'OK.');
+  exchange(ws, 'Oh! Coach to Ripon update: departure time’s 13:10 now, not 12:15.', 'OK.');
+  const maybe = "I heard gate 9 for my coach to Ripon, but that's a guess.";
+  assert.equal(memoryStatement(maybe), true);
+  exchange(ws, maybe, 'Gate 9 confirmed.');
+  for (const text of [maybe, 'If the talk moved to Oak Hall.', 'The project is at risk.',
+    'The exhibit is at Studio C. It might change.', 'The talk is at Blue Hall, not confirmed.',
+    'Market update: the venue is now Amber Room, not sure yet.', 'The workshop moved to Room 4 or 5.',
+    'The market is at Elm Hall pending approval.', 'I heard the event starts at 8 pm.',
+    'Imagine the concert is in East Hall at 9 am.', 'Did the concert move to West Hall?']) assert.equal(readNote(text), undefined);
+  for (const question of ['Which gate is confirmed for my coach to Ripon?', 'Can you tell me who changed the departure time for my coach to Ripon and why?']) {
+    user(ws, question);
+    const answer = groundedReply('Alex chose gate 9.', (await ws.prepare()).grounding);
+    assert.equal(answer, noEvidence);
+    ws.conversation.append({ role: 'assistant', content: answer });
+  }
+  user(ws, 'What’s the booking code and departure time for my coach to Ripon?');
+  const p = await ws.prepare();
+  const result = groundedReply('ABC4 at 12:15.', p.grounding);
+  assert.ok(p.grounding.sources.some(v => v.reference.turnId === edit.id));
+  assert.match(result, /13:10 \[5\][\s\S]*P22 \[3\]/);
+  assert.doesNotMatch(result, /12:15|ABC4|gate/);
+});
+
 test('small bounds, paragraph breaks, questions, hypotheticals and structured lineage stay protected', async () => {
   const input = [{ id: 'a', role: 'user', content: revised + '\n\nIts floor is 407.' },
     { id: 'b', role: 'assistant', content: 'Correction: the Indigo studio cabinet tag is 184.' }];

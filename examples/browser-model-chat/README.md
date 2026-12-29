@@ -32,6 +32,8 @@ Try another correction, “For the gallery opening, the venue is now Terrace 5.�
 
 Short follow-ups use your recent messages to identify the subject and field. After comparing two events, “Who is hosting it?” may prompt you to clarify. Reply “I mean the gallery opening.” If the conversation has moved on, include both the subject and field in the question.
 
+You can also write “The print workshop is in Pine Hall at 11 am. Léa Stone is hosting it.” Then send “Wait, the print workshop moved to Fern House. Same time though.” Ask “Where’s the print workshop and who’s hosting it?” Follow the venue link to the move and the host link to your first message. A simple “Got it” has no citation. You can still inspect its request in **Context**.
+
 For a batch of corrections, write each update on its own line and repeat the subject. Keep each line within 360 characters. The whole message can be longer. Try sending both lines together.
 
 > For the gallery opening, the venue is now Hall 2.<br>

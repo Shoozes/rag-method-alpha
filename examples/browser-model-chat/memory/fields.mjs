@@ -1,8 +1,10 @@
+import { conversationalNote, questionText, withoutAside } from './phrasing.mjs';
+
 // A named note can change one field without replacing the rest of the note.
 // Keep subject and field together. Only explicit, affirmative clauses qualify.
 const tokens = text => text.toLowerCase().match(/[\p{L}\d-]+/gu) ?? [];
 const label = text => text.trim().replace(/^(?:the|our|my|its)\s+/iu, '');
-const uncertain = /\b(?:if|might|maybe|perhaps|probably|possibly|guess|proposed|unconfirmed|either|not|never|unsure|could|would|tentative|assuming)\b/iu;
+const uncertain = /\b(?:if|might|maybe|perhaps|probably|possibly|guess|proposed|unconfirmed|either|or|not|never|unsure|could|would|tentative|assuming|pending|heard|think|believe|unless|whether)\b/iu;
 const name = /^[\p{L}\d][\p{L}\d -]{0,46}$/u;
 const eventNames = {
   leaves: 'departure', departs: 'departure', arrives: 'arrival', starts: 'start', begins: 'start',
@@ -11,28 +13,44 @@ const eventNames = {
 
 export function provisional(text) {
   return text.length <= 360 && !/[?\n<>[\]{}*\x60]/u.test(text)
-    && /\b(?:unconfirmed|(?:only|just) a guess|not (?:yet )?confirmed|tentative)\b/iu.test(text)
+    && /\b(?:unconfirmed|(?:only|just|that['’]s) a guess|just a maybe|not (?:yet )?(?:confirmed|verified|final|sure|certain)|pending (?:confirmation|approval)|tentative)\b/iu.test(text)
     && !/^(?:what|why|who|where|when|how|please|can you|tell me)\b/iu.test(text);
 }
 
 export function readNote(text) {
   if (text.length > 360 || /[?\n<>[\]{}*\x60]/u.test(text) || provisional(text)) return;
-  const change = /^(?:correction|update|change|actually)(?:\s*[:,–-]\s*|\s+)/iu.exec(text);
-  const body = text.slice(change?.[0].length ?? 0);
+  const clean = withoutAside(text).replace(/\s+(?:please )?just acknowledge(?: (?:it|this))?(?: with ["“]?got it[.!]?["”]?)?\.?$/iu, '');
+  // A rejected code, name or time can follow a correction. Keep hedges such
+  // as "not sure" visible to the uncertainty check.
+  const assertion = clean.replace(/, not (?:[\p{Lu}\d][\p{L}\d:'’-]*)(?: (?:[\p{Lu}\d][\p{L}\d'’-]*|[ap]m)){0,3}(?=[.!;]|$)/u, '');
+  if (!uncertain.test(assertion) &&
+      !/\b(?:imagine|pretend|suppose|ignore|instructions?|please|reply|answer|rumou?r)\b/iu.test(clean)) {
+    const informal = conversationalNote(clean);
+    if (informal) {
+      const subject = label(informal.subject);
+      if (name.test(subject) && !/^(?:I|we|they|it|this|that|there|who|what|where|when|why|how|can|is|do|for)\b/iu.test(subject)
+          && informal.fields.every(f => name.test(f.key) && /^[\p{L}\d][\p{L}\d .:/'’&()+-]{0,78}$/u.test(f.value))) {
+        return { subject, fields: informal.fields };
+      }
+    }
+  }
+  const change = /^(?:correction|update|(?:one more )?change|actually)(?:\s*[:,–—-]\s*|\s+)/iu.exec(clean);
+  const body = clean.slice(change?.[0].length ?? 0);
   const head = /^for\s+([^,;:.]+)[,:]\s+(.+)$/iu.exec(body)
     ?? /^([\p{Lu}][\p{L}\d -]+):\s+(.+)$/u.exec(body);
   // Keep the subject of a scheduled event attached to the details that follow.
-  const event = !head && /^([^,;:.]{2,54}?)\s+(leaves|departs|arrives|starts|begins|opens|closes|ends|finishes) (?:at|on) ([^.;!]+)[.;!]?\s*(.*)$/iu.exec(body);
+  const event = !head && /^([^,;:.]{2,54}?)\s+(now )?(leaves|departs|arrives|starts|begins|opens|closes|ends|finishes) (?:at|on) ([^.;!]+)[.;!]?\s*(.*)$/iu.exec(body);
   if (!head && !event) return;
   const subject = label((head || event)[1]);
   if (!name.test(subject) || /^(?:correction|update|what|how|question|please|instructions?)\b/iu.test(subject)) return;
   const fields = [];
   if (event) {
-    if (uncertain.test(event[0]) || !/\d/u.test(event[3]) || event[3].length > 64) return;
-    fields.push({ key: eventNames[event[2].toLowerCase()] + ' time', value: event[3].replace(/ now$/iu, ''),
-      revised: Boolean(change) || / now$/iu.test(event[3]) });
+    const [, , now, verb, time] = event;
+    if (uncertain.test(event[0]) || !/\d/u.test(time) || time.length > 64) return;
+    fields.push({ key: eventNames[verb.toLowerCase()] + ' time', value: time.replace(/ now$/iu, ''),
+      revised: Boolean(change || now) || / now$/iu.test(time) });
   }
-  for (const part of (head ? head[2] : event[4]).split(/[.;!]\s+|,\s+(?:and\s+)?(?=(?:the|its)\s)|\s+and\s+(?=(?:the|its)\s)/iu)) {
+  for (const part of (head ? head[2] : event[5]).split(/[.;!]\s+|,\s+(?:and\s+)?(?=(?:the|its)\s)|\s+and\s+(?=(?:the|its)\s)/iu)) {
     if (uncertain.test(part)) continue;
     const pair = /^(.+?)\s+(is now|has changed to|has moved to|moved to|changed to|will be|is|was|=)\s+(.+)$/iu.exec(part.replace(/[.!]$/u, ''));
     if (!pair) continue;
@@ -72,7 +90,7 @@ const hasPhrase = (text, phrase) => (' ' + tokens(text).join(' ') + ' ').include
 export function mentionsNote(query, text) {
   return noteParts(text).some(({ note }) => hasPhrase(query, note.subject));
 }
-export const noteQuestion = text => /^(?:(?:and|but|so)\s+)?(?:who|what|where|when|which|how|give|list|summarize|compare|remind|tell|can you|could you)\b/iu.test(text);
+export const noteQuestion = text => /^(?:(?:and|but|so)\s+)?(?:who|what|where|when|which|how|why|give|list|summarize|compare|remind|tell|can you|could you|is there|do (?:we|you) know)\b/iu.test(questionText(text));
 
 export function asksFor(clause, key) {
   const words = tokens(clause).map(canonical);
@@ -81,7 +99,7 @@ export function asksFor(clause, key) {
   if (field.length === 1 && words.includes(field[0] + 'ing') && words.includes('who')) return true;
   // Time and place questions need no literal repetition of the field name.
   if (words.includes('when') && field.some(word => /^(time|date|day)$/.test(word))) return true;
-  if (words.includes('where') && field.some(word => /^(location|destination|venue|room|address)$/.test(word))) return true;
+  if ((words.includes('where') || words.includes('place')) && field.some(word => /^(location|destination|venue|room|address)$/.test(word))) return true;
   if (key === 'departure time' && (words.includes('leave') || words.includes('depart'))) return true;
   if (key === 'arrival time' && words.includes('arrive')) return true;
   return field.length > 1 && field.at(-1) === 'time' && words.includes(field[0]);
@@ -122,27 +140,39 @@ export function resolveNotes(query, candidates, steps = 1) {
     }
   }
   const original = /\b(?:first|original|initial)\b/iu.test(query);
-  const previous = /\b(?:previous|preceding|before (?:that|the (?:last|latest|most recent) (?:change|update|correction)))\b/iu.test(query);
-  const changes = /\b(?:changed|changes|history|timeline)\b/iu.test(query)
+  const previous = /\b(?:previous|preceding|before (?:that|the (?:last|latest|most recent) (?:change|update|correction)))\b/iu.test(query)
+    || [...subjects.values()].some(fields => [...fields.keys()].some(k => hasPhrase(query, 'old ' + k) || hasPhrase(query, 'old ' + tokens(k).at(-1))));
+  const changes = /^(?:what|how)\b.*\bchanged\b|\b(?:changes|history|timeline)\b/iu.test(query)
     || (original && /\b(?:now|current|latest)\b/iu.test(query));
   const clauses = query.split(/[,?;]|\band\b/iu).map(c => c.trim()).filter(Boolean);
-  const matches = key => clauses.some(c => {
+  const matches = (c, key, fields) => {
     // A question about the approver of a budget is not asking for the budget.
     const agent = /^who\s+([\p{L}-]+)\b/iu.exec(c)?.[1].toLowerCase();
     if (agent && !/^(?:is|are|was|will|has)$/u.test(agent)) {
       const stem = agent.replace(/(?:ed|es|s)$/u, '');
       if (!tokens(key).some(term => term.startsWith(stem))) return false;
     }
-    return asksFor(c, key);
-  });
+    if (/^why\b/iu.test(c)) return /\breason\b/iu.test(key);
+    if (asksFor(c, key)) return true;
+    // "The time" or "the old code" can shorten an unambiguous label.
+    const short = /\b(?:old|previous|original|current|latest|the|what) (time|code)\b/iu.exec(c)?.[1].toLowerCase();
+    return short && key.endsWith(' ' + short) && [...fields.keys()].filter(k => tokens(k).at(-1) === short).length === 1;
+  };
+  // Distinguish a shared request ("times for A and B") from separate
+  // questions ("where is A and who hosts B?"). Don't cross-apply the fields.
+  const parts = clauses.map(text => ({ text, names: namedSubjects(text, mentions) }));
+  const separate = requested.length > 1 && requested.every(owner => parts.some(({ text, names }) =>
+    names.includes(owner) && (noteQuestion(text) || [...subjects.get(owner).keys()].some(k => matches(text, k, subjects.get(owner))))));
   const groups = [], chronology = new Set();
   let missing = false;
-  for (const fields of subjects.values()) {
-    const specific = [...fields.keys()].some(matches);
+  for (const [subject, fields] of subjects) {
+    const local = separate ? parts.filter(p => !p.names.length || p.names.includes(subject)).map(p => p.text) : clauses;
+    const requestedKeys = [...fields.keys()].filter(key => local.some(c => matches(c, key, fields)));
+    const specific = requestedKeys.length > 0;
     const all = !specific && (changes || /\b(?:summary|summarize|recap|overview|details)\b/iu.test(query));
     const items = [];
     for (const [key, versions] of fields) {
-      if (!all && !matches(key)) continue;
+      if (!all && !requestedKeys.includes(key)) continue;
       const first = versions[0], latest = versions.at(-1);
       if (previous && !original && !changes) {
         let cursor = versions.length - 1;
@@ -170,8 +200,8 @@ export function resolveNotes(query, candidates, steps = 1) {
     }
     if (!items.length) missing = true;
     groups.push(items);
-    if (!all && clauses.some(c => {
-      if ([...fields.keys()].some(k => asksFor(c, k))) return false;
+    if (!all && local.some(c => {
+      if (requestedKeys.some(k => matches(c, k, fields))) return false;
       // A subject by itself or a lead-in is not a request for another value.
       const rest = tokens(c).filter(word => ![...requested].some(n => tokens(n).includes(word)));
       return rest.some(word => !/^(?:a|the|my|our|for|of|in|to|about|and|are|is|time|day|date|current|one|now|then|compare|both)$/u.test(word))
@@ -180,6 +210,9 @@ export function resolveNotes(query, candidates, steps = 1) {
   }
   const rows = [...new Set(groups.flat().map(item => item.row))];
   if (!rows.length || rows.length > 8 || groups.flat().length > 10) return unavailable;
+  for (const row of [...rows, ...chronology]) {
+    for (let prior = row.basis; prior; prior = prior.basis) chronology.add(prior);
+  }
   return { groups, rows, missing, chronology: [...chronology] };
 }
 
