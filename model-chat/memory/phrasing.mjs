@@ -1,14 +1,92 @@
 // Normalize conversational framing only for interpretation. The model input,
 // saved messages, citation offsets and quoted values use the authored text.
-export const withoutAside = text => text.replace(/^(?:(?:hey|hi|oh|oops|ok(?:ay)?|wait|sorry|ugh|well|so(?=,)|hang on|almost forgot|quick (?:question|check|sanity check))\b[\s!,.:…—–-]+)+/iu, '');
+export const withoutAside = text => text.replace(/^(?:(?:hey|hi|oh|oops|ok(?:ay)?|wait|sorry|ugh|well|so(?=,)|also(?=,)|anyway|hang on|almost forgot|switching (?:gears|topics)|(?:different|another|new) topic|change of (?:subject|topic)|quick (?:question|check|sanity check))\b[\s!,.:…—–-]+)+/iu, '');
+
+// Allow a substituted letter only in known vocabulary, never in a subject,
+// an arbitrary user label, a number or an identifier.
+const vocabulary = new Set(['where', 'which', 'correction', 'venue', 'location', 'address', 'departure', 'arrival',
+  'hosting', 'leading', 'driving', 'organizing', 'coordinating']);
+function slip(a, b, label = false) {
+  if (!/^[a-z]{4,32}$/u.test(a) || !/^[a-z]{4,32}$/u.test(b) || a === b || Math.abs(a.length - b.length) > 1) return false;
+  if (a.length < b.length) [a, b] = [b, a];
+  if (a === b + 's') return false;
+  let i = 0;
+  while (a[i] === b[i]) i++;
+  if (a.length !== b.length) return a.slice(i + 1) === b.slice(i);
+  if (label && vocabulary.has(b) && i > 0 && a.slice(i + 1) === b.slice(i + 1)) return true;
+  return a[i] === b[i + 1] && a[i + 1] === b[i] && a.slice(i + 2) === b.slice(i + 2);
+}
+
+function nearest(word, choices) {
+  if (choices.has(word)) return word;
+  const candidates = [...choices].filter(key => slip(word, key, true));
+  return candidates.length === 1 ? candidates[0] : word;
+}
+
+const questions = new Set(['what', 'where', 'when', 'which']);
+export function noteText(text) {
+  return withoutAside(text)
+    .replace(/^(?:scratch that|final correction)\b[\s,:!—–-]+/iu, 'Correction: ')
+    .replace(/^[a-z]+(?=[\s,:—–-])/iu, word => slip(word.toLowerCase(), 'correction', true) ? 'Correction' : word);
+}
 
 export function questionText(text) {
   return withoutAside(text)
+    .replace(/^back to ([^.,:?!—–]{1,54})[.,:—–]\s*(.+?)\??$/iu, (_, name, question) =>
+      question.replace(/^and (?:the |its )?/iu, 'What is the ') + ' for ' + name.trim())
+    .replace(/\b(what|where|when|who)s\b(?=\s)/giu, '$1 is')
+    .replace(/^w(?:h[a-z]+|[a-z]h[a-z]+)(?=['’]s\b|\s)/iu, word => {
+      const key = nearest(word.toLowerCase(), questions);
+      return key === word.toLowerCase() ? word : key;
+    })
     .replace(/^(?:can|could|would) you (?:please )?(?:tell|remind) me (?=(?:who|what|where|when|why|which|how)\b)/iu, '')
     .replace(/^(?:(?:do (?:we|you) know|any idea|remind me) )(?=(?:who|what|where|when|why|which|how)\b)/iu, '')
     .replace(/\b(who|what|where|when|how)['’]s\b/giu, '$1 is')
     .replace(/^(?:what|where|when) was (?:it|that) before that\??$/iu, 'before that?')
     .replace(/\bbefore the (?:move|change|update|correction)\??$/iu, 'before that?');
+}
+
+// Only one word in the label can differ. Subject matches additionally
+// require an unchanged neighboring word.
+function nearName(actual, expected, label = false) {
+  if (actual.length !== expected.length) return false;
+  let changes = 0;
+  for (let i = 0; i < expected.length; i++) {
+    if (actual[i] === expected[i]) continue;
+    if (++changes > 1 || expected[i].length < 5 || !slip(actual[i], expected[i], label)) return false;
+  }
+  return changes === 1;
+}
+
+export function repairQuestion(text, notes) {
+  const names = [...new Set(notes.map(row => row.note.subject.toLowerCase()))]
+    .map(name => name.split(/\s+/u)).sort((a, b) => b.length - a.length);
+  // An isolated revision can still answer an exact question. Don't use it
+  // as a spelling reference if the introducing message is unavailable.
+  const introduced = new Set(), exactLabels = new Set(), labels = new Set(Object.keys(role));
+  for (const row of notes) for (const field of row.note.fields) {
+    const original = !field.revised && !field.disputed;
+    if (original) introduced.add(row.note.subject.toLowerCase());
+    for (const word of field.key.toLowerCase().split(/\s+/u)) {
+      exactLabels.add(word);
+      if (original && word.length >= 5) labels.add(word);
+    }
+  }
+  const spans = [...text.matchAll(/[\p{L}\d-]+/gu)], words = spans.map(m => m[0].toLowerCase());
+  let result = '', offset = 0;
+  for (let i = 0; i < words.length; i++) {
+    const exact = names.find(parts => parts.every((part, j) => part === words[i + j]));
+    if (exact) { i += exact.length - 1; continue; }
+    const options = names.filter(parts => parts.length > 1 && nearName(words.slice(i, i + parts.length), parts));
+    if (options.length > 1 || options.length && !introduced.has(options[0].join(' '))) return;
+    if (!options.length && exactLabels.has(words[i])) continue;
+    const replacement = options[0]?.join(' ') ?? nearest(words[i], labels);
+    if (replacement === words[i]) continue;
+    result += text.slice(offset, spans[i].index) + replacement;
+    i += (options[0]?.length ?? 1) - 1;
+    offset = spans[i].index + spans[i][0].length;
+  }
+  return result + text.slice(offset);
 }
 
 const clock = /^(?:(?:[01]?\d|2[0-3]):[0-5]\d(?: ?[ap]m)?|(?:0?[1-9]|1[0-2]) ?[ap]m|noon|midnight)$/iu;
@@ -72,13 +150,46 @@ export function conversationalNote(text) {
   return { subject, fields };
 }
 
+// A typo can affect the subject or the field of a correction, never both.
+// Keep the exact user statement establishing that label as a prerequisite.
+function bindLabel(row, earlier) {
+  const [field] = row.note.fields;
+  if (!field.revised || row.note.fields.length !== 1) return row;
+  const name = row.note.subject.toLowerCase(), key = field.key.toLowerCase();
+  const owner = earlier.filter(s => s.note.subject.toLowerCase() === name);
+  const matches = new Map();
+  if (owner.length) {
+    const words = key.split(/\s+/u);
+    for (const source of owner) for (const item of source.note.fields) {
+      const known = item.key.toLowerCase();
+      if (known === key) return row;
+      if (!item.revised && !item.disputed && !matches.has(known) && nearName(words, known.split(/\s+/u), true)) {
+        matches.set(known, { source, item });
+      }
+    }
+    if (matches.size !== 1) return row;
+    const [{ source, item }] = matches.values();
+    return { ...row, basis: source, note: { ...row.note, fields: [{ ...field, key: item.key }] } };
+  }
+  const words = name.split(/\s+/u);
+  if (words.length < 2) return row;
+  for (const source of earlier) {
+    const subject = source.note.subject.toLowerCase();
+    if (!matches.has(subject) && nearName(words, subject.split(/\s+/u))) matches.set(subject, source);
+  }
+  if (matches.size !== 1) return row;
+  const [basis] = matches.values();
+  if (!basis.note.fields.some(item => !item.revised && !item.disputed && item.key.toLowerCase() === key)) return row;
+  return { ...row, basis, note: { ...row.note, subject: basis.note.subject } };
+}
+
 // A shorthand change such as “it's 08:10 instead of 07:30” needs one
 // matching prior subject, field and value. The old line is required at
 // dispatch as well as the correction, even after compaction.
 export function bindChange(row, earlier) {
   const field = row.note.fields[0];
-  if (!field.previous) return row;
   const name = row.note.subject.toLowerCase();
+  if (!field.previous) return bindLabel(row, earlier);
   const candidates = new Map();
   for (const source of earlier) {
     const subject = source.note.subject.toLowerCase();

@@ -1,5 +1,5 @@
-import { asksFor, namedSubjects, noteKey, noteParts, noteQuestion, resolveNotes } from './fields.mjs';
-import { bindChange, questionText } from './phrasing.mjs';
+import { asksFor, namedSubjects, noteKey, noteParts, noteQuestion, requestedFields, resolveNotes } from './fields.mjs';
+import { bindChange, questionText, repairQuestion } from './phrasing.mjs';
 
 const clarification = /^I (?:mean|meant|was referring to)\b/iu;
 const relative = /^(?:and |but |so )?(?:now|currently|originally|before that|the other one)\??$/iu;
@@ -8,7 +8,7 @@ const fragment = /^(?:and|but|so)\s+(?:the |its )?[\p{L} -]{1,48}\?$/iu;
 const ambiguous = () => ({ clarify: true, ids: [] });
 const framing = new Set(('a an the and but so who what which when where how is are be was were does did do will ' +
   'my our it its that there one other about in at on to for of now current currently latest original originally ' +
-  'first initial just before previous preceding last most recent change update correction start begin leave depart ' +
+  'first initial just before previous preceding last confirmed most recent change update correction start begin leave depart ' +
   'arrive end time day date number please tell me give remind again still').split(' '));
 
 // A shared field is not enough to carry a subject across a new name.
@@ -50,22 +50,31 @@ export function noteRequest(turns, blocked) {
       continue;
     }
     if (at < history.length - 12 || !notes.length) continue;
-    const text = questionText(raw);
+    const plain = questionText(raw);
+    const text = repairQuestion(plain, notes);
+    if (text === undefined) {
+      if (turn === last) return ambiguous();
+      focus = undefined;
+      pending = plain;
+      continue;
+    }
     const named = namedSubjects(text, notes);
     let names = named, query = text, steps = 1;
     if (clarification.test(text) && pending && named.length === 1) {
       query = pending + ' for ' + named[0];
     } else if (!named.length) {
       const fields = notes.flatMap(row => row.note.fields.map(f => f.key));
-      if (fragment.test(text) && !noteQuestion(text) && fields.some(key => asksFor(text, key))) {
+      const short = /\bthe (code|time)\b/iu.exec(text)?.[1].toLowerCase();
+      const fieldMatch = fields.some(key => asksFor(text, key) || short && key.toLowerCase().endsWith(' ' + short));
+      if (fragment.test(text) && !noteQuestion(text) && fieldMatch) {
         query = text.replace(/^\w+\s+/u, 'What is ');
       }
-      const fieldMatch = fields.some(key => asksFor(text, key));
       const implicit = relative.test(text) || noteQuestion(query) && (
         /\b(?:it|its|there|that (?:one|change|update|correction)|the other one)\b/iu.test(text) ||
         fieldMatch && !/\b(?:for|of|on|about|in|to)\s+\w/iu.test(text));
       if (!implicit || !focus) {
-        const unclear = implicit && (other.test(text) || relative.test(text)
+        const unclear = fieldMatch && noteQuestion(query) && /\bfor (?:the|my|our) [\p{L}\d]/iu.test(text)
+          || implicit && (other.test(text) || relative.test(text)
           || fieldMatch && /\b(?:it|its|there|that one)\b/iu.test(text));
         if (turn === last && unclear) return ambiguous();
         focus = undefined;
@@ -115,7 +124,8 @@ export function noteRequest(turns, blocked) {
       const ids = plan.rows.map(row => row.turn.id);
       const key = row => noteKey(row.turn.id, row.offsets);
       const targets = plan.rows.map(key);
-      return { query, ids, steps, targets, preferred: [...new Set([...targets, ...(plan.chronology ?? []).map(key)])] };
+      return { query, ids, steps, targets, fields: requestedFields(plan),
+        preferred: [...new Set([...targets, ...(plan.chronology ?? []).map(key)])] };
     }
   }
 }

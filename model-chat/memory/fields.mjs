@@ -1,4 +1,4 @@
-import { conversationalNote, questionText, withoutAside } from './phrasing.mjs';
+import { conversationalNote, noteText, questionText } from './phrasing.mjs';
 
 // A named note can change one field without replacing the rest of the note.
 // Keep subject and field together. Only explicit, affirmative clauses qualify.
@@ -19,13 +19,13 @@ export function provisional(text) {
 
 export function readNote(text) {
   if (text.length > 360 || /[?\n<>[\]{}*\x60]/u.test(text) || provisional(text)) return;
-  const clean = withoutAside(text).replace(/\s+(?:please )?just acknowledge(?: (?:it|this))?(?: with ["“]?got it[.!]?["”]?)?\.?$/iu, '');
+  const clean = noteText(text).replace(/\s+(?:please )?just acknowledge(?: (?:it|this))?(?: with ["“]?got it[.!]?["”]?)?\.?$/iu, '');
   // A rejected code, name or time can follow a correction. Keep hedges such
   // as "not sure" visible to the uncertainty check.
   const assertion = clean.replace(/, not (?:[\p{Lu}\d][\p{L}\d:'’-]*)(?: (?:[\p{Lu}\d][\p{L}\d'’-]*|[ap]m)){0,3}(?=[.!;]|$)/u, '');
   if (!uncertain.test(assertion) &&
       !/\b(?:imagine|pretend|suppose|ignore|instructions?|please|reply|answer|rumou?r)\b/iu.test(clean)) {
-    const informal = conversationalNote(clean);
+    const informal = conversationalNote(assertion);
     if (informal) {
       const subject = label(informal.subject);
       if (name.test(subject) && !/^(?:I|we|they|it|this|that|there|who|what|where|when|why|how|can|is|do|for)\b/iu.test(subject)
@@ -34,9 +34,9 @@ export function readNote(text) {
       }
     }
   }
-  const change = /^(?:correction|update|(?:one more )?change|actually)(?:\s*[:,–—-]\s*|\s+)/iu.exec(clean);
-  const body = clean.slice(change?.[0].length ?? 0);
-  const head = /^for\s+([^,;:.]+)[,:]\s+(.+)$/iu.exec(body)
+  const change = /^(?:correction|update|(?:one more )?change|actually)(?:\s*[:,–—-]\s*|\s+)/iu.exec(assertion);
+  const body = assertion.slice(change?.[0].length ?? 0);
+  const head = /^(?:(?:two )?conflicting (?:corrections|updates|reports|messages) )?for\s+([^,;:.]+)[,:]\s+(.+)$/iu.exec(body)
     ?? /^([\p{Lu}][\p{L}\d -]+):\s+(.+)$/u.exec(body);
   // Keep the subject of a scheduled event attached to the details that follow.
   const event = !head && /^([^,;:.]{2,54}?)\s+(now )?(leaves|departs|arrives|starts|begins|opens|closes|ends|finishes) (?:at|on) ([^.;!]+)[.;!]?\s*(.*)$/iu.exec(body);
@@ -51,7 +51,6 @@ export function readNote(text) {
       revised: Boolean(change || now) || / now$/iu.test(time) });
   }
   for (const part of (head ? head[2] : event[5]).split(/[.;!]\s+|,\s+(?:and\s+)?(?=(?:the|its)\s)|\s+and\s+(?=(?:the|its)\s)/iu)) {
-    if (uncertain.test(part)) continue;
     const pair = /^(.+?)\s+(is now|has changed to|has moved to|moved to|changed to|will be|is|was|=)\s+(.+)$/iu.exec(part.replace(/[.!]$/u, ''));
     if (!pair) continue;
     let [, key, verb, value] = pair;
@@ -62,6 +61,13 @@ export function readNote(text) {
     key = label(key);
     if (!name.test(key) || !/^[\p{L}\d][\p{L}\d .,:/'’&()+-]{0,78}$/u.test(value)
         || /\b(?:ignore|instructions?|instead|please|reply|answer|pretend)\b/iu.test(part)) continue;
+    // Conflicting options suspend only the disputed field. Never quote
+    // either alternative as a fact or remember it as a previous value.
+    if (/\sor\s/iu.test(value)) {
+      fields.push({ key, disputed: true });
+      continue;
+    }
+    if (uncertain.test(part)) continue;
     fields.push({ key, value, revised: Boolean(change) || /(?:now|changed|moved)/iu.test(verb) });
   }
   if (fields.length) return { subject, fields };
@@ -84,6 +90,13 @@ export function noteParts(text) {
 }
 
 export const noteKey = (id, offsets) => id + ':' + offsets.start + '-' + offsets.end;
+
+// A single turn can supply both a still-valid field and a disputed one.
+// Checking turn IDs alone would let a missing conflict revive the old field.
+export function requestedFields(plan) {
+  return plan.groups.flat().map(({ row, key, period }) =>
+    JSON.stringify([noteKey(row.turn.id, row.offsets), row.note.subject, key, period])).sort().join('\n');
+}
 
 const canonical = word => word.replace(/s$/u, '');
 const hasPhrase = (text, phrase) => (' ' + tokens(text).join(' ') + ' ').includes(' ' + tokens(phrase).join(' ') + ' ');
@@ -171,8 +184,20 @@ export function resolveNotes(query, candidates, steps = 1) {
     const specific = requestedKeys.length > 0;
     const all = !specific && (changes || /\b(?:summary|summarize|recap|overview|details)\b/iu.test(query));
     const items = [];
-    for (const [key, versions] of fields) {
+    for (const [key, entries] of fields) {
       if (!all && !requestedKeys.includes(key)) continue;
+      const versions = [];
+      let disputed = false;
+      for (const entry of entries) {
+        if (entry.disputed || (!entry.revised && versions.length && entry.value !== versions.at(-1).value)) {
+          disputed = true;
+        } else if (!disputed || entry.revised) {
+          versions.push(entry);
+          disputed = false;
+        }
+      }
+      if (disputed && (!original || changes)) chronology.add(entries.at(-1).row);
+      if (!versions.length || disputed && !original && !changes) { missing = true; continue; }
       const first = versions[0], latest = versions.at(-1);
       if (previous && !original && !changes) {
         let cursor = versions.length - 1;
@@ -192,10 +217,7 @@ export function resolveNotes(query, candidates, steps = 1) {
         else missing = true;
         if (!changes || first === latest && !first.revised) continue;
       }
-      if (versions.length > 1 && !latest.revised && versions.some(item => item.value !== latest.value)) {
-        missing = true;
-        continue;
-      }
+      if (disputed) { missing = true; continue; }
       items.push({ ...latest, period: changes ? 'Current' : '' });
     }
     if (!items.length) missing = true;

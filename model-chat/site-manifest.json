@@ -424,13 +424,13 @@
     },
     {
       "path": "memory/fields.mjs",
-      "bytes": 14247,
-      "sha256": "e2c2e03d1af13e61a7e21485e648b14576c2586b7e9aa3d067936a10470e6cee"
+      "bytes": 15347,
+      "sha256": "28e2407a31cb7aa47a60d6b57868345152a7ffa3bf5fa52af49dbc9c4c606fd0"
     },
     {
       "path": "memory/followups.mjs",
-      "bytes": 5767,
-      "sha256": "0dafcf67f5c1f927cfca0d26dd9b320ae40a0eb53a922f7662c39784460abe09"
+      "bytes": 6237,
+      "sha256": "b60d6d59700a894860b5abcfb76feb8db2637599d3f6dae245fa7b9880727fc8"
     },
     {
       "path": "memory/graph-renderer.mjs",
@@ -439,8 +439,8 @@
     },
     {
       "path": "memory/grounding.mjs",
-      "bytes": 8816,
-      "sha256": "07c893da98df44258c20e7924dbf85ef1ec55526c1101de126e57bd2d7691826"
+      "bytes": 8972,
+      "sha256": "4c29153c08294267734adcda3ca5fc0fcc793e17e8f629e839de90076ccd9362"
     },
     {
       "path": "memory/navigation.mjs",
@@ -459,8 +459,8 @@
     },
     {
       "path": "memory/phrasing.mjs",
-      "bytes": 5554,
-      "sha256": "2cfd17c529d8a6d947290b17e095e39070f6a2374612e97579bc51f03ba2e2cd"
+      "bytes": 11246,
+      "sha256": "b4167651fe78c16d8f8d5f0e0d90e874fd7f7382fee4d33efe0aa1950b32a9d7"
     },
     {
       "path": "memory/rag-adapter.mjs",
@@ -642,18 +642,18 @@
       },
       {
         "path": "memory/fields.mjs",
-        "bytes": 14247,
-        "sha256": "e2c2e03d1af13e61a7e21485e648b14576c2586b7e9aa3d067936a10470e6cee"
+        "bytes": 15347,
+        "sha256": "28e2407a31cb7aa47a60d6b57868345152a7ffa3bf5fa52af49dbc9c4c606fd0"
       },
       {
         "path": "memory/followups.mjs",
-        "bytes": 5767,
-        "sha256": "0dafcf67f5c1f927cfca0d26dd9b320ae40a0eb53a922f7662c39784460abe09"
+        "bytes": 6237,
+        "sha256": "b60d6d59700a894860b5abcfb76feb8db2637599d3f6dae245fa7b9880727fc8"
       },
       {
         "path": "memory/grounding.mjs",
-        "bytes": 8816,
-        "sha256": "07c893da98df44258c20e7924dbf85ef1ec55526c1101de126e57bd2d7691826"
+        "bytes": 8972,
+        "sha256": "4c29153c08294267734adcda3ca5fc0fcc793e17e8f629e839de90076ccd9362"
       },
       {
         "path": "memory/panel.css",
@@ -667,8 +667,8 @@
       },
       {
         "path": "memory/phrasing.mjs",
-        "bytes": 5554,
-        "sha256": "2cfd17c529d8a6d947290b17e095e39070f6a2374612e97579bc51f03ba2e2cd"
+        "bytes": 11246,
+        "sha256": "b4167651fe78c16d8f8d5f0e0d90e874fd7f7382fee4d33efe0aa1950b32a9d7"
       },
       {
         "path": "memory/recall.mjs",
@@ -676,7 +676,7 @@
         "sha256": "d4299bd2bac77354f9347f6b27ec20a9e8090c304fd209f3927c9bfdc7329e07"
       }
     ],
-    "fingerprint": "8b3b163c27e804ab0af78980bf5f053bb8c9808c12a25d40a128c9ccc1b5af3f"
+    "fingerprint": "12631ecba62724f50f9ed37f9abb8b7dc23ddb85db64fc3d628104cc9258d412"
   },
-  "identitySha256": "4b15a254d171d3372a662749b755f1511b1d7d31de3f13718ae87b0317c3633c"
+  "identitySha256": "6a383fb5f6f253f878dbb87d96b58d03e444ea0e050ce8925b646e982cbe6945"
 }
